@@ -140,7 +140,7 @@ CREATE TABLE "question_vote" (
   PRIMARY KEY ("user_id", "question_id")
 );
 
--- RNote that `question_vote` and `answer_vote` now have a `value` column (1 for upvote, -1 for downvote) instead of `is_positive`. This is a more common and flexible approach for calculating reputation.
+-- R14: answer_vote 
 CREATE TABLE "answer_vote" (
   "user_id" INTEGER NOT NULL REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   "answer_id" INTEGER NOT NULL REFERENCES "answer"("id") ON DELETE CASCADE ON UPDATE CASCADE,
