@@ -140,7 +140,7 @@ CREATE TABLE "question_vote" (
   PRIMARY KEY ("user_id", "question_id")
 );
 
--- R14: answer_vote 
+-- R14: answer_vote
 CREATE TABLE "answer_vote" (
   "user_id" INTEGER NOT NULL REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   "answer_id" INTEGER NOT NULL REFERENCES "answer"("id") ON DELETE CASCADE ON UPDATE CASCADE,
@@ -149,7 +149,39 @@ CREATE TABLE "answer_vote" (
 );
 
 -----------------------------------------
--- Triggers for Business Rules
+-- Performance Indexes (A6)
+-----------------------------------------
+
+-- IDX01: For US110 (View Question Details)
+CREATE INDEX ON "answer" ("question_id");
+
+-- IDX02: For US19 (Browse Questions by Tags)
+CREATE INDEX ON "question_tag" ("tag_id");
+
+-- IDX03: For US27/US111 (View My Answers / View Public User Profiles)
+CREATE INDEX ON "answer" ("author_id");
+
+-----------------------------------------
+-- Full-Text Search Setup (A6)
+-----------------------------------------
+
+-- Add tsvector columns
+ALTER TABLE "question" ADD COLUMN "search_vector" TSVECTOR;
+ALTER TABLE "answer" ADD COLUMN "search_vector" TSVECTOR;
+
+-- Create GIN indexes
+CREATE INDEX ON "question" USING GIN ("search_vector");
+CREATE INDEX ON "answer" USING GIN ("search_vector");
+
+-- Populate vectors for existing data (run once after setup)
+UPDATE "question" SET "search_vector" =
+  setweight(to_tsvector('english', "title"), 'A') ||
+  setweight(to_tsvector('english', "body"), 'B');
+
+UPDATE "answer" SET "search_vector" = to_tsvector('english', "body");
+
+-----------------------------------------
+-- Triggers
 -----------------------------------------
 
 -- BR111: An Author is prohibited from casting a vote on their own Question.
@@ -206,6 +238,33 @@ CREATE TRIGGER check_question_downvote
 CREATE TRIGGER check_answer_downvote
   BEFORE INSERT OR UPDATE ON answer_vote
   FOR EACH ROW EXECUTE FUNCTION check_downvote_reputation();
+
+-- TRG04: Maintain FTS vector for questions
+CREATE OR REPLACE FUNCTION update_question_search_vector()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vector = setweight(to_tsvector('english', NEW.title), 'A') ||
+                      setweight(to_tsvector('english', NEW.body), 'B');
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER ts_question_update
+  BEFORE INSERT OR UPDATE ON question
+  FOR EACH ROW EXECUTE FUNCTION update_question_search_vector();
+
+-- TRG05: Maintain FTS vector for answers
+CREATE OR REPLACE FUNCTION update_answer_search_vector()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vector = to_tsvector('english', NEW.body);
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER ts_answer_update
+  BEFORE INSERT OR UPDATE ON answer
+  FOR EACH ROW EXECUTE FUNCTION update_answer_search_vector();
 
 -----------------------------------------
 -- end
