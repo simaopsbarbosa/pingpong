@@ -1,0 +1,1034 @@
+openapi: 3.0.0
+
+info:
+  version: '1.0'
+  title: 'PingPong Q&A Web API'
+  description: 'Web Resources Specification (A7) for the PingPong Q&A'
+
+servers:
+  - url: http://lbaw.fe.up.pt
+    description: Production server
+
+tags:
+  - name: 'M01: Authentication and User Profile'
+  - name: 'M02: Questions and Answers'
+  - name: 'M03: Search and Discovery'
+  - name: 'M04: Moderation and Administration'
+  - name: 'M05: Static Pages and General Information'
+
+paths:
+  /register:
+    get:
+      operationId: R101
+      summary: 'R101: Registration Form'
+      description: 'Display the sign-up form. Access: PUB'
+      tags:
+        - 'M01: Authentication and User Profile'
+      responses:
+        '200':
+          description: 'OK. Show registration UI.'
+    post:
+      operationId: R102
+      summary: 'R102: Registration Action'
+      description: 'Process the sign-up submission and create a member account. Access: PUB'
+      tags:
+        - 'M01: Authentication and User Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                displayName:
+                  type: string
+              required:
+                - username
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect after creating the account.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  description: 'Account created; redirect to personal feed.'
+                  value: '/me/feed'
+                failure:
+                  description: 'Validation failed; redirect back to registration.'
+                  value: '/register'
+
+  /login:
+    get:
+      operationId: R103
+      summary: 'R103: Login Form'
+      description: 'Display the login form. Access: PUB'
+      tags:
+        - 'M01: Authentication and User Profile'
+      responses:
+        '200':
+          description: 'OK. Show login UI.'
+    post:
+      operationId: R104
+      summary: 'R104: Login Action'
+      description: 'Authenticate member credentials and start a session. Access: PUB'
+      tags:
+        - 'M01: Authentication and User Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                rememberMe:
+                  type: boolean
+              required:
+                - username
+                - password
+      responses:
+        '302':
+          description: 'Redirect after login attempt.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  description: 'Authentication succeeded; redirect to personal feed.'
+                  value: '/me/feed'
+                failure:
+                  description: 'Authentication failed; redirect back to login.'
+                  value: '/login'
+
+  /logout:
+    post:
+      operationId: R105
+      summary: 'R105: Logout Action'
+      description: 'Invalidate the current session. Access: USR'
+      tags:
+        - 'M01: Authentication and User Profile'
+      responses:
+        '302':
+          description: 'Redirect after logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/'
+
+  /me/profile:
+    get:
+      operationId: R201
+      summary: 'R201: View Own Profile'
+      description: 'Display the authenticated member profile information. Access: OWN'
+      tags:
+        - 'M01: Authentication and User Profile'
+      responses:
+        '200':
+          description: 'OK. Show profile UI.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileDetail'
+    put:
+      operationId: R202
+      summary: 'R202: Update Own Profile'
+      description: 'Update display name, bio, avatar and preferences. Access: OWN'
+      tags:
+        - 'M01: Authentication and User Profile'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                displayName:
+                  type: string
+                bio:
+                  type: string
+                avatar:
+                  type: string
+                  format: binary
+                preferences:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '200':
+          description: 'Profile updated. Return the fresh data.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileDetail'
+
+  /me/feed:
+    get:
+      operationId: R203
+      summary: 'R203: Personal Feed'
+      description: 'List personalized feed entries for followed tags and questions. Access: USR'
+      tags:
+        - 'M03: Search and Discovery'
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+          required: false
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 20
+          required: false
+      responses:
+        '200':
+          description: 'OK. Return paginated feed entries.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeedItem'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMetadata'
+
+  /me/questions:
+    get:
+      operationId: R204
+      summary: 'R204: List Own Questions'
+      description: 'Retrieve a paginated list of questions authored by the member. Access: OWN'
+      tags:
+        - 'M01: Authentication and User Profile'
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+        - in: query
+          name: status
+          schema:
+            type: string
+            description: 'Optional status filter (open, answered, closed).'
+      responses:
+        '200':
+          description: 'OK. Return question summaries.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuestionSummary'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMetadata'
+
+  /me/answers:
+    get:
+      operationId: R205
+      summary: 'R205: List Own Answers'
+      description: 'Retrieve a paginated list of answers authored by the member. Access: OWN'
+      tags:
+        - 'M01: Authentication and User Profile'
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'OK. Return answer summaries.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnswerSummary'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMetadata'
+
+  /questions:
+    get:
+      operationId: R301
+      summary: 'R301: Browse & Search Questions'
+      description: 'Browse public questions with support for pagination and exact/full-text search. Access: PUB'
+      tags:
+        - 'M03: Search and Discovery'
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: 'Search phrase applied to titles and content.'
+        - in: query
+          name: match
+          schema:
+            type: string
+            enum:
+              - exact
+              - full
+          description: 'Select between exact-match (US11) or full-text (US12) search.'
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+          description: 'Pagination page number.'
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 20
+          description: 'Number of results per page.'
+      responses:
+        '200':
+          description: 'OK. Return question results.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuestionSummary'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMetadata'
+    post:
+      operationId: R302
+      summary: 'R302: Create Question'
+      description: 'Submit a new question with title, body and tags. Access: USR'
+      tags:
+        - 'M02: Questions and Answers'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              required:
+                - title
+                - body
+      responses:
+        '201':
+          description: 'Question created.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/questions/42'
+
+  /questions/top:
+    get:
+      operationId: R303
+      summary: 'R303: Top Questions'
+      description: 'Retrieve highlighted questions sorted by score and acceptance. Access: PUB'
+      tags:
+        - 'M03: Search and Discovery'
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          description: 'Maximum number of highlighted questions.'
+      responses:
+        '200':
+          description: 'OK. Return highlighted questions.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestionSummary'
+
+  /questions/{questionId}:
+    put:
+      operationId: R304
+      summary: 'R304: Update Question'
+      description: 'Edit the title and body of an owned question. Access: OWN, MOD'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: questionId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+              required:
+                - title
+                - body
+      responses:
+        '200':
+          description: 'Question updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionDetail'
+    delete:
+      operationId: R305
+      summary: 'R305: Delete Question'
+      description: 'Remove an owned question (with anonymization rules applied). Access: OWN, MOD'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: questionId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '204':
+          description: 'Question removed.'
+
+  /questions/{questionId}/tags:
+    put:
+      operationId: R306
+      summary: 'R306: Update Question Tags'
+      description: 'Replace the tag set of an owned question. Access: OWN, MOD'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: questionId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tags:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - tags
+      responses:
+        '200':
+          description: 'Tags updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionDetail'
+
+  /questions/{questionId}/answers:
+    post:
+      operationId: R401
+      summary: 'R401: Post Answer'
+      description: 'Submit an answer to a question. Access: USR'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: questionId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+              required:
+                - body
+      responses:
+        '201':
+          description: 'Answer created.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/answers/128'
+
+  /answers/{answerId}:
+    put:
+      operationId: R402
+      summary: 'R402: Update Answer'
+      description: 'Edit an owned answer. Access: OWN, MOD'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: answerId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+              required:
+                - body
+      responses:
+        '200':
+          description: 'Answer updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerDetail'
+    delete:
+      operationId: R403
+      summary: 'R403: Delete Answer'
+      description: 'Remove an owned answer. Access: OWN, MOD'
+      tags:
+        - 'M02: Questions and Answers'
+      parameters:
+        - in: path
+          name: answerId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '204':
+          description: 'Answer removed.'
+
+  /moderation/reports:
+    get:
+      operationId: R501
+      summary: 'R501: List Content Reports'
+      description: 'Retrieve reported content with context for triage. Access: MOD'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum:
+              - pending
+              - in_review
+              - resolved
+          required: false
+      responses:
+        '200':
+          description: 'OK. Return reported items.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportEntry'
+
+  /moderation/reports/{reportId}:
+    patch:
+      operationId: R502
+      summary: 'R502: Update Report Status'
+      description: 'Update the status or actions taken for a report. Access: MOD'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: reportId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - pending
+                    - in_review
+                    - resolved
+                resolutionNotes:
+                  type: string
+      responses:
+        '200':
+          description: 'Report updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportEntry'
+
+  /admin/tags:
+    get:
+      operationId: R601
+      summary: 'R601: List Tags'
+      description: 'Retrieve available tags for management. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      responses:
+        '200':
+          description: 'OK. Return tags.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TagDetail'
+    post:
+      operationId: R602
+      summary: 'R602: Create Tag'
+      description: 'Create a new tag or synonym. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                synonyms:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - name
+      responses:
+        '201':
+          description: 'Tag created.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/admin/tags/12'
+
+  /admin/tags/{tagId}:
+    put:
+      operationId: R603
+      summary: 'R603: Update Tag'
+      description: 'Edit an existing tag or its synonyms. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tagId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                synonyms:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: 'Tag updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagDetail'
+    delete:
+      operationId: R604
+      summary: 'R604: Delete Tag'
+      description: 'Remove a tag from the taxonomy. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tagId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '204':
+          description: 'Tag deleted.'
+
+  /admin/users:
+    get:
+      operationId: R605
+      summary: 'R605: Search Users'
+      description: 'Search, filter and list user accounts. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: 'Search by username or email.'
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum:
+              - member
+              - moderator
+              - admin
+          required: false
+      responses:
+        '200':
+          description: 'OK. Return user accounts.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserAdminSummary'
+    post:
+      operationId: R606
+      summary: 'R606: Create User Account'
+      description: 'Create a new user account or elevate roles. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                role:
+                  type: string
+                  enum:
+                    - member
+                    - moderator
+                    - admin
+                temporaryPassword:
+                  type: string
+              required:
+                - username
+                - email
+      responses:
+        '201':
+          description: 'User account created.'
+          headers:
+            Location:
+              schema:
+                type: string
+              example: '/admin/users/73'
+
+  /admin/users/{userId}:
+    get:
+      operationId: R607
+      summary: 'R607: View User Account'
+      description: 'Fetch account details and roles. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'OK. Return account detail.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdminDetail'
+    put:
+      operationId: R608
+      summary: 'R608: Update User Account'
+      description: 'Edit account fields and roles. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminUpdate'
+      responses:
+        '200':
+          description: 'Account updated.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAdminDetail'
+    delete:
+      operationId: R609
+      summary: 'R609: Delete User Account'
+      description: 'Delete a user account according to policy. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '204':
+          description: 'User deleted.'
+
+  /admin/users/{userId}/anonymize:
+    post:
+      operationId: R610
+      summary: 'R610: Enforce Anonymization'
+      description: 'Anonymize contributions after a deletion request, keeping content while removing PII. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: integer
+          required: true
+      responses:
+        '202':
+          description: 'Anonymization in progress.'
+
+components:
+  schemas:
+    PaginationMetadata:
+      type: object
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    ProfileDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+          format: uri
+        preferences:
+          type: object
+          additionalProperties: true
+    FeedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum:
+            - question
+            - answer
+        question:
+          $ref: '#/components/schemas/QuestionSummary'
+        answer:
+          $ref: '#/components/schemas/AnswerSummary'
+        createdAt:
+          type: string
+          format: date-time
+    QuestionSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        excerpt:
+          type: string
+        score:
+          type: integer
+        answersCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    QuestionDetail:
+      allOf:
+        - $ref: '#/components/schemas/QuestionSummary'
+        - type: object
+          properties:
+            body:
+              type: string
+    AnswerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        questionId:
+          type: integer
+        excerpt:
+          type: string
+        score:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    AnswerDetail:
+      allOf:
+        - $ref: '#/components/schemas/AnswerSummary'
+        - type: object
+          properties:
+            body:
+              type: string
+    ReportEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        contentType:
+          type: string
+          enum:
+            - question
+            - answer
+            - comment
+        contentId:
+          type: integer
+        reporter:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - in_review
+            - resolved
+        submittedAt:
+          type: string
+          format: date-time
+        resolutionNotes:
+          type: string
+    TagDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        synonyms:
+          type: array
+          items:
+            type: string
+    UserAdminSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+    UserAdminDetail:
+      allOf:
+        - $ref: '#/components/schemas/UserAdminSummary'
+        - type: object
+          properties:
+            displayName:
+              type: string
+            reputation:
+              type: integer
+            badges:
+              type: array
+              items:
+                type: string
+    UserAdminUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - member
+            - moderator
+            - admin
+        temporaryPassword:
+          type: string
+        notes:
+          type: string
