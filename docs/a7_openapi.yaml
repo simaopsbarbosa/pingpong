@@ -641,8 +641,6 @@ paths:
               properties:
                 name:
                   type: string
-                description:
-                  type: string
                 synonyms:
                   type: array
                   items:
@@ -679,8 +677,6 @@ paths:
               type: object
               properties:
                 name:
-                  type: string
-                description:
                   type: string
                 synonyms:
                   type: array
@@ -826,7 +822,7 @@ paths:
     delete:
       operationId: R609
       summary: 'R609: Delete User Account'
-      description: 'Delete a user account according to policy. Access: ADM'
+      description: 'Delete a user account according to policy. This action automatically anonymizes all user contributions (questions, answers, comments) as per BR.011. Access: ADM'
       tags:
         - 'M04: Moderation and Administration'
       parameters:
@@ -838,23 +834,6 @@ paths:
       responses:
         '204':
           description: 'User deleted.'
-
-  /admin/users/{userId}/anonymize:
-    post:
-      operationId: R610
-      summary: 'R610: Enforce Anonymization'
-      description: 'Anonymize contributions after a deletion request, keeping content while removing PII. Access: ADM'
-      tags:
-        - 'M04: Moderation and Administration'
-      parameters:
-        - in: path
-          name: userId
-          schema:
-            type: integer
-          required: true
-      responses:
-        '202':
-          description: 'Anonymization in progress.'
 
 components:
   schemas:
@@ -985,8 +964,6 @@ components:
         id:
           type: integer
         name:
-          type: string
-        description:
           type: string
         synonyms:
           type: array
