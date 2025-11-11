@@ -4,13 +4,19 @@
 
 -- R01: users
 -- Passwords are placeholders (e.g., 'password123' hashed)
-INSERT INTO users (username, email, password, reputation, role) VALUES
-('admin_user', 'admin@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 9999, 'Admin'),
-('mod_user', 'mod@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 1000, 'Moderator'),
-('simao', 'simao@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 150, 'Member'),
-('alex', 'alex@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 40, 'Member'), -- Rep < 50, cannot downvote
-('dinis', 'dinis@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 200, 'Member'),
-('raul', 'raul@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 5, 'Member'); -- Rep < 50, cannot downvote
+INSERT INTO users (username, email, "password", display_name, bio, avatar_url, reputation, "role") VALUES
+('admin_user', 'admin@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Admin', 'Site Administrator', 'https://placehold.co/100x100/3F51B5/FFFFFF?text=A', 9999, 'Admin'),
+('mod_user', 'mod@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Moderator', 'Community Moderator. Keeping things clean.', 'https://placehold.co/100x100/FFC107/FFFFFF?text=M', 1000, 'Moderator'),
+('simao', 'simao@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Simão Barbosa', 'Backend dev @ FEUP. PingPong enthusiast.', 'https://placehold.co/100x100/E8F5E9/4CAF50?text=S', 150, 'Member'),
+('alex', 'alex@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Alex Ferreira', 'Frontend developer. Here for the JS questions.', 'https://placehold.co/100x100/E1F5FE/03A9F4?text=A', 40, 'Member'), -- Rep < 50, cannot downvote
+('dinis', 'dinis@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Dinis Lima', 'Docker and CI/CD expert.', 'https://placehold.co/100x100/F3E5F5/9C27B0?text=D', 200, 'Member'),
+('raul', 'raul@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+'Raul Oliveira', 'Just trying to learn SQL.', 'https://placehold.co/100x100/FFF3E0/FF9800?text=R', 5, 'Member'); -- Rep < 50, cannot downvote
 
 -- R05: tag
 INSERT INTO tag (name) VALUES
@@ -56,9 +62,9 @@ INSERT INTO comment (author_id, answer_id, body) VALUES
 INSERT INTO question_vote (user_id, question_id, is_positive) VALUES
 (5, 1, TRUE), -- Dinis upvotes Q1
 (2, 1, TRUE), -- Mod upvotes Q1
-(3, 2, TRUE), -- Simao upvotes Q2 (own question, will be blocked by trigger BR111)
+-- (3, 2, TRUE), -- Simao upvotes Q2 (This will be blocked by trigger BR111)
 (5, 3, FALSE); -- Dinis (rep 200) downvotes Q3 (allowed by BR110)
--- (4, 3, FALSE); -- Alex (rep 40) downvotes Q3 (will be blocked by trigger BR110)
+-- (4, 3, FALSE); -- Alex (rep 40) downvotes Q3 (This will be blocked by trigger BR110)
 
 -- R14: answer_vote
 INSERT INTO answer_vote (user_id, answer_id, is_positive) VALUES
@@ -92,6 +98,17 @@ INSERT INTO tag_follow (user_id, tag_id) VALUES
 (3, 1), -- Simao follows 'laravel'
 (3, 2), -- Simao follows 'postgresql'
 (5, 3); -- Dinis follows 'docker'
+
+-- R15: tag_synonym
+INSERT INTO tag_synonym (tag_id, name) VALUES
+(1, 'laravel-10'),
+(2, 'postgres'),
+(2, 'pgsql');
+
+-- R16: attachment
+INSERT INTO attachment (question_id, file_path) VALUES
+(1, '/uploads/attachments/csrf_error_screenshot.png'),
+(1, '/uploads/attachments/my_api_routes.txt');
 
 -----------------------------------------
 -- end
