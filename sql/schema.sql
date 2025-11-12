@@ -22,6 +22,7 @@ CREATE TABLE "users" (
   "email" TEXT NOT NULL UNIQUE,
   "password" TEXT NOT NULL,
   "display_name" TEXT,
+  "bio" TEXT,
   "avatar_url" TEXT,
   "reputation" INTEGER NOT NULL DEFAULT 0 CHECK ("reputation" >= 0),
   "role" "UserRole" NOT NULL DEFAULT 'Member'
