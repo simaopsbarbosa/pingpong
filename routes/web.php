@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Controllers\ProfileController;
 
 // Home
 Route::redirect('/', '/login');
