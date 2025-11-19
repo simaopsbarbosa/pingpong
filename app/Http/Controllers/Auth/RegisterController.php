@@ -37,27 +37,30 @@ class RegisterController extends Controller
     {
         // Validate registration input.
         $request->validate([
-            'name' => 'required|string|max:250',
+            'username' => 'required|string|max:250|unique:users',
             'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            'password' => 'required|confirmed',
+            'displayName' => 'nullable|string|max:250'
         ]);
 
         // Create the new user.
-        User::create([
-            'name' => $request->name,
+        $user = User::create([
+            'username' => $request->username,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
+            'display_name' => $request->displayName ?? $request->username,
+            'reputation' => 0,
+            'role' => 'Member'
         ]);
 
-        // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        // Login the user.
+        Auth::login($user);
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        // Redirect to feed page with a success message.
+        return redirect('/me/feed')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

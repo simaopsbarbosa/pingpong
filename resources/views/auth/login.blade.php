@@ -4,19 +4,18 @@
 <form method="POST" action="{{ route('login') }}">
     @csrf
 
-    <label for="email">E-mail</label>
+    <label for="username">Username</label>
     <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
+        id="username"
+        name="username"
+        type="text"
+        value="{{ old('username') }}"
         required
         autofocus
-        inputmode="email"
-        autocomplete="email"
+        autocomplete="username"
     >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
+    @error('username')
+        <span id="username-error" class="error" role="alert">
             {{ $message }}
         </span>
     @enderror
@@ -36,7 +35,7 @@
     @enderror
 
     <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+        <input type="checkbox" name="rememberMe" value="1" @checked(old('rememberMe'))>
         Remember me
     </label>
 

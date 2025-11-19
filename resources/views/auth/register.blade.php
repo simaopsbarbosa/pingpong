@@ -4,18 +4,30 @@
 <form method="POST" action="{{ route('register') }}">
     @csrf
 
-    <label for="name">Name</label>
+    <label for="username">Username</label>
     <input
-        id="name"
+        id="username"
         type="text"
-        name="name"
-        value="{{ old('name') }}"
+        name="username"
+        value="{{ old('username') }}"
         required
         autofocus
+        autocomplete="username"
+    >
+    @error('username')
+      <span id="username-error" class="error" role="alert">{{ $message }}</span>
+    @enderror
+
+    <label for="displayName">Display Name</label>
+    <input
+        id="displayName"
+        type="text"
+        name="displayName"
+        value="{{ old('displayName') }}"
         autocomplete="name"
     >
-    @error('name')
-      <span id="name-error" class="error" role="alert">{{ $message }}</span>
+    @error('displayName')
+      <span id="displayName-error" class="error" role="alert">{{ $message }}</span>
     @enderror
 
     <label for="email">E-Mail Address</label>
