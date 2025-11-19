@@ -13,21 +13,25 @@
         <!-- Scripts -->
         @stack('scripts')
     </head>
-    <body>
-        <main>
-            <header>
-                <h1><a href="{{ route('feed') }}">PingPong Q&A</a></h1>
+    <body class="text-gray-900">
+        <main class="max-w-4xl mx-auto mt-10">
+            <header class="bg-white border p-6 flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-blue-600">
+                    <a href="{{ route('feed') }}">PingPong Q&A</a>
+                </h1>
 
                 @auth
-                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <button type="submit">Logout</button>
-                    </form>
-                    <span>{{ Auth::user()->username }}</span>
+                    <div class="flex items-center gap-4">
+                        <span class="font-medium">{{ Auth::user()->username }}</span>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
+                        </form>
+                    </div>
                 @endauth
             </header>
 
-            <section id="content">
+            <section id="content" class="bg-white border p-6">
                 @yield('content')
             </section>
         </main>
