@@ -1,4 +1,10 @@
 -----------------------------------------
+-- Create and set schema
+-----------------------------------------
+CREATE SCHEMA IF NOT EXISTS "thingy";
+SET search_path TO "thingy";
+
+-----------------------------------------
 -- Drop existing schema
 -----------------------------------------
 DROP TABLE IF EXISTS "answer_vote", "question_vote", "tag_follow", "question_follow", "question_tag", "report", "comment", "attachment", "answer", "question", "notification", "user_badge", "tag_synonym", "tag", "badge", "users" CASCADE;

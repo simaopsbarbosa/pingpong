@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\ProfileController;
 
 // Home
 Route::redirect('/', '/login');
@@ -13,6 +14,19 @@ Route::redirect('/', '/login');
 Route::get('/me/feed', function () {
     return view('pages.feed');
 })->middleware('auth')->name('feed');
+
+// Profile
+Route::get('/me/profile', [ProfileController::class, 'show'])
+    ->middleware('auth')
+    ->name('profile');
+
+Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
+    ->middleware('auth')
+    ->name('profile.edit');
+
+Route::put('/me/profile', [ProfileController::class, 'update'])
+    ->middleware('auth')
+    ->name('profile.update');
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {

@@ -2,6 +2,9 @@
 -- Population Script
 -----------------------------------------
 
+-- Set schema
+SET search_path TO "thingy";
+
 -- R01: users
 -- Passwords are placeholders (e.g., 'password123' hashed)
 INSERT INTO users (username, email, "password", display_name, bio, avatar_url, reputation, "role") VALUES

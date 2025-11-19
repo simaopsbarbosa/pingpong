@@ -22,7 +22,9 @@
 
                 @auth
                     <div class="flex items-center gap-4">
-                        <span class="font-medium">{{ Auth::user()->username }}</span>
+                        <a href="{{ route('profile') }}" class="font-medium text-blue-600 hover:underline">
+                            {{ Auth::user()->username }}
+                        </a>
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
