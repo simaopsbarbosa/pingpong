@@ -300,19 +300,19 @@ CREATE TRIGGER ts_answer_update
 -----------------------------------------
 
 -- R01: users
--- Passwords are placeholders (e.g., 'password123' hashed)
+-- Passwords are placeholders (e.g., '1234' hashed)
 INSERT INTO users (username, email, "password", display_name, bio, avatar_url, reputation, "role") VALUES
-('admin_user', 'admin@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('admin_user', 'admin@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Admin', 'Site Administrator', 'https://placehold.co/100x100/3F51B5/FFFFFF?text=A', 9999, 'Admin'),
-('mod_user', 'mod@pingpong.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('mod_user', 'mod@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Moderator', 'Community Moderator. Keeping things clean.', 'https://placehold.co/100x100/FFC107/FFFFFF?text=M', 1000, 'Moderator'),
-('simao', 'simao@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('simao', 'simao@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Simão Barbosa', 'Backend dev @ FEUP. PingPong enthusiast.', 'https://placehold.co/100x100/E8F5E9/4CAF50?text=S', 150, 'Member'),
-('alex', 'alex@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('alex', 'alex@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Alex Ferreira', 'Frontend developer. Here for the JS questions.', 'https://placehold.co/100x100/E1F5FE/03A9F4?text=A', 40, 'Member'), -- Rep < 50, cannot downvote
-('dinis', 'dinis@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('dinis', 'dinis@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Dinis Lima', 'Docker and CI/CD expert.', 'https://placehold.co/100x100/F3E5F5/9C27B0?text=D', 200, 'Member'),
-('raul', 'raul@example.com', '$2y$10$Ifw.tZ1B.AxzP6.Jc.Y/B.JtEwYx/tEw.Jc.Y/B.JtEwYx/tEw', 
+('raul', 'raul@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Raul Oliveira', 'Just trying to learn SQL.', 'https://placehold.co/100x100/FFF3E0/FF9800?text=R', 5, 'Member'); -- Rep < 50, cannot downvote
 
 -- R05: tag
