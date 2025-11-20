@@ -1,50 +1,60 @@
 @extends('layouts.app')
 
 @section('content')
-<form method="POST" action="{{ route('login') }}">
-    @csrf
+<div class="mx-auto">
+    <h2 class="text-2xl font-bold mb-6 text-center">Login</h2>
+    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        @csrf
 
-    <label for="email">E-mail</label>
-    <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
-        required
-        autofocus
-        inputmode="email"
-        autocomplete="email"
-    >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+        <div>
+            <label for="username" class="block mb-1 font-medium text-gray-700">Username</label>
+            <input
+                id="username"
+                name="username"
+                type="text"
+                value="{{ old('username') }}"
+                required
+                autofocus
+                autocomplete="username"
+                class="w-full border-gray-300 p-2 border"
+            >
+            @error('username')
+                <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+            @enderror
+        </div>
 
-    <label for="password" >Password</label>
-    <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autocomplete="current-password"
-    >
-    @error('password')
-        <span id="password-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+        <div>
+            <label for="password" class="block mb-1 font-medium text-gray-700">Password</label>
+            <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                class="w-full border-gray-300 p-2 border"
+            >
+            @error('password')
+                <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+            @enderror
+        </div>
 
-    <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-        Remember me
-    </label>
+        <div class="flex items-center">
+            <input type="checkbox" name="rememberMe" id="rememberMe" value="1" @checked(old('rememberMe')) class="border-gray-300">
+            <label for="rememberMe" class="ml-2 text-sm text-gray-600">Remember me</label>
+        </div>
 
-    <button type="submit">Login</button>
-    <a class="button button-outline" href="{{ route('register') }}">Register</a>
+        <div class="flex items-center justify-between mt-6">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Login
+            </button>
+            <a class="text-sm text-blue-600 hover:underline" href="{{ route('register') }}">
+                Register
+            </a>
+        </div>
 
-    @if (session('status'))
-        <p class="success" role="status">{{ session('status') }}</p>
-    @endif
-</form>
+        @if (session('status'))
+            <p class="text-green-600 text-sm mt-4">{{ session('status') }}</p>
+        @endif
+    </form>
+</div>
 @endsection

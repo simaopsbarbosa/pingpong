@@ -7,26 +7,31 @@
 
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-        <!-- Styles -->
-        <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
 
         <!-- Scripts -->
-        <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
     </head>
-    <body>
-        <main>
-            <header>
-                <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
+    <body class="text-gray-900">
+        <main class="max-w-4xl mx-auto mt-10">
+            <header class="bg-white border p-6 flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-blue-600">
+                    <a href="{{ route('feed') }}">PingPong Q&A</a>
+                </h1>
 
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+                    <div class="flex items-center gap-4">
+                        <span class="font-medium">{{ Auth::user()->username }}</span>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
+                        </form>
+                    </div>
                 @endauth
             </header>
 
-            <section id="content">
+            <section id="content" class="bg-white border p-6">
                 @yield('content')
             </section>
         </main>

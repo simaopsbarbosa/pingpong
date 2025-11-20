@@ -14,7 +14,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         if (! self::$seeded) {
-            // Runs DatabaseSeeder, which loads database/thingy-seed.sql
+            // Runs DatabaseSeeder, which loads database/pingpong-seed.sql
             // and uses DB_SCHEMA from .env.testing via set_config('app.schema', ...)
             $this->seed();
 

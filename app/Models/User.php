@@ -26,9 +26,14 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'username',
         'email',
         'password',
+        'display_name',
+        'bio',
+        'avatar_url',
+        'reputation',
+        'role',
     ];
 
     /**
@@ -54,16 +59,5 @@ class User extends Authenticatable
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
-    }
-
-    /**
-     * Get the cards owned by this user.
-     *
-     * Defines a one-to-many relationship:
-     * a user can have multiple cards.
-     */
-    public function cards(): HasMany
-    {
-        return $this->hasMany(Card::class);
     }
 }
