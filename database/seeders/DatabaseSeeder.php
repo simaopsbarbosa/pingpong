@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Runs database/thingy-seed.sql as-is.
-     * The SQL reads current_setting('app.schema', true) and defaults to 'thingy'.
+     * Runs database/pingpong-seed.sql as-is.
+     * The SQL reads current_setting('app.schema', true) and defaults to 'pingpong'.
      */
     public function run(): void
     {
