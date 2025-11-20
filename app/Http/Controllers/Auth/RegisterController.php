@@ -31,7 +31,7 @@ class RegisterController extends Controller
      * - Creates a new user with a hashed password.
      * - Logs the user in automatically after registration.
      * - Regenerates the session to prevent fixation attacks.
-     * - Redirects the user to the cards page with a success message.
+     * - Redirects the user to the feed page with a success message.
      */
     public function register(Request $request)
     {
