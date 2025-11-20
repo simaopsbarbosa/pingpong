@@ -28,8 +28,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <!-- <env name="DB_SCHEMA" value="pingpong_test"/> -->
+        <!-- DB_* settings are loaded from .env.testing -->
+        <!-- Add schema if you want to enforce it here -->
+        <env name="DB_SCHEMA" value="pingpong_test"/>
     </php>
 </phpunit>
