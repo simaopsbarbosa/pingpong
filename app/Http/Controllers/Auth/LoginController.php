@@ -15,7 +15,7 @@ class LoginController extends Controller
      * Show the login form.
      *
      * If the user is already authenticated, redirect them
-     * to the cards dashboard instead of showing the form.
+     * to the feed instead of showing the form.
      */
     public function showLoginForm()
     {
