@@ -7,6 +7,21 @@
         @csrf
 
         <div>
+            <label for="displayName" class="block mb-1 font-medium text-gray-700">Name</label>
+            <input
+                id="displayName"
+                type="text"
+                name="displayName"
+                value="{{ old('displayName') }}"
+                autocomplete="name"
+                class="w-full border-gray-300 p-2 border"
+            >
+            @error('displayName')
+              <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <div>
             <label for="username" class="block mb-1 font-medium text-gray-700">Username</label>
             <input
                 id="username"
@@ -19,21 +34,6 @@
                 class="w-full border-gray-300 p-2 border"
             >
             @error('username')
-              <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div>
-            <label for="displayName" class="block mb-1 font-medium text-gray-700">Display Name</label>
-            <input
-                id="displayName"
-                type="text"
-                name="displayName"
-                value="{{ old('displayName') }}"
-                autocomplete="name"
-                class="w-full border-gray-300 p-2 border"
-            >
-            @error('displayName')
               <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
             @enderror
         </div>
