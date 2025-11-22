@@ -17,6 +17,9 @@ class User extends Authenticatable
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps  = false;
 
+    // Explicitly set the table name with schema
+    protected $table = 'thingy.users';
+
     /**
      * The attributes that are mass assignable.
      *

@@ -40,4 +40,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
     
     // User Management
     Route::resource('users', AdminUserController::class);
+    
+    // Tag Management
+    Route::resource('tags', \App\Http\Controllers\Admin\AdminTagController::class);
+    
+    // Tag Merge Routes
+    Route::get('tags/{tag}/merge', [\App\Http\Controllers\Admin\AdminTagController::class, 'showMergeForm'])
+        ->name('tags.merge.form');
+    Route::post('tags/{tag}/merge', [\App\Http\Controllers\Admin\AdminTagController::class, 'merge'])
+        ->name('tags.merge');
+    
+    // Tag Synonym Routes
+    Route::post('tags/{tag}/synonyms', [\App\Http\Controllers\Admin\AdminTagController::class, 'addSynonym'])
+        ->name('tags.synonyms.add');
+    Route::delete('tags/{tag}/synonyms/{synonymName}', [\App\Http\Controllers\Admin\AdminTagController::class, 'removeSynonym'])
+        ->name('tags.synonyms.remove');
 });

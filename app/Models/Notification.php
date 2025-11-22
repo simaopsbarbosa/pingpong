@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
-    // Specify the table name (without 's')
-    protected $table = 'notification';
+    // Specify the table name with schema
+    protected $table = 'thingy.notification';
 
     // Disable default created_at and updated_at timestamps.
     // The table uses 'created_at' only.

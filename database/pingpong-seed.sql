@@ -1,4 +1,4 @@
-SET search_path TO lbaw2522;
+SET search_path TO thingy;
 
 -----------------------------------------
 -- Drop existing schema
