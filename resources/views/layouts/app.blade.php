@@ -28,7 +28,9 @@
                                 Admin Panel
                             </a>
                         @endif
-                        <span class="font-medium">{{ Auth::user()->username }}</span>
+                        <a href="{{ route('profile') }}" class="font-medium text-blue-600 hover:underline">
+                            {{ Auth::user()->username }}
+                        </a>
                         <span class="text-xs px-2 py-1 rounded-full
                             @if(Auth::user()->role === 'Admin') bg-red-100 text-red-800
                             @elseif(Auth::user()->role === 'Moderator') bg-yellow-100 text-yellow-800

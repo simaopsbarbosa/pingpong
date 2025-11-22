@@ -1,0 +1,86 @@
+@extends('layouts.app')
+
+@section('title', 'My Profile')
+
+@section('content')
+    <div class="space-y-6">
+        <!-- Success Message -->
+        @if(session('success'))
+            <div class="bg-green-50 border-l-4 border-green-500 p-4">
+                <p class="text-green-700">{{ session('success') }}</p>
+            </div>
+        @endif
+
+        <div class="flex items-start justify-between">
+            <h2 class="text-3xl font-bold text-gray-800">My Profile</h2>
+            <a href="{{ route('profile.edit') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Edit Profile
+            </a>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="bg-gray-50 border rounded-lg p-6">
+            <div class="flex items-start gap-6">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    @if($user->avatar_url)
+                        <img src="{{ asset('storage/' . $user->avatar_url) }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md">
+                    @else
+                        <div class="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-md">
+                            {{ strtoupper(substr($user->username, 0, 1)) }}
+                        </div>
+                    @endif
+                </div>
+
+                <!-- User Info -->
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold text-gray-900">{{ $user->display_name }}</h3>
+                    <p class="text-gray-600 text-lg">@<span class="font-medium">{{ $user->username }}</span></p>
+                    
+                    @if($user->bio)
+                        <p class="mt-3 text-gray-700">{{ $user->bio }}</p>
+                    @else
+                        <p class="mt-3 text-gray-500 italic">No bio provided yet.</p>
+                    @endif
+
+                    <!-- Stats -->
+                    <div class="mt-4 flex gap-6">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">{{ $user->reputation }}</div>
+                            <div class="text-sm text-gray-600">Reputation</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">0</div>
+                            <div class="text-sm text-gray-600">Questions</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-800">0</div>
+                            <div class="text-sm text-gray-600">Answers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border rounded-lg p-4">
+                <h4 class="font-semibold text-gray-700 mb-2">Email</h4>
+                <p class="text-gray-900">{{ $user->email }}</p>
+            </div>
+            
+            <div class="bg-white border rounded-lg p-4">
+                <h4 class="font-semibold text-gray-700 mb-2">Role</h4>
+                <p class="text-gray-900 capitalize">{{ $user->role }}</p>
+            </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="border-t pt-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Activity</h3>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
+                <p class="text-blue-700">Activity feed coming soon...</p>
+            </div>
+        </div>
+    </div>
+@endsection
