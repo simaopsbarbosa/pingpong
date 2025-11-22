@@ -12,7 +12,7 @@ class QuestionController extends Controller
 {
     public function index()
     {
-        $questions = Question::with('author')->orderBy('created_at', 'desc')->get();
+        $questions = Question::with('author')->withCount('attachments')->orderBy('created_at', 'desc')->get();
         return view('pages.feed', compact('questions'));
     }
 

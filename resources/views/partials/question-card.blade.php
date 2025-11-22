@@ -30,6 +30,12 @@
             <p class="text-gray-700 line-clamp-3">
                 {{ Str::limit($question->body, 200) }}
             </p>
+
+            @if($question->attachments_count > 0)
+                <div class="mt-3 text-sm text-gray-500">
+                    {{ $question->attachments_count }} {{ Str::plural('Attachment', $question->attachments_count) }}
+                </div>
+            @endif
         </div>
     </div>
 </div>
