@@ -1,4 +1,16 @@
-SET search_path TO lbaw2522;
+DO $do$
+DECLARE
+  s text := COALESCE(current_setting('app.schema', true), 'lbaw2522');
+BEGIN
+  -- identifiers require dynamic SQL
+  EXECUTE format('DROP SCHEMA IF EXISTS %I CASCADE', s);
+  EXECUTE format('CREATE SCHEMA IF NOT EXISTS %I', s);
+
+  -- set search_path for the rest of the script
+  PERFORM set_config('search_path', format('%I, public', s), false);
+END
+$do$ LANGUAGE plpgsql;
+
 
 -----------------------------------------
 -- Drop existing schema
@@ -27,7 +39,8 @@ CREATE TABLE "users" (
   "bio" TEXT,
   "avatar_url" TEXT,
   "reputation" INTEGER NOT NULL DEFAULT 0 CHECK ("reputation" >= 0),
-  "role" "UserRole" NOT NULL DEFAULT 'Member'
+  "role" "UserRole" NOT NULL DEFAULT 'Member',
+  "remember_token" VARCHAR(100)
 );
 
 -- R02: badge
