@@ -20,7 +20,7 @@
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Profile Picture</h3>
                 
                 <div class="flex items-start gap-6">
-                    <div class="flex-shrink-0">
+                    <div class="shrink-0">
                         @if($user->avatar_url)
                             <img src="{{ asset('storage/' . $user->avatar_url) }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md" id="avatar-preview">
                         @else

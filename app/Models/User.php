@@ -108,4 +108,12 @@ class User extends Authenticatable
     {
         return $this->hasMany('App\Models\Notification', 'user_id');
     }
+
+    /**
+     * Relationship: User has many questions.
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'author_id');
+    }
 }

@@ -38,7 +38,7 @@ class AdminUserController extends Controller
         // Order by ID descending (newest first)
         $users = $query->orderBy('id', 'desc')->paginate(20);
 
-        return view('admin.users.index', compact('users'));
+        return view('pages.admin.users.index', compact('users'));
     }
 
     /**
@@ -49,7 +49,7 @@ class AdminUserController extends Controller
     {
         $this->authorize('create', User::class);
         
-        return view('admin.users.create');
+        return view('pages.admin.users.create');
     }
 
     /**
@@ -103,7 +103,7 @@ class AdminUserController extends Controller
             'unread_notifications' => $user->notifications()->where('is_read', false)->count(),
         ];
 
-        return view('admin.users.show', compact('user', 'stats'));
+        return view('pages.admin.users.show', compact('user', 'stats'));
     }
 
     /**
@@ -114,7 +114,7 @@ class AdminUserController extends Controller
     {
         $this->authorize('update', $user);
         
-        return view('admin.users.edit', compact('user'));
+        return view('pages.admin.users.edit', compact('user'));
     }
 
     /**
