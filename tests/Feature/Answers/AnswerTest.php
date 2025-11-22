@@ -1,0 +1,116 @@
+<?php
+
+namespace Tests\Feature\Answers;
+
+use App\Models\User;
+use App\Models\Question;
+use App\Models\Answer;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AnswerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_user_can_post_answer()
+    {
+
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('answers.store', $question->id), [
+            'body' => 'This is a helpful answer to your problem.',
+        ]);
+
+        $response->assertRedirect(route('questions.show', $question->id));
+        
+        $this->assertDatabaseHas('answer', [
+            'body' => 'This is a helpful answer to your problem.',
+            'author_id' => $user->id,
+            'question_id' => $question->id,
+        ]);
+    }
+
+    public function test_answer_requires_body()
+    {
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('answers.store', $question->id), [
+            'body' => '', 
+        ]);
+
+        $response->assertSessionHasErrors('body');
+        
+        $this->assertDatabaseMissing('answer', ['question_id' => $question->id]);
+    }
+
+
+    public function test_answers_are_displayed_on_question_page()
+    {
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+        
+        // Create an answer linked to this question
+        $answer = Answer::factory()->create([
+            'question_id' => $question->id,
+            'body' => 'Unique Content 12345'
+        ]);
+
+        $response = $this->actingAs($user)->get(route('questions.show', $question->id));
+
+        $response->assertStatus(200);
+     
+        $response->assertSee('Unique Content 12345');
+    }
+
+    public function test_author_can_delete_own_answer()
+    {
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+        
+        // Create an answer belonging to the user
+        $answer = Answer::factory()->create([
+            'author_id' => $user->id,
+            'question_id' => $question->id
+        ]);
+
+        $response = $this->actingAs($user)->delete(route('answers.destroy', $answer->id));
+
+        $response->assertRedirect(route('questions.show', $question->id));
+        
+        $this->assertDatabaseMissing('answer', ['id' => $answer->id]);
+    }
+
+    public function test_user_cannot_delete_others_answer()
+    {
+        $owner = User::factory()->create();
+        $attacker = User::factory()->create();
+        
+        $answer = Answer::factory()->create(['author_id' => $owner->id]);
+
+        $response = $this->actingAs($attacker)->delete(route('answers.destroy', $answer->id));
+
+        $response->assertStatus(403);
+        
+        $this->assertDatabaseHas('answer', ['id' => $answer->id]);
+    }
+
+    public function test_moderator_can_delete_others_answer()
+    {
+        $moderator = User::factory()->create(['role' => 'Moderator']);
+        
+        $regularUser = User::factory()->create();
+        $question = Question::factory()->create();
+        
+        $answer = Answer::factory()->create([
+            'author_id' => $regularUser->id, 
+            'question_id' => $question->id
+        ]);
+
+        $response = $this->actingAs($moderator)->delete(route('answers.destroy', $answer->id));
+
+        $response->assertRedirect(route('questions.show', $question->id));
+        $this->assertDatabaseMissing('answer', ['id' => $answer->id]);
+    }
+}
