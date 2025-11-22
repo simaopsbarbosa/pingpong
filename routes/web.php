@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
@@ -35,6 +36,15 @@ Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
     ->name('questions.destroy');
 
+// Answers
+Route::post('/questions/{id}/answers', [AnswerController::class, 'store'])
+    ->middleware('auth')
+    ->name('answers.store');
+
+Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('answers.destroy');
+    
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')

@@ -116,4 +116,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Question::class, 'author_id');
     }
+
+    /**
+     * Relationship: User has written many answers.
+     */
+    public function answers(): HasMany
+    {
+        return $this->hasMany(Answer::class, 'author_id');
+    }
 }
