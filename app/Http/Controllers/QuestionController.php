@@ -52,4 +52,22 @@ class QuestionController extends Controller
         $question = Question::with(['author', 'attachments'])->findOrFail($id);
         return view('pages.questions.show', compact('question'));
     }
+
+    public function destroy($id)
+    {
+        $question = Question::findOrFail($id);
+
+        if ($question->author_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Delete attachments from storage
+        foreach ($question->attachments as $attachment) {
+            Storage::disk('public')->delete($attachment->file_path);
+        }
+
+        $question->delete();
+
+        return redirect()->route('feed')->with('success', 'Question deleted successfully.');
+    }
 }

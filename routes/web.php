@@ -31,6 +31,10 @@ Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->middleware('auth')
     ->name('questions.show');
 
+Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('questions.destroy');
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')

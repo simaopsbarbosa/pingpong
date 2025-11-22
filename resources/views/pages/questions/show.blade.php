@@ -26,7 +26,20 @@
                 </div>
 
                 <div class="flex-1">
-                    <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ $question->title }}</h1>
+                    <div class="flex justify-between items-start">
+                        <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ $question->title }}</h1>
+                        @if(Auth::id() === $question->author_id)
+                            <form action="{{ route('questions.destroy', $question->id) }}" method="POST" class="ml-4"
+                                onsubmit="return confirm('Are you sure you want to delete this question?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                    class="text-red-600 hover:text-red-800 text-sm font-medium px-3 py-1 border border-red-200 rounded hover:bg-red-50 transition-colors">
+                                    Delete
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                     <div class="flex items-center text-sm text-gray-500 gap-4">
                         <span>Posted by <span
                                 class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : 'Unknown User' }}</span></span>
