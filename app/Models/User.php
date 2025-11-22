@@ -60,4 +60,52 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Check if the user is an administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'Admin';
+    }
+
+    /**
+     * Check if the user is a moderator.
+     */
+    public function isModerator(): bool
+    {
+        return $this->role === 'Moderator';
+    }
+
+    /**
+     * Check if the user is a regular member.
+     */
+    public function isMember(): bool
+    {
+        return $this->role === 'Member';
+    }
+
+    /**
+     * Check if the user has a specific role.
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Check if the user has moderator or admin privileges.
+     */
+    public function canModerate(): bool
+    {
+        return in_array($this->role, ['Moderator', 'Admin']);
+    }
+
+    /**
+     * Relationship: User has many notifications.
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany('App\Models\Notification', 'user_id');
+    }
 }
