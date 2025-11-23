@@ -22,7 +22,7 @@ class LoginController extends Controller
         if (Auth::check()) {
             return redirect('/me/feed');
         } else {
-            return view('auth.login');
+            return view('pages.auth.login');
         }
     }
 

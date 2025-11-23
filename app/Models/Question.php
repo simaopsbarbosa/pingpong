@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Question extends Model
 {
+    use HasFactory;
+
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;
 
@@ -85,5 +88,13 @@ class Question extends Model
             'question_id',
             'user_id'
         );
+    }
+
+    /**
+     * Relationship: Question has many attachments.
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class);
     }
 }

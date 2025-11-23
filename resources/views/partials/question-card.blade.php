@@ -1,0 +1,41 @@
+<div class="bg-white border rounded-lg p-6 hover:shadow-md transition-shadow">
+    <div class="flex items-start gap-4">
+        <!-- Author Avatar -->
+        <div class="shrink-0">
+            @if($question->author && $question->author->avatar_url)
+                <img src="{{ asset('storage/' . $question->author->avatar_url) }}" alt="{{ $question->author->username }}"
+                    class="w-10 h-10 rounded-full border border-gray-200">
+            @else
+                <div
+                    class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                    {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
+                </div>
+            @endif
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-xl font-bold text-blue-600 hover:underline">
+                    <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
+                </h3>
+                <span class="text-sm text-gray-500">{{ $question->created_at->diffForHumans() }}</span>
+            </div>
+
+            <p class="text-sm text-gray-600 mb-2">
+                Posted by <span
+                    class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : 'Unknown User' }}</span>
+            </p>
+
+            <p class="text-gray-700 line-clamp-3">
+                {{ Str::limit($question->body, 200) }}
+            </p>
+
+            @if($question->attachments_count > 0)
+                <div class="mt-3 text-sm text-gray-500">
+                    {{ $question->attachments_count }} {{ Str::plural('Attachment', $question->attachments_count) }}
+                </div>
+            @endif
+        </div>
+    </div>
+</div>

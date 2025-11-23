@@ -5,16 +5,48 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 // Home
 Route::redirect('/', '/login');
 
-// Feed (dummy for now)
-Route::get('/me/feed', function () {
-    return view('pages.feed');
-})->middleware('auth')->name('feed');
+// Feed
+Route::get('/me/feed', [QuestionController::class, 'index'])
+    ->middleware('auth')
+    ->name('feed');
+
+// Questions
+Route::get('/questions/create', [QuestionController::class, 'create'])
+    ->middleware('auth')
+    ->name('questions.create');
+
+Route::post('/questions', [QuestionController::class, 'store'])
+    ->middleware('auth')
+    ->name('questions.store');
+
+Route::get('/questions/{id}', [QuestionController::class, 'show'])
+    ->middleware('auth')
+    ->name('questions.show');
+
+Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('questions.destroy');
+
+// Profile
+Route::get('/me/profile', [ProfileController::class, 'show'])
+    ->middleware('auth')
+    ->name('profile');
+
+Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
+    ->middleware('auth')
+    ->name('profile.edit');
+
+Route::put('/me/profile', [ProfileController::class, 'update'])
+    ->middleware('auth')
+    ->name('profile.update');
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {
@@ -35,7 +67,7 @@ Route::controller(RegisterController::class)->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
     // Admin Dashboard
     Route::get('/', function () {
-        return view('admin.dashboard');
+        return view('pages.admin.dashboard');
     })->name('dashboard');
     
     // User Management
