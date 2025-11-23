@@ -133,7 +133,6 @@
                                     @endif
                                 </div>
                                 <div class="flex items-center text-sm text-gray-500 gap-4">
-                                    <span>Answered</span>
                                     <span>{{ $answer->created_at->format('F j, Y, g:i a') }}</span>
                                 </div>
                             </div>

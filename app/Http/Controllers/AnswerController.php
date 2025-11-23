@@ -14,7 +14,7 @@ class AnswerController extends Controller
     {
       
         $validated = $request->validate([
-            'body' => 'required|string|max:255|min:5',
+            'body' => 'required|string|max:65535|min:5',
         ]);
 
         $question = Question::findOrFail($question_id);
