@@ -28,4 +28,9 @@ class Question extends Model
     {
         return $this->hasMany(Attachment::class);
     }
+
+    public function answers()
+    {
+        return $this->hasMany(Answer::class);
+    }
 }
