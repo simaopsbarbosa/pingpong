@@ -16,7 +16,7 @@
 </head>
 
 <body class="text-gray-900 bg-gray-50">
-    <main class="container mx-auto px-4 mt-10 max-w-7xl">
+    <main class="container mx-auto px-4 mt-10 max-w-5xl">
         <header class="bg-white border rounded-lg shadow-sm p-6 flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-blue-600">
                 <a href="{{ route('feed') }}">PingPong Q&A</a>
@@ -24,25 +24,19 @@
 
             @auth
                 <div class="flex items-center gap-4">
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}"
+                            class="bg-purple-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-purple-700 transition-colors shadow-sm">
+                            Admin Panel
+                        </a>
+                    @endif
                     <a href="{{ route('questions.create') }}"
                         class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
                         Ask Question
                     </a>
-                    @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="text-sm text-blue-600 hover:underline font-medium">
-                            Admin Panel
-                        </a>
-                    @endif
                     <a href="{{ route('profile') }}" class="font-medium text-blue-600 hover:underline">
                         {{ Auth::user()->username }}
                     </a>
-                    <span class="text-xs px-2 py-1 rounded-full
-                                @if(Auth::user()->role === 'Admin') bg-red-100 text-red-800
-                                @elseif(Auth::user()->role === 'Moderator') bg-yellow-100 text-yellow-800
-                                @else bg-green-100 text-green-800
-                                @endif">
-                        {{ Auth::user()->role }}
-                    </span>
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
@@ -51,7 +45,7 @@
             @endauth
         </header>
 
-        <section id="content" class="bg-white border rounded-lg shadow-sm p-6">
+        <section id="content" class="bg-white border rounded-lg shadow-sm p-6 mb-10">
             @yield('content')
         </section>
     </main>
