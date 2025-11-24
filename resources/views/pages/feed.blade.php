@@ -6,10 +6,6 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-gray-800">My Feed</h2>
-            <a href="{{ route('questions.create') }}"
-                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                Ask Question
-            </a>
         </div>
 
         @if(session('success'))

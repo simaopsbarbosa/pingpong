@@ -49,7 +49,9 @@ class QuestionController extends Controller
 
     public function show($id)
     {
-        $question = Question::with(['author', 'attachments', 'answers.author'])->findOrFail($id);
+        $question = Question::with(['author', 'attachments', 'answers' => function ($query) {
+            $query->orderBy('created_at', 'desc');
+        }, 'answers.author'])->findOrFail($id);
         return view('pages.questions.show', compact('question'));
     }
 

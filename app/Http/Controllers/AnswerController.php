@@ -14,7 +14,7 @@ class AnswerController extends Controller
     {
       
         $validated = $request->validate([
-            'body' => 'required|string|max:65535|min:5',
+            'body' => 'required|string|max:65535',
         ]);
 
         $question = Question::findOrFail($question_id);
@@ -26,6 +26,24 @@ class AnswerController extends Controller
         $answer->save();
 
         return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully!');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $answer = Answer::findOrFail($id);
+
+        if ((int)$answer->author_id !== (int)Auth::id() && !Auth::user()->canModerate()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'body' => 'required|string|max:65535',
+        ]);
+
+        $answer->body = $validated['body'];
+        $answer->save();
+
+        return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully!');
     }
 
     public function destroy($id)

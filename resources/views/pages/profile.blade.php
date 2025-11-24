@@ -24,7 +24,7 @@
                 <!-- Avatar -->
                 <div class="shrink-0">
                     @if($user->avatar_url)
-                        <img src="{{ asset('storage/' . $user->avatar_url) }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md">
+                        <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md">
                     @else
                         <div class="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-md">
                             {{ strtoupper(substr($user->username, 0, 1)) }}
