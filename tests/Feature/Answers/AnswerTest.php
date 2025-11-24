@@ -75,7 +75,7 @@ class AnswerTest extends TestCase
             'question_id' => $question->id
         ]);
 
-        $response = $this->actingAs($user)->delete(route('answers.destroy', $answer->id));
+        $response = $this->actingAs($user)->from(route('questions.show', $question->id))->delete(route('answers.destroy', $answer->id));
 
         $response->assertRedirect(route('questions.show', $question->id));
         
@@ -99,7 +99,6 @@ class AnswerTest extends TestCase
     public function test_moderator_can_delete_others_answer()
     {
         $moderator = User::factory()->create(['role' => 'Moderator']);
-        
         $regularUser = User::factory()->create();
         $question = Question::factory()->create();
         
@@ -108,9 +107,51 @@ class AnswerTest extends TestCase
             'question_id' => $question->id
         ]);
 
-        $response = $this->actingAs($moderator)->delete(route('answers.destroy', $answer->id));
+        $response = $this->actingAs($moderator)->from(route('questions.show', $question->id))->delete(route('answers.destroy', $answer->id));
 
         $response->assertRedirect(route('questions.show', $question->id));
         $this->assertDatabaseMissing('answer', ['id' => $answer->id]);
+    }
+
+    public function test_user_can_view_my_answers_page()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('answers.mine'));
+
+        $response->assertStatus(200);
+        $response->assertSee('My Answers'); 
+    }
+
+    public function test_my_answers_page_shows_only_my_answers()
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $question = Question::factory()->create();
+
+        $userAnswer = Answer::factory()->create([
+            'author_id' => $user->id,
+            'question_id' => $question->id,
+            'body' => 'This is the user s personal answer content.'
+        ]);
+
+        $otherAnswer = Answer::factory()->create([
+            'author_id' => $otherUser->id,
+            'question_id' => $question->id,
+            'body' => 'This is someone elses answer content.'
+        ]);
+
+        $response = $this->actingAs($user)->get(route('answers.mine'));
+
+        $response->assertStatus(200);
+        $response->assertSee('This is the user s personal answer content.'); 
+        $response->assertDontSee('This is someone elses answer content.'); 
+    }
+
+    public function test_guest_cannot_view_my_answers()
+    {
+        $response = $this->get(route('answers.mine'));
+
+        $response->assertRedirect(route('login')); 
     }
 }
