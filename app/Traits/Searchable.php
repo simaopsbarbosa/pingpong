@@ -19,9 +19,7 @@ trait Searchable
             return $query;
         }
 
-        // Sanitize the search term - replace special characters that could cause issues
-        $sanitized = preg_replace('/[^\w\s]/', ' ', $searchTerm);
-        $sanitized = trim(preg_replace('/\s+/', ' ', $sanitized));
+        $sanitized = trim(preg_replace('/\s+/', ' ', $searchTerm));
 
         if (empty($sanitized)) {
             return $query;

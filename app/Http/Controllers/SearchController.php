@@ -33,6 +33,7 @@ class SearchController extends Controller
             ->with('author')
             ->withCount('answers')
             ->selectRaw('*, \'question\' as result_type')
+            ->limit(50)
             ->get()
             ->map(function ($question) {
                 $question->result_type = 'question';
@@ -43,6 +44,7 @@ class SearchController extends Controller
         $answers = Answer::searchWithHighlight($query, 'body')
             ->with(['author', 'question'])
             ->selectRaw('*, \'answer\' as result_type')
+            ->limit(50)
             ->get()
             ->map(function ($answer) {
                 $answer->result_type = 'answer';
