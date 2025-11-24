@@ -8,7 +8,9 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if(config('app.env') !== 'testing')
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
     @stack('styles')
 
     <!-- Scripts -->
@@ -17,37 +19,57 @@
 
 <body class="text-gray-900 bg-gray-50">
     <main class="container mx-auto px-4 mt-10 max-w-7xl">
-        <header class="bg-white border rounded-lg shadow-sm p-6 flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold text-blue-600">
-                <a href="{{ route('feed') }}">PingPong Q&A</a>
-            </h1>
+        <header class="bg-white border rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl font-bold text-blue-600">
+                    <a href="{{ route('feed') }}">PingPong Q&A</a>
+                </h1>
 
-            @auth
-                <div class="flex items-center gap-4">
-                    <a href="{{ route('questions.create') }}"
-                        class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
-                        Ask Question
-                    </a>
-                    @if(Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="text-sm text-blue-600 hover:underline font-medium">
-                            Admin Panel
+                @auth
+                    <div class="flex items-center gap-4">
+                        <a href="{{ route('questions.create') }}"
+                            class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
+                            Ask Question
                         </a>
-                    @endif
-                    <a href="{{ route('profile') }}" class="font-medium text-blue-600 hover:underline">
-                        {{ Auth::user()->username }}
-                    </a>
-                    <span class="text-xs px-2 py-1 rounded-full
-                                @if(Auth::user()->role === 'Admin') bg-red-100 text-red-800
-                                @elseif(Auth::user()->role === 'Moderator') bg-yellow-100 text-yellow-800
-                                @else bg-green-100 text-green-800
-                                @endif">
-                        {{ Auth::user()->role }}
-                    </span>
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
-                    </form>
-                </div>
+                        @if(Auth::user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="text-sm text-blue-600 hover:underline font-medium">
+                                Admin Panel
+                            </a>
+                        @endif
+                        <a href="{{ route('profile') }}" class="font-medium text-blue-600 hover:underline">
+                            {{ Auth::user()->username }}
+                        </a>
+                        <span class="text-xs px-2 py-1 rounded-full
+                                    @if(Auth::user()->role === 'Admin') bg-red-100 text-red-800
+                                    @elseif(Auth::user()->role === 'Moderator') bg-yellow-100 text-yellow-800
+                                    @else bg-green-100 text-green-800
+                                    @endif">
+                            {{ Auth::user()->role }}
+                        </span>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>
+                        </form>
+                    </div>
+                @endauth
+            </div>
+            
+            @auth
+                <!-- Search Bar -->
+                <form action="{{ route('search') }}" method="GET" class="w-full">
+                    <div class="relative">
+                        <input type="text" 
+                               name="q" 
+                               placeholder="Search questions and answers..." 
+                               class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               minlength="2">
+                        <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
             @endauth
         </header>
 

@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Answer extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     protected $table = 'answer';
 
@@ -18,6 +19,19 @@ class Answer extends Model
         'question_id',
         'author_id',
     ];
+
+    /**
+     * Append relevance and highlight when they're in the query result
+     */
+    public function getRelevanceAttribute()
+    {
+        return $this->attributes['relevance'] ?? null;
+    }
+
+    public function getHighlightAttribute()
+    {
+        return $this->attributes['highlight'] ?? null;
+    }
 
     public function author()
     {
