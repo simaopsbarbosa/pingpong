@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
@@ -71,6 +72,12 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+// Moderator Routes
+Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
+    Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
+    Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
 });
 
 // Admin Routes - Protected by EnsureUserIsAdmin middleware

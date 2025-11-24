@@ -30,6 +30,12 @@
                             Admin Panel
                         </a>
                     @endif
+                    @if(Auth::user()->isModerator())
+                        <a href="{{ route('moderator.reports.index') }}"
+                            class="bg-orange-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-orange-600 transition-colors shadow-sm">
+                            Moderation
+                        </a>
+                    @endif
                     <a href="{{ route('questions.create') }}"
                         class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
                         Ask Question
