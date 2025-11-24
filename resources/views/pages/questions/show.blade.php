@@ -42,7 +42,7 @@
                     </div>
                     <div class="flex items-center text-sm text-gray-500 gap-4">
                         <span>Posted by <span
-                                class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : 'Unknown User' }}</span></span>
+                                class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : '[deleted]' }}</span></span>
                         <span>{{ $question->created_at->format('F j, Y, g:i a') }}</span>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                             <div class="flex-1">
                                 <div class="flex justify-between items-start">
                                     <h4 class="text-lg font-bold text-gray-900 mb-1">
-                                        {{ $answer->author ? $answer->author->display_name : 'Unknown User' }}
+                                        {{ $answer->author ? $answer->author->display_name : '[deleted]' }}
                                     </h4>
 
                                     @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())

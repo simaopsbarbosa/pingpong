@@ -24,7 +24,7 @@
 
             <p class="text-sm text-gray-600 mb-2">
                 Posted by <span
-                    class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : 'Unknown User' }}</span>
+                    class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : '[deleted]' }}</span>
             </p>
 
             <p class="text-gray-700 line-clamp-3">
