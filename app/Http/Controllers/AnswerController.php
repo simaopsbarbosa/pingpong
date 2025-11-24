@@ -14,7 +14,7 @@ class AnswerController extends Controller
     {
       
         $validated = $request->validate([
-            'body' => 'required|string|max:65535|min:5',
+            'body' => 'required|string|max:65535',
         ]);
 
         $question = Question::findOrFail($question_id);
@@ -37,7 +37,7 @@ class AnswerController extends Controller
         }
 
         $validated = $request->validate([
-            'body' => 'required|string|max:65535|min:5',
+            'body' => 'required|string|max:65535',
         ]);
 
         $answer->body = $validated['body'];
@@ -45,7 +45,7 @@ class AnswerController extends Controller
 
         return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully!');
     }
-    
+
     public function destroy($id)
     {
         $answer = Answer::findOrFail($id);

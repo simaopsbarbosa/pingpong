@@ -121,7 +121,11 @@
                                     </h4>
                                     
                                     <div class="flex items-center text-sm text-gray-500 gap-4">
-                                        <span> {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
+                                        @if($answer->edited_at != $answer->created_at)
+                                            <span> Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
+                                        @else 
+                                            <span> {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

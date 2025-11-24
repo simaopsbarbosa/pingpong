@@ -350,10 +350,10 @@ INSERT INTO question_tag (question_id, tag_id) VALUES
 (3, 2); -- Q3 -> postgresql
 
 -- R07: answer
-INSERT INTO answer (author_id, question_id, body, created_at) VALUES
-(5, 1, 'You need to make sure your frontend first makes a request to /sanctum/csrf-cookie. This will set the cookie, and then Axios (or whatever you use) will automatically include it in subsequent requests.', '2025-10-27 11:00:00'),
-(3, 2, 'You should use docker-compose.yml. Define two services: `app` (for Laravel) and `db` (for Postgres). Use a volume for the database data and link the app service to the db service. Make sure to set environment variables in the `app` service to point to the `db` service hostname.', '2025-10-28 15:00:00'),
-(2, 3, 'You should use `EXPLAIN ANALYZE` before your query. This will show you the query plan. Most likely, you are missing an index on the foreign key column you are using in the `JOIN` or the column in your `WHERE` clause.', '2025-10-28 18:00:00');
+INSERT INTO answer (author_id, question_id, body, created_at, edited_at) VALUES
+(5, 1, 'You need to make sure your frontend first makes a request to /sanctum/csrf-cookie. This will set the cookie, and then Axios (or whatever you use) will automatically include it in subsequent requests.', '2025-10-27 11:00:00', '2025-10-27 11:00:00'),
+(3, 2, 'You should use docker-compose.yml. Define two services: `app` (for Laravel) and `db` (for Postgres). Use a volume for the database data and link the app service to the db service. Make sure to set environment variables in the `app` service to point to the `db` service hostname.', '2025-10-28 15:00:00', '2025-10-28 15:00:00'),
+(2, 3, 'You should use `EXPLAIN ANALYZE` before your query. This will show you the query plan. Most likely, you are missing an index on the foreign key column you are using in the `JOIN` or the column in your `WHERE` clause.', '2025-10-28 18:00:00', '2025-10-28 18:00:00');
 
 -- R08: comment
 INSERT INTO comment (author_id, question_id, body) VALUES
