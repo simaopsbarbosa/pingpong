@@ -16,7 +16,6 @@ class Report extends Model
         'reported_user_id',
         'question_id',
         'answer_id',
-        'comment_id',
         'reason',
         'status',
         'created_at',
