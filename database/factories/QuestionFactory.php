@@ -12,12 +12,13 @@ class QuestionFactory extends Factory
 
     public function definition()
     {
+        $createdAt = now()->subSeconds(rand(1, 86400)); // 1 second to 1 day ago
         return [
             'title' => $this->faker->sentence,
             'body' => $this->faker->paragraph,
             'author_id' => User::factory(),
-            'created_at' => now(),
-            'edited_at' => now(),
+            'created_at' => $createdAt,
+            'edited_at' => $createdAt,
         ];
     }
 }

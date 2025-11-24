@@ -15,7 +15,7 @@
             <div class="flex items-start gap-4 mb-6">
                 <div class="shrink-0">
                     @if($question->author && $question->author->avatar_url)
-                        <img src="{{ asset('storage/' . $question->author->avatar_url) }}"
+                        <img src="{{ $question->author->avatar_url }}"
                             alt="{{ $question->author->username }}" class="w-12 h-12 rounded-full border border-gray-200">
                     @else
                         <div
@@ -104,7 +104,7 @@
                         <div class="flex items-start gap-4 mb-6">
                             <div class="shrink-0">
                                 @if($answer->author && $answer->author->avatar_url)
-                                    <img src="{{ asset('storage/' . $answer->author->avatar_url) }}"
+                                    <img src="{{ $answer->author->avatar_url }}"
                                         alt="{{ $answer->author->username }}" 
                                         class="w-12 h-12 rounded-full border border-gray-200">
                                 @else

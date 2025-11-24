@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
@@ -18,6 +19,15 @@ Route::redirect('/', '/login');
 Route::get('/me/feed', [QuestionController::class, 'index'])
     ->middleware('auth')
     ->name('feed');
+
+// Search
+Route::get('/search', [SearchController::class, 'index'])
+    ->middleware('auth')
+    ->name('search');
+
+Route::get('/api/search', [SearchController::class, 'api'])
+    ->middleware('auth')
+    ->name('search.api');
 
 // Questions
 Route::get('/questions/create', [QuestionController::class, 'create'])
