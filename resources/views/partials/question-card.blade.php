@@ -3,7 +3,7 @@
         <!-- Author Avatar -->
         <div class="shrink-0">
             @if($question->author && $question->author->avatar_url)
-                <img src="{{ asset('storage/' . $question->author->avatar_url) }}" alt="{{ $question->author->username }}"
+                <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
                     class="w-10 h-10 rounded-full border border-gray-200">
             @else
                 <div

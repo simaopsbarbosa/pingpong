@@ -22,7 +22,7 @@
                 <div class="flex items-start gap-6">
                     <div class="shrink-0">
                         @if($user->avatar_url)
-                            <img src="{{ asset('storage/' . $user->avatar_url) }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md" id="avatar-preview">
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}" class="w-24 h-24 rounded-full border-4 border-white shadow-md" id="avatar-preview">
                         @else
                             <div class="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-md" id="avatar-preview">
                                 {{ strtoupper(substr($user->username, 0, 1)) }}
