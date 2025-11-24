@@ -27,16 +27,14 @@ trait Searchable
             return $query;
         }
 
-        // Convert search term to tsquery format (words separated by &)
-        $tsquery = implode(' & ', explode(' ', $sanitized));
-
+        // Use websearch_to_tsquery for Google-like search (supports quotes, OR, -, etc.)
         $table = $query->getModel()->getTable();
 
         return $query
-            ->whereRaw("search_vector @@ to_tsquery('english', ?)", [$tsquery])
+            ->whereRaw("search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
             ->selectRaw(
-                "{$table}.*, ts_rank(search_vector, to_tsquery('english', ?)) as relevance",
-                [$tsquery]
+                "{$table}.*, ts_rank(search_vector, websearch_to_tsquery('english', ?)) as relevance",
+                [$sanitized]
             )
             ->orderByDesc('relevance');
     }
@@ -62,17 +60,15 @@ trait Searchable
             return $query;
         }
 
-        $tsquery = implode(' & ', explode(' ', $sanitized));
-
         $table = $query->getModel()->getTable();
 
         return $query
-            ->whereRaw("search_vector @@ to_tsquery('english', ?)", [$tsquery])
+            ->whereRaw("search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
             ->selectRaw(
-                "{$table}.*, ts_rank(search_vector, to_tsquery('english', ?)) as relevance, " .
-                "ts_headline('english', {$column}, to_tsquery('english', ?), " .
+                "{$table}.*, ts_rank(search_vector, websearch_to_tsquery('english', ?)) as relevance, " .
+                "ts_headline('english', {$column}, websearch_to_tsquery('english', ?), " .
                 "'StartSel=<mark>, StopSel=</mark>, MaxWords=50, MinWords=25') as highlight",
-                [$tsquery, $tsquery]
+                [$sanitized, $sanitized]
             )
             ->orderByDesc('relevance');
     }

@@ -4,32 +4,6 @@
 
 @section('content')
     <div class="space-y-6">
-        <!-- Search Form -->
-        <div class="mb-8">
-            <form action="{{ route('search') }}" method="GET" class="w-full">
-                <div class="flex gap-2">
-                    <input type="text" 
-                           name="q" 
-                           value="{{ $query }}" 
-                           placeholder="Search questions and answers..." 
-                           class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           required
-                           minlength="2"
-                           autofocus>
-                    <button type="submit" 
-                            class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
-                        Search
-                    </button>
-                    @if($query)
-                        <a href="{{ route('search') }}" 
-                           class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors">
-                            Clear
-                        </a>
-                    @endif
-                </div>
-            </form>
-        </div>
-
         <!-- Search Results Info -->
         @if($query)
             <div class="text-gray-600">
