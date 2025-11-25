@@ -31,6 +31,10 @@ Route::get('/api/search', [SearchController::class, 'api'])
     ->name('search.api');
 
 // Questions
+Route::get('/me/questions', [QuestionController::class, 'myQuestions'])
+    ->middleware('auth')
+    ->name('questions.mine');
+
 Route::get('/questions/create', [QuestionController::class, 'create'])
     ->middleware('auth')
     ->name('questions.create');
@@ -38,6 +42,14 @@ Route::get('/questions/create', [QuestionController::class, 'create'])
 Route::post('/questions', [QuestionController::class, 'store'])
     ->middleware('auth')
     ->name('questions.store');
+
+Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
+    ->middleware('auth')
+    ->name('questions.edit');
+
+Route::put('/questions/{id}', [QuestionController::class, 'update'])
+    ->middleware('auth')
+    ->name('questions.update');
 
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->middleware('auth')
