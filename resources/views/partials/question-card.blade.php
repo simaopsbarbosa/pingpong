@@ -3,7 +3,7 @@
         <!-- Author Avatar -->
         <div class="shrink-0">
             @if($question->author && $question->author->avatar_url)
-                <img src="{{ asset('storage/' . $question->author->avatar_url) }}" alt="{{ $question->author->username }}"
+                <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
                     class="w-10 h-10 rounded-full border border-gray-200">
             @else
                 <div
@@ -30,6 +30,17 @@
             <p class="text-gray-700 line-clamp-3">
                 {{ Str::limit($question->body, 200) }}
             </p>
+
+            <!-- Tags -->
+            @if($question->tags && $question->tags->count() > 0)
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                    @foreach($question->tags as $tag)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                            {{ $tag->name }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
 
             @if($question->attachments_count > 0)
                 <div class="mt-3 text-sm text-gray-500">

@@ -113,4 +113,85 @@ class AnswerTest extends TestCase
         $response->assertRedirect(route('questions.show', $question->id));
         $this->assertDatabaseMissing('answer', ['id' => $answer->id]);
     }
+
+    public function test_author_can_update_own_answer()
+    {
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+        $answer = Answer::factory()->create([
+            'author_id' => $user->id, 
+            'question_id' => $question->id
+        ]);
+
+        $updatedBody = 'Updated text.';
+
+        $response = $this->actingAs($user)->put(route('answers.update', $answer->id), [
+            'body' => $updatedBody
+        ]);
+
+        $response->assertRedirect(route('questions.show', $question->id));
+        
+        $this->assertDatabaseHas('answer', [
+            'id' => $answer->id,
+            'body' => $updatedBody
+        ]);
+    }
+
+    public function test_user_cannot_update_others_answer()
+    {
+        $owner = User::factory()->create();
+        $attacker = User::factory()->   create();
+        
+        $answer = Answer::factory()->create([
+            'author_id' => $owner->id,
+            'body' => 'Original Body'
+        ]);
+
+        $response = $this->actingAs($attacker)->put(route('answers.update', $answer->id), [
+            'body' => 'Hacked Body'
+        ]);
+
+        $response->assertStatus(403);
+        
+        $this->assertDatabaseHas('answer', [
+            'id' => $answer->id,
+            'body' => 'Original Body'
+        ]);
+    }
+
+    public function test_moderator_can_update_others_answer()
+    {
+        $moderator = User::factory()->create(['role' => 'Moderator']);
+        
+        $user = User::factory()->create();
+        $question = Question::factory()->create();
+        
+        $answer = Answer::factory()->create([
+            'author_id' => $user->id,
+            'question_id' => $question->id
+        ]);
+
+        $response = $this->actingAs($moderator)->put(route('answers.update', $answer->id), [
+            'body' => 'Moderated Content'
+        ]);
+
+        $response->assertRedirect(route('questions.show', $question->id));
+        
+        $this->assertDatabaseHas('answer', [
+            'id' => $answer->id,
+            'body' => 'Moderated Content'
+        ]);
+    }
+
+    public function test_update_requires_body()
+    {
+        $user = User::factory()->create();
+        $answer = Answer::factory()->create(['author_id' => $user->id]);
+
+        $response = $this->actingAs($user)->put(route('answers.update', $answer->id), [
+            'body' => '' 
+        ]);
+
+        $response->assertSessionHasErrors('body');
+    }
 }

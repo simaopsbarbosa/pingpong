@@ -9,6 +9,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\ModeratorController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
@@ -19,6 +20,15 @@ Route::redirect('/', '/login');
 Route::get('/me/feed', [QuestionController::class, 'index'])
     ->middleware('auth')
     ->name('feed');
+
+// Search
+Route::get('/search', [SearchController::class, 'index'])
+    ->middleware('auth')
+    ->name('search');
+
+Route::get('/api/search', [SearchController::class, 'api'])
+    ->middleware('auth')
+    ->name('search.api');
 
 // Questions
 Route::get('/questions/create', [QuestionController::class, 'create'])
@@ -33,6 +43,14 @@ Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->middleware('auth')
     ->name('questions.show');
 
+Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
+    ->middleware('auth')
+    ->name('questions.edit');
+
+Route::put('/questions/{id}', [QuestionController::class, 'update'])
+    ->middleware('auth')
+    ->name('questions.update');
+
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
     ->name('questions.destroy');
@@ -41,6 +59,10 @@ Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
 Route::post('/questions/{id}/answers', [AnswerController::class, 'store'])
     ->middleware('auth')
     ->name('answers.store');
+
+Route::put('/answers/{id}', [AnswerController::class, 'update'])
+    ->middleware('auth')
+    ->name('answers.update');
 
 Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')

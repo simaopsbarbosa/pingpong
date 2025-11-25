@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Question extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     protected $table = 'question';
 
@@ -18,6 +19,19 @@ class Question extends Model
         'body',
         'author_id',
     ];
+
+    /**
+     * Append relevance and highlight when they're in the query result
+     */
+    public function getRelevanceAttribute()
+    {
+        return $this->attributes['relevance'] ?? null;
+    }
+
+    public function getHighlightAttribute()
+    {
+        return $this->attributes['highlight'] ?? null;
+    }
 
     public function author()
     {
@@ -32,5 +46,13 @@ class Question extends Model
     public function answers()
     {
         return $this->hasMany(Answer::class);
+    }
+
+    /**
+     * Relationship: Question belongs to many Tags.
+     */
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class, 'question_tag');
     }
 }
