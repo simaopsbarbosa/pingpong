@@ -144,4 +144,16 @@ class QuestionController extends Controller
 
         return redirect()->route('feed')->with('success', 'Question deleted successfully.');
     }
+
+    public function myQuestions()
+    {
+        $user = Auth::user();
+        $questions = Question::where('author_id', $user->id)
+            ->with(['tags'])
+            ->withCount('answers')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('pages.questions.my_questions', compact('questions'));
+    }
 }
