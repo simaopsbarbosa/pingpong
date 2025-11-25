@@ -324,7 +324,12 @@ INSERT INTO users (username, email, "password", display_name, bio, avatar_url, r
 
 -- R05: tag
 INSERT INTO tag (name) VALUES
-('laravel'), ('postgresql'), ('docker'), ('php'), ('web-security'), ('authentication');
+('laravel'), ('postgresql'), ('docker'), ('php'), ('web-security'), ('authentication'),
+('javascript'), ('python'), ('react'), ('vue'), ('nodejs'), ('typescript'),
+('css'), ('html'), ('sql'), ('mongodb'), ('redis'), ('elasticsearch'),
+('kubernetes'), ('aws'), ('azure'), ('git'), ('ci-cd'), ('testing'),
+('api'), ('rest'), ('graphql'), ('microservices'), ('devops'), ('linux'),
+('nginx'), ('apache'), ('mysql'), ('sqlite'), ('firebase'), ('heroku');
 
 -- R02: badge
 INSERT INTO badge (name, description) VALUES

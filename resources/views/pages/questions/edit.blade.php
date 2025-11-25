@@ -40,13 +40,20 @@
                 <div>
                     <label class="block mb-1 font-medium text-gray-700">Tags</label>
                     <p class="text-sm text-gray-500 mb-3">Select one or more tags to categorize your question.</p>
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border border-gray-300 rounded-lg bg-gray-50 max-h-64 overflow-y-auto">
+                    
+                    <!-- Search/Filter Box -->
+                    <input type="text" id="tagSearchEdit" placeholder="Search tags..." 
+                        class="w-full px-4 py-2 mb-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        onkeyup="filterTags('tagSearchEdit', 'tagContainerEdit')">
+                    
+                    <!-- Scrollable Tag Container -->
+                    <div id="tagContainerEdit" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 p-4 border border-gray-300 rounded-lg bg-gray-50 overflow-y-auto" style="max-height: 400px;">
                         @foreach($allTags as $tag)
-                            <label class="flex items-center space-x-2 cursor-pointer hover:bg-white p-2 rounded transition-colors">
+                            <label class="tag-item flex items-center space-x-2 cursor-pointer hover:bg-white px-2 py-1.5 rounded transition-colors" data-tag-name="{{ strtolower($tag->name) }}">
                                 <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
                                     {{ in_array($tag->id, old('tags', $selectedTagIds)) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                <span class="text-sm text-gray-700">{{ $tag->name }}</span>
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 flex-shrink-0">
+                                <span class="text-sm text-gray-700 truncate">{{ $tag->name }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -86,4 +93,22 @@
             </form>
         </div>
     </div>
+
+    <script>
+        function filterTags(searchInputId, containerId) {
+            const input = document.getElementById(searchInputId);
+            const filter = input.value.toLowerCase();
+            const container = document.getElementById(containerId);
+            const labels = container.getElementsByClassName('tag-item');
+            
+            for (let i = 0; i < labels.length; i++) {
+                const tagName = labels[i].getAttribute('data-tag-name');
+                if (tagName.includes(filter)) {
+                    labels[i].style.display = 'flex';
+                } else {
+                    labels[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
 @endsection
