@@ -27,9 +27,11 @@
                                 @endif
                             </div>
                             
-                            <div class="flex flex-wrap gap-2 mb-3">
+                            <div class="flex flex-wrap gap-1.5 mb-3">
                                 @foreach($question->tags as $tag)
-                                    <span class="bg-blue-50 text-blue-600 text-xs px-2 py-1 rounded-full">#{{ $tag->name }}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                                        {{ $tag->name }}
+                                    </span>
                                 @endforeach
                             </div>
 
