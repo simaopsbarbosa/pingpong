@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Question;
 use App\Models\Attachment;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -12,13 +13,14 @@ class QuestionController extends Controller
 {
     public function index()
     {
-        $questions = Question::with('author')->withCount('attachments')->orderBy('created_at', 'desc')->get();
+        $questions = Question::with(['author', 'tags'])->withCount('attachments')->orderBy('created_at', 'desc')->get();
         return view('pages.feed', compact('questions'));
     }
 
     public function create()
     {
-        return view('pages.questions.create');
+        $allTags = Tag::orderBy('name')->get();
+        return view('pages.questions.create', compact('allTags'));
     }
 
     public function store(Request $request)
@@ -26,6 +28,8 @@ class QuestionController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'body' => 'required|string',
+            'tags' => 'nullable|array',
+            'tags.*' => 'exists:tag,id',
             'attachment' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
@@ -34,6 +38,11 @@ class QuestionController extends Controller
         $question->body = $validated['body'];
         $question->author_id = Auth::id();
         $question->save();
+
+        // Attach tags if provided
+        if ($request->has('tags')) {
+            $question->tags()->attach($request->input('tags'));
+        }
 
         if ($request->hasFile('attachment')) {
             $path = $request->file('attachment')->store('attachments', 'public');
@@ -49,10 +58,73 @@ class QuestionController extends Controller
 
     public function show($id)
     {
-        $question = Question::with(['author', 'attachments', 'answers' => function ($query) {
+        $question = Question::with(['author', 'attachments', 'tags', 'answers' => function ($query) {
             $query->orderBy('created_at', 'desc');
         }, 'answers.author'])->findOrFail($id);
         return view('pages.questions.show', compact('question'));
+    }
+
+    public function edit($id)
+    {
+        $question = Question::with(['attachments', 'tags'])->findOrFail($id);
+
+        // Only the author can edit their question
+        if ($question->author_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $allTags = Tag::orderBy('name')->get();
+        $selectedTagIds = $question->tags->pluck('id')->toArray();
+
+        return view('pages.questions.edit', compact('question', 'allTags', 'selectedTagIds'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $question = Question::findOrFail($id);
+
+        // Only the author can update their question
+        if ($question->author_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'body' => 'required|string',
+            'tags' => 'nullable|array',
+            'tags.*' => 'exists:tag,id',
+            'attachment' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        $question->title = $validated['title'];
+        $question->body = $validated['body'];
+        $question->save();
+
+        // Update tags - sync will add new ones and remove old ones
+        if ($request->has('tags')) {
+            $question->tags()->sync($request->input('tags'));
+        } else {
+            $question->tags()->sync([]);
+        }
+
+        // Handle new attachment if uploaded
+        if ($request->hasFile('attachment')) {
+            // Delete old attachments from storage
+            foreach ($question->attachments as $attachment) {
+                Storage::disk('public')->delete($attachment->file_path);
+                $attachment->delete();
+            }
+
+            // Store new attachment
+            $path = $request->file('attachment')->store('attachments', 'public');
+            
+            $attachment = new Attachment();
+            $attachment->question_id = $question->id;
+            $attachment->file_path = $path;
+            $attachment->save();
+        }
+
+        return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully!');
     }
 
     public function destroy($id)

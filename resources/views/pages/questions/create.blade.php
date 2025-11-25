@@ -40,6 +40,22 @@
                 </div>
 
                 <div>
+                    <label for="tags" class="block mb-1 font-medium text-gray-700">Tags</label>
+                    <p class="text-sm text-gray-500 mb-2">Select tags to categorize your question (hold Ctrl/Cmd to select multiple).</p>
+                    <select id="tags" name="tags[]" multiple size="8"
+                        class="w-full border-gray-300 p-2 border focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        @foreach($allTags as $tag)
+                            <option value="{{ $tag->id }}" {{ in_array($tag->id, old('tags', [])) ? 'selected' : '' }}>
+                                {{ $tag->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('tags')
+                        <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div>
                     <label for="attachment" class="block mb-1 font-medium text-gray-700">Attachment (Optional)</label>
                     <input id="attachment" type="file" name="attachment" accept="image/jpeg,image/png,image/gif,image/webp"
                         class="w-full border-gray-300 p-2 border focus:ring-2 focus:ring-blue-500 focus:border-blue-500">

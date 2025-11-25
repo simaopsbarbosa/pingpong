@@ -47,4 +47,12 @@ class Question extends Model
     {
         return $this->hasMany(Answer::class);
     }
+
+    /**
+     * Relationship: Question belongs to many Tags.
+     */
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class, 'question_tag');
+    }
 }

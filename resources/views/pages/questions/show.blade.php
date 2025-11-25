@@ -29,15 +29,21 @@
                     <div class="flex justify-between items-start">
                         <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ $question->title }}</h1>
                         @if(Auth::id() === $question->author_id)
-                            <form action="{{ route('questions.destroy', $question->id) }}" method="POST" class="ml-4"
-                                onsubmit="return confirm('Are you sure you want to delete this question?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="text-red-600 hover:text-red-800 text-sm font-medium px-3 py-1 border border-red-200 rounded hover:bg-red-50 transition-colors">
-                                    Delete
-                                </button>
-                            </form>
+                            <div class="flex gap-2 ml-4">
+                                <a href="{{ route('questions.edit', $question->id) }}"
+                                    class="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-1 border border-blue-200 rounded hover:bg-blue-50 transition-colors">
+                                    Edit
+                                </a>
+                                <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this question?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="text-red-600 hover:text-red-800 text-sm font-medium px-3 py-1 border border-red-200 rounded hover:bg-red-50 transition-colors">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
                         @endif
                     </div>
                     <div class="flex items-center text-sm text-gray-500 gap-4">
@@ -49,9 +55,22 @@
             </div>
 
             <!-- Body -->
-            <div class="prose max-w-none text-gray-800 mb-8">
+            <div class="prose max-w-none text-gray-800 mb-6">
                 {!! nl2br(e($question->body)) !!}
             </div>
+
+            <!-- Tags -->
+            @if($question->tags->count() > 0)
+                <div class="mb-6">
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($question->tags as $tag)
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                                {{ $tag->name }}
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             <!-- Attachments -->
             @if($question->attachments->count() > 0)
