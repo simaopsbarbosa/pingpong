@@ -9,7 +9,16 @@
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
     @if(config('app.env') !== 'testing')
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if(file_exists(public_path('hot')))
+            {{-- Development mode: Vite dev server running --}}
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @elseif(file_exists(public_path('build/manifest.json')))
+            {{-- Production mode: Built assets available --}}
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @else
+            {{-- Fallback: Use regular CSS if no Vite setup --}}
+            <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+        @endif
     @endif
     @stack('styles')
 

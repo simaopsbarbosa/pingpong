@@ -42,6 +42,14 @@ Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->middleware('auth')
     ->name('questions.show');
 
+Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
+    ->middleware('auth')
+    ->name('questions.edit');
+
+Route::put('/questions/{id}', [QuestionController::class, 'update'])
+    ->middleware('auth')
+    ->name('questions.update');
+
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
     ->name('questions.destroy');

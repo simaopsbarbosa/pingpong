@@ -6,6 +6,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use App\Models\Question;
+use App\Policies\QuestionPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,5 +26,6 @@ class AppServiceProvider extends ServiceProvider
     {
         // Register User Policy
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Question::class, QuestionPolicy::class);
     }
 }

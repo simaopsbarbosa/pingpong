@@ -25,5 +25,9 @@
                 </div>
             @endforelse
         </div>
+
+        <div class="mt-6">
+            {{ $questions->links() }}
+        </div>
     </div>
 @endsection
