@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-SET search_path TO thingy;
-=======
 DO $do$
 DECLARE
   s text := COALESCE(current_setting('app.schema', true), 'lbaw2522');
@@ -14,7 +11,6 @@ BEGIN
 END
 $do$ LANGUAGE plpgsql;
 
->>>>>>> origin/main
 
 -----------------------------------------
 -- Drop existing schema
