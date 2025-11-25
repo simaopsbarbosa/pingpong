@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'My Profile')
+@section('title', $user->display_name . "'s Profile")
 
 @section('content')
     <div class="space-y-6">
@@ -12,11 +12,18 @@
         @endif
 
         <div class="flex items-start justify-between">
-            <h2 class="text-3xl font-bold text-gray-800">My Profile</h2>
-            <a href="{{ route('profile.edit') }}"
-                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <h2 class="text-3xl font-bold text-gray-800">
+                @if(Auth::id() === $user->id)
+                    My Profile
+                @else
+                    {{ $user->display_name }}'s Profile
+                @endif
+            </h2>
+            @if(Auth::id() === $user->id)
+            <a href="{{ route('profile.edit') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                 Edit Profile
             </a>
+            @endif
         </div>
 
         <!-- Profile Card -->
@@ -52,19 +59,30 @@
                             <div class="text-2xl font-bold text-blue-600">{{ $user->reputation }}</div>
                             <div class="text-sm text-gray-600">Reputation</div>
                         </div>
-                        <a href="{{ route('questions.mine') }}"
-                            class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
-                            <div class="text-2xl font-bold text-gray-800 group-hover:text-blue-600">{{ $questionCount }}
+                        
+                        @if(Auth::id() === $user->id)
+                            <a href="{{ route('questions.mine') }}" class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
+                                <div class="text-2xl font-bold text-gray-800 group-hover:text-blue-600">{{ $questionCount }}</div>
+                                <div class="text-sm text-gray-600 group-hover:text-gray-800">Questions</div>
+                            </a>
+                            <a href="{{ route('answers.mine') }}" class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
+                                <div class="text-2xl font-bold text-blue-600 group-hover:text-blue-800">
+                                    {{ $answerCount }}
+                                </div>
+                                <div class="text-sm text-gray-600 group-hover:text-gray-800">Answers</div>
+                            </a>
+                        @else
+                            <div class="text-center p-1">
+                                <div class="text-2xl font-bold text-gray-800">{{ $questionCount }}</div>
+                                <div class="text-sm text-gray-600">Questions</div>
                             </div>
-                            <div class="text-sm text-gray-600 group-hover:text-gray-800">Questions</div>
-                        </a>
-                        <a href="{{ route('answers.mine') }}"
-                            class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
-                            <div class="text-2xl font-bold text-blue-600 group-hover:text-blue-800">
-                                {{ $answerCount }}
+                            <div class="text-center p-1">
+                                <div class="text-2xl font-bold text-blue-600">
+                                    {{ $answerCount }}
+                                </div>
+                                <div class="text-sm text-gray-600">Answers</div>
                             </div>
-                            <div class="text-sm text-gray-600 group-hover:text-gray-800">Answers</div>
-                        </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -72,11 +90,13 @@
 
         <!-- Additional Info -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @if(Auth::id() === $user->id)
             <div class="bg-white border rounded-lg p-4">
                 <h4 class="font-semibold text-gray-700 mb-2">Email</h4>
                 <p class="text-gray-900">{{ $user->email }}</p>
             </div>
-
+            @endif
+            
             <div class="bg-white border rounded-lg p-4">
                 <h4 class="font-semibold text-gray-700 mb-2">Role</h4>
                 <p class="text-gray-900 capitalize">{{ $user->role }}</p>

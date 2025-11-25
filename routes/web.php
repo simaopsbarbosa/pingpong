@@ -89,6 +89,10 @@ Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
     ->name('profile');
 
+Route::get('/users/{id}', [ProfileController::class, 'show'])
+    ->middleware('auth')
+    ->name('users.show');
+
 Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
     ->middleware('auth')
     ->name('profile.edit');
