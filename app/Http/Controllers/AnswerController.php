@@ -57,7 +57,18 @@ class AnswerController extends Controller
         $questionId = $answer->question_id;
         $answer->delete();
 
-        return redirect()->route('questions.show', $questionId)
-            ->with('success', 'Answer deleted successfully.');
+        return back()->with('success', 'Answer deleted successfully.');
     }
-}
+
+    public function myAnswers()
+    {
+        $user = Auth::user();
+        
+        $answers = $user->answers()
+            ->with('question')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('pages.answers.my_answers', compact('answers'));
+    }
+} 

@@ -23,8 +23,15 @@
             </div>
 
             <p class="text-sm text-gray-600 mb-2">
-                Posted by <span
-                    class="font-medium text-gray-800">{{ $question->author ? $question->author->display_name : 'Unknown User' }}</span>
+                Posted by
+                @if($question->author)
+                    <a href="{{ route('users.show', $question->author->id) }}"
+                        class="font-medium text-gray-800 hover:underline hover:text-blue-600">
+                        {{ $question->author->display_name }}
+                    </a>
+                @else
+                    <span class="font-medium text-gray-800">[deleted]</span>
+                @endif
             </p>
 
             <p class="text-gray-700 line-clamp-3">
@@ -35,7 +42,8 @@
             @if($question->tags && $question->tags->count() > 0)
                 <div class="mt-3 flex flex-wrap gap-1.5">
                     @foreach($question->tags as $tag)
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
                             {{ $tag->name }}
                         </span>
                     @endforeach

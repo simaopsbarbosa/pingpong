@@ -6,20 +6,31 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
     /**
      * Show the user's profile page.
      *
+     * @param  int|null  $id
      * @return \Illuminate\View\View
      */
-    public function show()
+    public function show($id = null)
     {
-        $user = Auth::user();
-        
+        if ($id) {
+            $user = User::findOrFail($id);
+        } else {
+            $user = Auth::user();
+        }
+
+        $answerCount = $user->answers()->count(); 
+        $questionCount = $user->questions()->count(); 
+
         return view('pages.profile', [
-            'user' => $user
+            'user' => $user,
+            'answerCount' => $answerCount,
+            'questionCount' => $questionCount
         ]);
     }
 

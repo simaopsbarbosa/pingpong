@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminTagController;
@@ -31,6 +32,10 @@ Route::get('/api/search', [SearchController::class, 'api'])
     ->name('search.api');
 
 // Questions
+Route::get('/me/questions', [QuestionController::class, 'myQuestions'])
+    ->middleware('auth')
+    ->name('questions.mine');
+
 Route::get('/questions/create', [QuestionController::class, 'create'])
     ->middleware('auth')
     ->name('questions.create');
@@ -38,6 +43,14 @@ Route::get('/questions/create', [QuestionController::class, 'create'])
 Route::post('/questions', [QuestionController::class, 'store'])
     ->middleware('auth')
     ->name('questions.store');
+
+Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
+    ->middleware('auth')
+    ->name('questions.edit');
+
+Route::put('/questions/{id}', [QuestionController::class, 'update'])
+    ->middleware('auth')
+    ->name('questions.update');
 
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->middleware('auth')
@@ -67,11 +80,19 @@ Route::put('/answers/{id}', [AnswerController::class, 'update'])
 Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
+
+Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
+    ->middleware('auth')
+    ->name('answers.mine');
     
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
     ->name('profile');
+
+Route::get('/users/{id}', [ProfileController::class, 'show'])
+    ->middleware('auth')
+    ->name('users.show');
 
 Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
     ->middleware('auth')
@@ -94,6 +115,12 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+// Moderator Routes
+Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
+    Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
+    Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
 });
 
 // Admin Routes - Protected by EnsureUserIsAdmin middleware
