@@ -18,6 +18,7 @@ class SearchController extends Controller
     public function index(Request $request)
     {
         $query = $request->input('q', '');
+        $matchType = $request->input('match', 'full');
         
         // Return empty results if query is too short
         if (strlen(trim($query)) < 2) {
@@ -28,33 +29,68 @@ class SearchController extends Controller
             ]);
         }
 
-        // Search questions with highlighted excerpts
-        $questions = Question::searchWithHighlight($query, 'body')
-            ->with('author')
-            ->withCount('answers')
-            ->selectRaw('*, \'question\' as result_type')
-            ->limit(50)
-            ->get()
-            ->map(function ($question) {
-                $question->result_type = 'question';
-                return $question;
-            });
+        //Exact Match Search Mode
+        if ($matchType === 'exact') {
+            // 1. Search Questions (Title OR Body)
+            $questions = Question::where(function($q) use ($query) {
+                    $q->where('title', 'ILIKE', "%{$query}%")
+                      ->orWhere('body', 'ILIKE', "%{$query}%");
+                })
+                ->with('author')
+                ->withCount('answers')
+                ->limit(50)
+                ->get()
+                ->map(function ($question) {
+                    $question->result_type = 'question';
+                    return $question;
+                });
 
-        // Search answers with highlighted excerpts
-        $answers = Answer::searchWithHighlight($query, 'body')
-            ->with(['author', 'question'])
-            ->selectRaw('*, \'answer\' as result_type')
-            ->limit(50)
-            ->get()
-            ->map(function ($answer) {
-                $answer->result_type = 'answer';
-                return $answer;
-            });
+            // 2. Search Answers (Body)
+            $answers = Answer::where('body', 'ILIKE', "%{$query}%")
+                ->with(['author', 'question'])
+                ->limit(50)
+                ->get()
+                ->map(function ($answer) {
+                    $answer->result_type = 'answer';
+                    return $answer;
+                });
 
-        // Merge and sort by relevance
-        $results = $questions->concat($answers)
-            ->sortByDesc('relevance')
-            ->values();
+            // 3. Merge and Sort by Date 
+            $results = $questions->concat($answers)
+                ->sortByDesc('created_at')
+                ->values();
+
+        //Full Text Seach Mode
+        } else {
+
+            // Search questions with highlighted excerpts
+            $questions = Question::searchWithHighlight($query, 'body')
+                ->with('author')
+                ->withCount('answers')
+                ->selectRaw('*, \'question\' as result_type')
+                ->limit(50)
+                ->get()
+                ->map(function ($question) {
+                    $question->result_type = 'question';
+                    return $question;
+                });
+
+            // Search answers with highlighted excerpts
+            $answers = Answer::searchWithHighlight($query, 'body')
+                ->with(['author', 'question'])
+                ->selectRaw('*, \'answer\' as result_type')
+                ->limit(50)
+                ->get()
+                ->map(function ($answer) {
+                    $answer->result_type = 'answer';
+                    return $answer;
+                });
+
+            // Merge and sort by relevance
+            $results = $questions->concat($answers)
+                ->sortByDesc('relevance')
+                ->values();
+        }
 
         $totalResults = $results->count();
 
