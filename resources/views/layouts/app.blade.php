@@ -57,13 +57,18 @@
             @auth
                 <!-- Search Bar -->
                 <form action="{{ route('search') }}" method="GET" class="w-full">
-                    <div class="relative">
+                    <div class="flex rounded-lg shadow-sm">
                         <input type="text" 
                                name="q" 
                                placeholder="Search questions and answers..." 
                                class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                minlength="2">
-                        <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-600">
+                        <select name="match" class="-ml-px bg-gray-50 border border-gray-300 text-gray-600 text-sm px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:z-10 cursor-pointer">
+                            <option value="full" {{ request('match') === 'full' ? 'selected' : '' }}>Smart</option>
+                            <option value="exact" {{ request('match') === 'exact' ? 'selected' : '' }}>Exact</option>
+                        </select>
+
+                        <button type="submit" class="-ml-px px-4 py-2 border border-gray-300 rounded-r-lg bg-gray-50 text-gray-400 hover:text-blue-600 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 focus:z-10">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
