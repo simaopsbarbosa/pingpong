@@ -40,16 +40,18 @@
                 </div>
 
                 <div>
-                    <label for="tags" class="block mb-1 font-medium text-gray-700">Tags</label>
-                    <p class="text-sm text-gray-500 mb-2">Select tags to categorize your question (hold Ctrl/Cmd to select multiple).</p>
-                    <select id="tags" name="tags[]" multiple size="8"
-                        class="w-full border-gray-300 p-2 border focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <label class="block mb-1 font-medium text-gray-700">Tags</label>
+                    <p class="text-sm text-gray-500 mb-3">Select one or more tags to categorize your question.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border border-gray-300 rounded-lg bg-gray-50 max-h-64 overflow-y-auto">
                         @foreach($allTags as $tag)
-                            <option value="{{ $tag->id }}" {{ in_array($tag->id, old('tags', [])) ? 'selected' : '' }}>
-                                {{ $tag->name }}
-                            </option>
+                            <label class="flex items-center space-x-2 cursor-pointer hover:bg-white p-2 rounded transition-colors">
+                                <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
+                                    {{ in_array($tag->id, old('tags', [])) ? 'checked' : '' }}
+                                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-sm text-gray-700">{{ $tag->name }}</span>
+                            </label>
                         @endforeach
-                    </select>
+                    </div>
                     @error('tags')
                         <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                     @enderror
