@@ -11,6 +11,7 @@ use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminTagController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 // Home
@@ -131,4 +132,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
     
     // User Management
     Route::resource('users', AdminUserController::class);
+    
+    // Tag Management
+    Route::resource('tags', AdminTagController::class);
+    Route::get('tags/{tag}/merge', [AdminTagController::class, 'showMergeForm'])->name('tags.merge.form');
+    Route::post('tags/{tag}/merge', [AdminTagController::class, 'merge'])->name('tags.merge');
+    Route::post('tags/{tag}/synonyms', [AdminTagController::class, 'addSynonym'])->name('tags.synonyms.add');
+    Route::delete('tags/{tag}/synonyms', [AdminTagController::class, 'removeSynonym'])->name('tags.synonyms.remove');
 });
