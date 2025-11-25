@@ -53,10 +53,12 @@
                             <div class="text-2xl font-bold text-gray-800">0</div>
                             <div class="text-sm text-gray-600">Questions</div>
                         </div>
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-gray-800">0</div>
-                            <div class="text-sm text-gray-600">Answers</div>
-                        </div>
+                        <a href="{{ route('answers.mine') }}" class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
+                            <div class="text-2xl font-bold text-blue-600 group-hover:text-blue-800">
+                                {{ $answerCount }}
+                            </div>
+                            <div class="text-sm text-gray-600 group-hover:text-gray-800">Answers</div>
+                        </a>
                     </div>
                 </div>
             </div>

@@ -66,6 +66,10 @@ Route::put('/answers/{id}', [AnswerController::class, 'update'])
 Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
+
+Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
+    ->middleware('auth')
+    ->name('answers.mine');
     
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])

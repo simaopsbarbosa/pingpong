@@ -17,9 +17,13 @@ class ProfileController extends Controller
     public function show()
     {
         $user = Auth::user();
-        
+        $answerCount = $user->answers()->count(); 
+        $questionCount = $user->questions()->count(); 
+
         return view('pages.profile', [
-            'user' => $user
+            'user' => $user,
+            'answerCount' => $answerCount,
+            'questionCount' => $questionCount
         ]);
     }
 
