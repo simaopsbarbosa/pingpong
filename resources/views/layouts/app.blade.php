@@ -57,13 +57,14 @@
             @auth
                 <!-- Search Bar -->
                 <form action="{{ route('search') }}" method="GET" class="w-full">
-                    <div class="flex rounded-lg shadow-sm">
+                    <div class="flex w-full border border-gray-300 rounded-lg bg-white overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
                         <input type="text" 
                                name="q" 
                                placeholder="Search questions and answers..." 
-                               class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               class="flex-grow px-4 py-2 border-none focus:ring-0 text-gray-900 placeholder-gray-500 h-10"
                                minlength="2">
-                        <select name="match" class="-ml-px bg-gray-50 border border-gray-300 text-gray-600 text-sm px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:z-10 cursor-pointer">
+
+                        <select name="match" class="bg-gray-50 border-none text-gray-600 text-sm font-medium px-3 py-2 cursor-pointer focus:ring-0 hover:bg-gray-100 h-10">
                             <option value="full" {{ request('match') === 'full' ? 'selected' : '' }}>Smart</option>
                             <option value="exact" {{ request('match') === 'exact' ? 'selected' : '' }}>Exact</option>
                         </select>
