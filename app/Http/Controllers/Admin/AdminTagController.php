@@ -216,20 +216,22 @@ class AdminTagController extends Controller
      * Merge the source tag into the target tag.
      * Access: ADM
      */
-    public function merge(Request $request, Tag $sourceTag)
+    public function merge(Request $request, Tag $tag)
     {
         $this->authorize('merge', Tag::class);
 
         $validated = $request->validate([
-            'target_tag_id' => 'required|exists:tag,id|different:' . $sourceTag->id,
+            'target_tag_id' => 'required|exists:tag,id|different:' . $tag->id,
         ]);
 
         $targetTag = Tag::findOrFail($validated['target_tag_id']);
+        $sourceTagName = $tag->name;
+        $sourceTagId = $tag->id;
 
         DB::beginTransaction();
         try {
             // Get all questions with the source tag
-            $questions = $sourceTag->questions()->get();
+            $questions = $tag->questions()->get();
 
             foreach ($questions as $question) {
                 // Check if the question already has the target tag
@@ -238,29 +240,52 @@ class AdminTagController extends Controller
                     $question->tags()->attach($targetTag->id);
                 }
                 // Remove the source tag
-                $question->tags()->detach($sourceTag->id);
+                $question->tags()->detach($sourceTagId);
             }
 
-            // Move synonyms from source to target
-            DB::table('tag_synonym')
-                ->where('tag_id', $sourceTag->id)
-                ->update(['tag_id' => $targetTag->id]);
+            // Move synonyms from source to target (avoid duplicates)
+            $sourceSynonyms = DB::table('tag_synonym')
+                ->where('tag_id', $sourceTagId)
+                ->pluck('name');
+            
+            foreach ($sourceSynonyms as $synonym) {
+                // Check if synonym doesn't already exist for target
+                $exists = DB::table('tag_synonym')
+                    ->where('tag_id', $targetTag->id)
+                    ->where('name', $synonym)
+                    ->exists();
+                    
+                if (!$exists) {
+                    DB::table('tag_synonym')
+                        ->where('tag_id', $sourceTagId)
+                        ->where('name', $synonym)
+                        ->update(['tag_id' => $targetTag->id]);
+                } else {
+                    // Delete duplicate synonym
+                    DB::table('tag_synonym')
+                        ->where('tag_id', $sourceTagId)
+                        ->where('name', $synonym)
+                        ->delete();
+                }
+            }
 
             // Add source tag name as synonym to target tag if it doesn't conflict
-            try {
-                $targetTag->addSynonym($sourceTag->name);
-            } catch (\Exception $e) {
-                // Synonym already exists, ignore
+            if ($sourceTagName && $sourceTagName !== $targetTag->name) {
+                try {
+                    $targetTag->addSynonym($sourceTagName);
+                } catch (\Exception $e) {
+                    // Synonym already exists or conflicts, ignore
+                }
             }
 
             // Delete the source tag
-            $sourceTag->delete();
+            $tag->delete();
 
             DB::commit();
 
             return redirect()
                 ->route('admin.tags.show', $targetTag)
-                ->with('success', "Tag '{$sourceTag->name}' has been merged into '{$targetTag->name}'.");
+                ->with('success', "Tag '{$sourceTagName}' has been merged into '{$targetTag->name}'.");
         } catch (\Exception $e) {
             DB::rollBack();
             return back()
