@@ -25,12 +25,32 @@ class ProfileController extends Controller
         }
 
         $answerCount = $user->answers()->count(); 
-        $questionCount = $user->questions()->count(); 
+        $questionCount = $user->questions()->count();
+
+        // Get followed questions and tags (only for own profile)
+        $followedQuestions = collect();
+        $followedTags = collect();
+        
+        if (Auth::check() && Auth::id() === $user->id) {
+            $followedQuestions = $user->followedQuestions()
+                ->with(['author', 'tags'])
+                ->withCount('answers')
+                ->latest('created_at')
+                ->take(5)
+                ->get();
+            
+            $followedTags = $user->followedTags()
+                ->withCount('questions')
+                ->orderBy('name')
+                ->get();
+        }
 
         return view('pages.profile', [
             'user' => $user,
             'answerCount' => $answerCount,
-            'questionCount' => $questionCount
+            'questionCount' => $questionCount,
+            'followedQuestions' => $followedQuestions,
+            'followedTags' => $followedTags
         ]);
     }
 

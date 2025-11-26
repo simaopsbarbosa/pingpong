@@ -55,4 +55,12 @@ class Question extends Model
     {
         return $this->belongsToMany(Tag::class, 'question_tag');
     }
+
+    /**
+     * Relationship: Users following this question.
+     */
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'question_follow', 'question_id', 'user_id');
+    }
 }

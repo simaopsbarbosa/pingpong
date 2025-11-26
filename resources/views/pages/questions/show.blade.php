@@ -11,6 +11,35 @@
         </div>
 
         <div class="bg-white border rounded-lg p-6 shadow-sm">
+            <!-- Follow Button -->
+            @php
+                $isFollowing = Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
+            @endphp
+            <div class="flex justify-end mb-4">
+                <form action="{{ route('questions.follow', $question->id) }}" method="POST">
+                    @csrf
+                    @if($isFollowing)
+                        <button type="submit" 
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Following
+                        </button>
+                    @else
+                        <button type="submit" 
+                            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            Follow Question
+                        </button>
+                    @endif
+                </form>
+            </div>
+
             <!-- Header -->
             <div class="flex items-start gap-4 mb-6">
                 <div class="shrink-0">

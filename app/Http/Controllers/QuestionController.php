@@ -15,7 +15,38 @@ class QuestionController extends Controller
 {
     public function index()
     {
-        $questions = Question::with(['author', 'tags'])->withCount('attachments')->orderBy('created_at', 'desc')->paginate(10);
+        $user = Auth::user();
+        
+        // Get IDs of tags the user follows
+        $followedTagIds = $user->followedTags()->pluck('tag.id');
+        
+        // Get IDs of questions the user follows
+        $followedQuestionIds = $user->followedQuestions()->pluck('question.id');
+        
+        // Build personalized feed query
+        $questions = Question::with(['author', 'tags'])
+            ->withCount('attachments')
+            ->where(function ($query) use ($followedTagIds, $followedQuestionIds) {
+                // Include questions with followed tags
+                if ($followedTagIds->isNotEmpty()) {
+                    $query->whereHas('tags', function ($q) use ($followedTagIds) {
+                        $q->whereIn('tag.id', $followedTagIds);
+                    });
+                }
+                
+                // Include followed questions
+                if ($followedQuestionIds->isNotEmpty()) {
+                    $query->orWhereIn('question.id', $followedQuestionIds);
+                }
+                
+                // If user doesn't follow anything, show all questions
+                if ($followedTagIds->isEmpty() && $followedQuestionIds->isEmpty()) {
+                    // Return all questions by not adding any conditions
+                }
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        
         return view('pages.feed', compact('questions'));
     }
 
