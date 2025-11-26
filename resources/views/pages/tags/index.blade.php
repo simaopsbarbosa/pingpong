@@ -72,27 +72,34 @@
 
     @push('scripts')
     <script>
-        document.getElementById('tagSearch').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const tagCards = document.querySelectorAll('#tagsContainer > div');
-            let visibleCount = 0;
-            
-            tagCards.forEach(card => {
-                const tagName = card.querySelector('h3').textContent.toLowerCase();
-                if (tagName.includes(searchTerm)) {
-                    card.style.display = '';
-                    visibleCount++;
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-            
-            // Show/hide no results message
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('tagSearch');
+            const tagsContainer = document.getElementById('tagsContainer');
             const noResults = document.getElementById('noResults');
-            if (visibleCount === 0) {
-                noResults.classList.remove('hidden');
-            } else {
-                noResults.classList.add('hidden');
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase().trim();
+                    const tagCards = tagsContainer.querySelectorAll(':scope > div');
+                    let visibleCount = 0;
+                    
+                    tagCards.forEach(card => {
+                        const tagName = card.querySelector('h3').textContent.toLowerCase().trim();
+                        if (tagName.includes(searchTerm)) {
+                            card.style.display = '';
+                            visibleCount++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                    
+                    // Show/hide no results message
+                    if (visibleCount === 0 && searchTerm !== '') {
+                        noResults.classList.remove('hidden');
+                    } else {
+                        noResults.classList.add('hidden');
+                    }
+                });
             }
         });
     </script>
