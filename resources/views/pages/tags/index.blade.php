@@ -18,9 +18,22 @@
         @endif
 
         <div class="bg-white border rounded-lg p-6 shadow-sm">
-            <p class="text-gray-600 mb-6">Follow tags to personalize your feed with relevant questions.</p>
+            <p class="text-gray-600 mb-4">Follow tags to personalize your feed with relevant questions.</p>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <div class="relative">
+                    <input type="text" 
+                        id="tagSearch" 
+                        placeholder="Search tags..." 
+                        class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div id="tagsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 @foreach($tags as $tag)
                     <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
                         <div class="flex items-start justify-between">
@@ -50,6 +63,38 @@
                     </div>
                 @endforeach
             </div>
+            
+            <div id="noResults" class="hidden text-center py-8">
+                <p class="text-gray-500">No tags found matching your search.</p>
+            </div>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        document.getElementById('tagSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const tagCards = document.querySelectorAll('#tagsContainer > div');
+            let visibleCount = 0;
+            
+            tagCards.forEach(card => {
+                const tagName = card.querySelector('h3').textContent.toLowerCase();
+                if (tagName.includes(searchTerm)) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show/hide no results message
+            const noResults = document.getElementById('noResults');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        });
+    </script>
+    @endpush
 @endsection

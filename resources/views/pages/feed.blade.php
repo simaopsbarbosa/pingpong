@@ -37,7 +37,7 @@
                             Personalized Feed Active
                         </p>
                         <p class="text-blue-600 text-sm mt-1">
-                            Showing questions from {{ $followedTagsCount }} {{ Str::plural('tag', $followedTagsCount) }} 
+                            Showing questions from {{ $followedTagsCount }} followed {{ Str::plural('tag', $followedTagsCount) }} 
                             and {{ $followedQuestionsCount }} followed {{ Str::plural('question', $followedQuestionsCount) }}.
                         </p>
                     </div>
