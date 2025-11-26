@@ -127,6 +127,17 @@ class QuestionController extends Controller
         return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully!');
     }
 
+    public function top()
+    {
+        $questions = Question::with('author')
+            ->withCount('answers')
+            ->orderBy('answers_count', 'desc')
+            ->orderBy('created_at', 'desc') 
+            ->paginate(20);
+
+        return view('pages.top', compact('questions'));
+    }
+
     public function destroy($id)
     {
         $question = Question::findOrFail($id);

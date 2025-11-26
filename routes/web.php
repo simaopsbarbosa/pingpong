@@ -64,6 +64,8 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
     ->middleware('auth')
     ->name('questions.update');
 
+Route::get('/top', [QuestionController::class, 'top'])->name('top');
+
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
     ->name('questions.destroy');
