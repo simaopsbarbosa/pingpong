@@ -178,6 +178,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfileDetail'
 
+  /me/profile/edit:
+    get:
+      operationId: R208
+      summary: 'R208: Edit Profile Form'
+      description: 'Display profile edit form. Access: OWN'
+      tags:
+        - 'M01: Authentication and User Profile'
+      responses:
+        '200':
+          description: 'OK. Show profile edit UI.'
+
+  /users/{id}:
+    get:
+      operationId: R209
+      summary: 'R209: View User Profile'
+      description: 'Display another user profile information. Access: USR'
+      tags:
+        - 'M01: Authentication and User Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'OK. Show user profile UI.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileDetail'
+
   /me/feed:
     get:
       operationId: R203
@@ -212,6 +244,40 @@ paths:
                       $ref: '#/components/schemas/FeedItem'
                   pagination:
                     $ref: '#/components/schemas/PaginationMetadata'
+
+  /search:
+    get:
+      operationId: R206
+      summary: 'R206: Search Page'
+      description: 'Display search interface. Access: USR'
+      tags:
+        - 'M03: Search and Discovery'
+      responses:
+        '200':
+          description: 'OK. Show search UI.'
+
+  /api/search:
+    get:
+      operationId: R207
+      summary: 'R207: Search API'
+      description: 'Search API endpoint for questions. Access: USR'
+      tags:
+        - 'M03: Search and Discovery'
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: 'Search query.'
+      responses:
+        '200':
+          description: 'OK. Return search results.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestionSummary'
 
   /me/questions:
     get:
@@ -359,7 +425,7 @@ paths:
                 type: string
               example: '/questions/42'
 
-  /questions/top:
+  /top:
     get:
       operationId: R303
       summary: 'R303: Top Questions'
@@ -547,7 +613,7 @@ paths:
         '204':
           description: 'Answer removed.'
 
-  /moderation/reports:
+  /moderator/reports:
     get:
       operationId: R501
       summary: 'R501: List Content Reports'
@@ -574,19 +640,26 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReportEntry'
 
-  /moderation/reports/{reportId}:
-    patch:
+  /moderator/cases/{type}/{id}:
+    put:
       operationId: R502
-      summary: 'R502: Update Report Status'
-      description: 'Update the status or actions taken for a report. Access: MOD'
+      summary: 'R502: Update Case Status'
+      description: 'Update the status or actions taken for a moderation case. Access: MOD'
       tags:
         - 'M04: Moderation and Administration'
       parameters:
         - in: path
-          name: reportId
+          name: type
+          schema:
+            type: string
+          required: true
+          description: 'The type of content (question, answer, comment).'
+        - in: path
+          name: id
           schema:
             type: integer
           required: true
+          description: 'The ID of the content.'
       requestBody:
         required: true
         content:
@@ -604,11 +677,22 @@ paths:
                   type: string
       responses:
         '200':
-          description: 'Report updated.'
+          description: 'Case updated.'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReportEntry'
+
+  /admin:
+    get:
+      operationId: R600
+      summary: 'R600: Admin Dashboard'
+      description: 'Display admin dashboard. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      responses:
+        '200':
+          description: 'OK. Show admin dashboard.'
 
   /admin/tags:
     get:
@@ -704,6 +788,103 @@ paths:
       responses:
         '204':
           description: 'Tag deleted.'
+
+  /admin/tags/{tag}/merge:
+    get:
+      operationId: R604a
+      summary: 'R604a: Show Tag Merge Form'
+      description: 'Display form to merge tags. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tag
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'OK. Show merge form.'
+    post:
+      operationId: R604b
+      summary: 'R604b: Merge Tags'
+      description: 'Merge one tag into another. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tag
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetTagId:
+                  type: integer
+              required:
+                - targetTagId
+      responses:
+        '200':
+          description: 'Tags merged.'
+
+  /admin/tags/{tag}/synonyms:
+    post:
+      operationId: R604c
+      summary: 'R604c: Add Tag Synonym'
+      description: 'Add a synonym to a tag. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tag
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                synonym:
+                  type: string
+              required:
+                - synonym
+      responses:
+        '200':
+          description: 'Synonym added.'
+    delete:
+      operationId: R604d
+      summary: 'R604d: Remove Tag Synonym'
+      description: 'Remove a synonym from a tag. Access: ADM'
+      tags:
+        - 'M04: Moderation and Administration'
+      parameters:
+        - in: path
+          name: tag
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                synonym:
+                  type: string
+              required:
+                - synonym
+      responses:
+        '200':
+          description: 'Synonym removed.'
 
   /admin/users:
     get:
