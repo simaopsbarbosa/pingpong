@@ -184,6 +184,14 @@ class QuestionController extends Controller
             $question->delete();
         });
 
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Question deleted successfully.',
+                'redirect' => route('feed')
+            ]);
+        }
+
         return redirect()->route('feed')->with('success', 'Question deleted successfully.');
     }
 

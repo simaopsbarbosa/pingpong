@@ -25,6 +25,21 @@ class AnswerController extends Controller
         $answer->author_id = Auth::id();
         $answer->save();
 
+        if ($request->wantsJson()) {
+            // Load the author for the response
+            $answer->load('author');
+            // Render the answer view partial if possible, or just return data
+            // For simplicity, let's return the data and we can build the HTML in JS or return a view fragment
+            // Returning a view fragment is usually easier for "add ajax without breaking anything"
+            $html = view('partials.answer', ['answer' => $answer, 'question' => $question])->render();
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Answer posted successfully!',
+                'html' => $html
+            ]);
+        }
+
         return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully!');
     }
 
@@ -33,6 +48,9 @@ class AnswerController extends Controller
         $answer = Answer::findOrFail($id);
 
         if ((int)$answer->author_id !== (int)Auth::id() && !Auth::user()->canModerate()) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Unauthorized action.'], 403);
+            }
             abort(403, 'Unauthorized action.');
         }
 
@@ -43,6 +61,14 @@ class AnswerController extends Controller
         $answer->body = $validated['body'];
         $answer->save();
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Answer updated successfully!',
+                'body' => $answer->body
+            ]);
+        }
+
         return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully!');
     }
 
@@ -51,11 +77,21 @@ class AnswerController extends Controller
         $answer = Answer::findOrFail($id);
 
         if ($answer->author_id !== Auth::id() && !Auth::user()->canModerate()) {
+            if (request()->wantsJson()) {
+                return response()->json(['message' => 'Unauthorized action.'], 403);
+            }
             abort(403, 'Unauthorized action.');
         }
 
         $questionId = $answer->question_id;
         $answer->delete();
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Answer deleted successfully.'
+            ]);
+        }
 
         return back()->with('success', 'Answer deleted successfully.');
     }
