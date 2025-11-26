@@ -21,10 +21,20 @@ class FollowController extends Controller
             // Unfollow
             $user->followedQuestions()->detach($id);
             $message = 'Question unfollowed successfully.';
+            $following = false;
         } else {
             // Follow
             $user->followedQuestions()->attach($id);
             $message = 'Question followed successfully.';
+            $following = true;
+        }
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'following' => $following
+            ]);
         }
 
         return back()->with('success', $message);
@@ -42,10 +52,20 @@ class FollowController extends Controller
             // Unfollow
             $user->followedTags()->detach($id);
             $message = "Tag '{$tag->name}' unfollowed successfully.";
+            $following = false;
         } else {
             // Follow
             $user->followedTags()->attach($id);
             $message = "Tag '{$tag->name}' followed successfully.";
+            $following = true;
+        }
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'following' => $following
+            ]);
         }
 
         return back()->with('success', $message);

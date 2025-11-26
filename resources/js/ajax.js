@@ -1,0 +1,275 @@
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Helper to show toast/notification messages
+    function showMessage(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} transition-opacity duration-500`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+
+    // Handle Question Follow
+    document.querySelectorAll('.ajax-follow-question').forEach(form => {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const button = form.querySelector('button');
+            const originalContent = button.innerHTML;
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message);
+                    // Update button state
+                    if (data.following) {
+                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-1.5";
+                        button.innerHTML = `
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Following
+                        `;
+                        button.title = "Unfollow question";
+                    } else {
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5";
+                        button.innerHTML = `
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            Follow
+                        `;
+                        button.title = "Follow question";
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('An error occurred', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+
+    // Handle Tag Follow
+    document.querySelectorAll('.ajax-follow-tag').forEach(form => {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const button = form.querySelector('button');
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message);
+                    // Update button state
+                    if (data.following) {
+                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors";
+                        button.textContent = "Following";
+                    } else {
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors";
+                        button.textContent = "Follow";
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('An error occurred', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+
+    // Handle Question Delete
+    document.querySelectorAll('.ajax-delete-question').forEach(form => {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!confirm('Are you sure you want to delete this question?')) return;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST', // Method spoofing handled by _method field usually, but fetch needs POST
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        _method: 'DELETE'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = data.redirect;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('An error occurred', 'error');
+            }
+        });
+    });
+
+    // Handle Post Answer
+    const postAnswerForm = document.querySelector('.ajax-post-answer');
+    if (postAnswerForm) {
+        postAnswerForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const button = postAnswerForm.querySelector('button[type="submit"]');
+            const textarea = postAnswerForm.querySelector('textarea');
+            button.disabled = true;
+
+            try {
+                const response = await fetch(postAnswerForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        body: textarea.value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message);
+                    textarea.value = '';
+                    // Append new answer
+                    const answersList = document.getElementById('answers-list');
+                    // Create a temp container to parse HTML
+                    const temp = document.createElement('div');
+                    temp.innerHTML = data.html;
+                    answersList.prepend(temp.firstElementChild);
+
+                    // Re-attach listeners to new elements (edit/delete buttons)
+                    attachAnswerListeners(answersList.firstElementChild);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('An error occurred', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+
+    // Function to attach listeners to answer elements (update/delete)
+    function attachAnswerListeners(container) {
+        // Update Answer
+        container.querySelectorAll('.ajax-update-answer').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const button = form.querySelector('button[type="submit"]');
+                const textarea = form.querySelector('textarea');
+                const answerId = form.dataset.answerId;
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            _method: 'PUT',
+                            body: textarea.value
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showMessage(data.message);
+                        // Update the display div
+                        const displayDiv = document.getElementById('answer-display' + answerId);
+                        const proseDiv = displayDiv.querySelector('.prose');
+
+                        proseDiv.innerHTML = data.body.replace(/\n/g, '<br>');
+
+                        // Toggle back to view mode
+                        window.toggleAnswerEdit(answerId);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('An error occurred', 'error');
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        // Delete Answer
+        container.querySelectorAll('.ajax-delete-answer').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (!confirm('Delete this answer permanently?')) return;
+
+                const answerId = form.dataset.answerId;
+                const container = document.getElementById('answer-container' + answerId);
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            _method: 'DELETE'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showMessage(data.message);
+                        container.remove();
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('An error occurred', 'error');
+                }
+            });
+        });
+    }
+
+    // Initial attachment for existing answers
+    const answersList = document.getElementById('answers-list');
+    if (answersList) {
+        attachAnswerListeners(answersList);
+    }
+});

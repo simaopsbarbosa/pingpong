@@ -64,14 +64,6 @@
                             {{ Auth::user()->username }}
                         </a>
 
-                        <span class="text-xs px-2 py-1 rounded-full
-                                        @if(Auth::user()->role === 'Admin') bg-red-100 text-red-800
-                                        @elseif(Auth::user()->role === 'Moderator') bg-yellow-100 text-yellow-800
-                                        @else bg-green-100 text-green-800
-                                        @endif">
-                            {{ Auth::user()->role }}
-                        </span>
-
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="text-sm text-red-600 hover:underline">Logout</button>

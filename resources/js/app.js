@@ -1,4 +1,5 @@
 import './bootstrap';
+import './ajax';
 
 //Answer Edit
 window.toggleAnswerEdit = function (answerId) {
