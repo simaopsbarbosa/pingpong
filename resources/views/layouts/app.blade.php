@@ -50,6 +50,11 @@
                             </a>
                         @endif
 
+                        <a href="{{ route('tags.index') }}"
+                            class="text-gray-700 px-4 py-2 rounded text-sm font-medium hover:bg-gray-100 transition-colors border border-gray-300">
+                            Browse Tags
+                        </a>
+
                         <a href="{{ route('questions.create') }}"
                             class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 transition-colors">
                             Ask Question

@@ -23,6 +23,14 @@ class Tag extends Model
     }
 
     /**
+     * Relationship: Users following this tag.
+     */
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'tag_follow', 'tag_id', 'user_id');
+    }
+
+    /**
      * Get all synonyms for this tag.
      * Synonyms are stored in the tag_synonym table.
      * 

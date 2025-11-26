@@ -12,6 +12,7 @@ use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminTagController;
+use App\Http\Controllers\FollowController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 // Home
@@ -30,6 +31,20 @@ Route::get('/search', [SearchController::class, 'index'])
 Route::get('/api/search', [SearchController::class, 'api'])
     ->middleware('auth')
     ->name('search.api');
+
+// Tags
+Route::get('/tags', [FollowController::class, 'showTags'])
+    ->middleware('auth')
+    ->name('tags.index');
+
+Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
+    ->middleware('auth')
+    ->name('tags.follow');
+
+// Follow
+Route::post('/questions/{id}/follow', [FollowController::class, 'toggleQuestionFollow'])
+    ->middleware('auth')
+    ->name('questions.follow');
 
 // Questions
 Route::get('/me/questions', [QuestionController::class, 'myQuestions'])

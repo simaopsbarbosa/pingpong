@@ -124,4 +124,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Answer::class, 'author_id');
     }
+
+    /**
+     * Relationship: Tags that the user follows.
+     */
+    public function followedTags()
+    {
+        return $this->belongsToMany(Tag::class, 'tag_follow', 'user_id', 'tag_id');
+    }
+
+    /**
+     * Relationship: Questions that the user follows.
+     */
+    public function followedQuestions()
+    {
+        return $this->belongsToMany(Question::class, 'question_follow', 'user_id', 'question_id');
+    }
 }

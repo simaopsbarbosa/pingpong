@@ -26,10 +26,37 @@
                 </div>
 
                 <div class="flex-1">
-                    <div class="flex justify-between items-start">
-                        <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ $question->title }}</h1>
-                        @if(Auth::id() === $question->author_id)
-                            <div class="flex gap-2 ml-4">
+                    <div class="flex justify-between items-start gap-3">
+                        <h1 class="text-2xl font-bold text-gray-900 mb-1 flex-1">{{ $question->title }}</h1>
+                        <div class="flex gap-2 shrink-0">
+                            @php
+                                $isFollowing = Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
+                            @endphp
+                            <form action="{{ route('questions.follow', $question->id) }}" method="POST">
+                                @csrf
+                                @if($isFollowing)
+                                    <button type="submit" 
+                                        class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-1.5"
+                                        title="Unfollow question">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                        </svg>
+                                        Following
+                                    </button>
+                                @else
+                                    <button type="submit" 
+                                        class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                                        title="Follow question">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                        Follow
+                                    </button>
+                                @endif
+                            </form>
+                            @if(Auth::id() === $question->author_id)
                                 <a href="{{ route('questions.edit', $question->id) }}"
                                     class="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-1 border border-blue-200 rounded hover:bg-blue-50 transition-colors">
                                     Edit
@@ -43,8 +70,8 @@
                                         Delete
                                     </button>
                                 </form>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     </div>
                     <div class="flex items-center text-sm text-gray-500 gap-4">
                         <span>Posted by 

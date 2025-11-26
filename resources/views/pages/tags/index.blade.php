@@ -1,0 +1,107 @@
+@extends('layouts.app')
+
+@section('title', 'Tags')
+
+@section('content')
+    <div class="space-y-6">
+        <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-800">All Tags</h2>
+            <a href="{{ route('feed') }}" class="text-blue-600 hover:underline">
+                ← Back to Feed
+            </a>
+        </div>
+
+        @if(session('success'))
+            <div class="bg-green-50 border-l-4 border-green-500 p-4">
+                <p class="text-green-700">{{ session('success') }}</p>
+            </div>
+        @endif
+
+        <div class="bg-white border rounded-lg p-6 shadow-sm">
+            <p class="text-gray-600 mb-4">Follow tags to personalize your feed with relevant questions.</p>
+            
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <div class="relative">
+                    <input type="text" 
+                        id="tagSearch" 
+                        placeholder="Search tags..." 
+                        class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div id="tagsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($tags as $tag)
+                    <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                                    {{ $tag->name }}
+                                </h3>
+                                <p class="text-sm text-gray-600">
+                                    {{ $tag->questions_count }} {{ Str::plural('question', $tag->questions_count) }}
+                                </p>
+                            </div>
+                            <form action="{{ route('tags.follow', $tag->id) }}" method="POST" class="ml-2">
+                                @csrf
+                                @if($tag->is_following)
+                                    <button type="submit" 
+                                        class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors">
+                                        Following
+                                    </button>
+                                @else
+                                    <button type="submit" 
+                                        class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors">
+                                        Follow
+                                    </button>
+                                @endif
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div id="noResults" class="hidden text-center py-8">
+                <p class="text-gray-500">No tags found matching your search.</p>
+            </div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('tagSearch');
+            const tagsContainer = document.getElementById('tagsContainer');
+            const noResults = document.getElementById('noResults');
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase().trim();
+                    const tagCards = tagsContainer.querySelectorAll(':scope > div');
+                    let visibleCount = 0;
+                    
+                    tagCards.forEach(card => {
+                        const tagName = card.querySelector('h3').textContent.toLowerCase().trim();
+                        if (tagName.includes(searchTerm)) {
+                            card.style.display = '';
+                            visibleCount++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                    
+                    // Show/hide no results message
+                    if (visibleCount === 0 && searchTerm !== '') {
+                        noResults.classList.remove('hidden');
+                    } else {
+                        noResults.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+    @endpush
+@endsection
