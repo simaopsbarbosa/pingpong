@@ -7,22 +7,22 @@
     <!-- Header -->
     <div class="flex justify-between items-center">
         <div>
-            <h2 class="text-3xl font-bold text-gray-800">User Management</h2>
-            <p class="text-gray-600 mt-1">Search, view, and manage user accounts</p>
+            <h2 class="text-3xl font-bold text-text-primary">User Management</h2>
+            <p class="text-text-secondary mt-1">Search, view, and manage user accounts</p>
         </div>
         <a href="{{ route('admin.users.create') }}" 
-           class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded">
+           class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-4 rounded transition-colors">
             + Create New User
         </a>
     </div>
 
     <!-- Search and Filter Form -->
-    <div class="bg-white border rounded-lg p-6">
+    <div class="bg-surface border border-surface-highlight rounded-lg p-6">
         <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Search Input -->
                 <div class="md:col-span-2">
-                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">
+                    <label for="search" class="block text-sm font-medium text-text-secondary mb-1">
                         Search Users
                     </label>
                     <input 
@@ -31,19 +31,19 @@
                         id="search"
                         value="{{ request('search') }}"
                         placeholder="Search by username, email, or display name..."
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="w-full px-4 py-2 border border-surface-highlight bg-background text-text-primary rounded-lg focus:ring-1 focus:ring-accent focus:border-accent placeholder-zinc-500"
                     >
                 </div>
 
                 <!-- Role Filter -->
                 <div>
-                    <label for="role" class="block text-sm font-medium text-gray-700 mb-1">
+                    <label for="role" class="block text-sm font-medium text-text-secondary mb-1">
                         Filter by Role
                     </label>
                     <select 
                         name="role" 
                         id="role"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        class="w-full px-4 py-2 border border-surface-highlight bg-background text-text-primary rounded-lg focus:ring-1 focus:ring-accent focus:border-accent"
                     >
                         <option value="">All Roles</option>
                         <option value="member" {{ request('role') === 'member' ? 'selected' : '' }}>Member</option>
@@ -56,13 +56,13 @@
             <div class="flex gap-2">
                 <button 
                     type="submit"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded"
+                    class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-6 rounded transition-colors"
                 >
                     Search
                 </button>
                 <a 
                     href="{{ route('admin.users.index') }}"
-                    class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded"
+                    class="bg-surface-highlight hover:bg-zinc-700 text-text-primary font-semibold py-2 px-6 rounded transition-colors"
                 >
                     Clear
                 </a>
@@ -72,73 +72,73 @@
 
     <!-- Success Message -->
     @if(session('success'))
-        <div class="bg-green-50 border-l-4 border-green-500 p-4">
-            <p class="text-green-700">{{ session('success') }}</p>
+        <div class="bg-blue-900/20 border-l-4 border-blue-500 p-4">
+            <p class="text-blue-400">{{ session('success') }}</p>
         </div>
     @endif
 
     <!-- Users Table -->
-    <div class="bg-white border rounded-lg overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+    <div class="bg-surface border border-surface-highlight rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-surface-highlight">
+            <thead class="bg-surface-highlight">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         ID
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Username
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Email
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Display Name
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Role
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Reputation
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
                         Actions
                     </th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="bg-surface divide-y divide-surface-highlight">
                 @forelse($users as $user)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <tr class="hover:bg-surface-highlight/30 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                             {{ $user->id }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">
                             {{ $user->username }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->email }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->display_name ?? '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-2 py-1 text-xs font-semibold rounded-full
-                                @if($user->role === 'Admin') bg-red-100 text-red-800
-                                @elseif($user->role === 'Moderator') bg-yellow-100 text-yellow-800
-                                @else bg-green-100 text-green-800
+                                @if($user->role === 'Admin') bg-red-900/30 text-red-400
+                                @elseif($user->role === 'Moderator') bg-yellow-900/30 text-yellow-400
+                                @else bg-blue-900/30 text-blue-400
                                 @endif">
                                 {{ $user->role }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->reputation }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                             <a href="{{ route('admin.users.show', $user) }}" 
-                               class="text-blue-600 hover:text-blue-900">
+                               class="text-accent hover:text-accent-hover hover:underline">
                                 View
                             </a>
                             <a href="{{ route('admin.users.edit', $user) }}" 
-                               class="text-indigo-600 hover:text-indigo-900">
+                               class="text-purple-400 hover:text-purple-300 hover:underline">
                                 Edit
                             </a>
                             @if(Auth::id() !== $user->id)
@@ -148,7 +148,7 @@
                                       onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900">
+                                    <button type="submit" class="text-red-400 hover:text-red-300 hover:underline">
                                         Delete
                                     </button>
                                 </form>
@@ -157,7 +157,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                        <td colspan="7" class="px-6 py-8 text-center text-text-tertiary">
                             No users found matching your criteria.
                         </td>
                     </tr>

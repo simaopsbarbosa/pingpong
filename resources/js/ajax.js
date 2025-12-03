@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Helper to show toast/notification messages
     function showMessage(message, type = 'success') {
         const toast = document.createElement('div');
-        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} transition-opacity duration-500`;
+        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500`;
         toast.textContent = message;
         document.body.appendChild(toast);
         setTimeout(() => {
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     showMessage(data.message);
                     // Update button state
                     if (data.following) {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-1.5";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5";
                         button.innerHTML = `
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         `;
                         button.title = "Unfollow question";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-zinc-950 bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5";
                         button.innerHTML = `
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -91,10 +91,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     showMessage(data.message);
                     // Update button state
                     if (data.following) {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors";
                         button.textContent = "Following";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-zinc-950 bg-accent rounded hover:bg-accent-hover transition-colors";
                         button.textContent = "Follow";
                     }
                 }

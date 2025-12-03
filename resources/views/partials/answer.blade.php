@@ -1,13 +1,12 @@
-<div class="bg-white border rounded-lg p-6 shadow-sm" id="answer-container{{ $answer->id }}">
-
+<x-card id="answer-container{{ $answer->id }}">
     <div class="flex items-start gap-4 mb-6">
         <div class="shrink-0">
             @if($answer->author && $answer->author->avatar_url)
                 <img src="{{ $answer->author->avatar_url }}" alt="{{ $answer->author->username }}"
-                    class="w-12 h-12 rounded-full border border-gray-200">
+                    class="w-10 h-10 border border-surface-highlight object-cover">
             @else
                 <div
-                    class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-lg">
+                    class="w-10 h-10 bg-surface-highlight flex items-center justify-center text-accent font-bold text-sm border border-surface-highlight">
                     {{ $answer->author ? strtoupper(substr($answer->author->username, 0, 1)) : '?' }}
                 </div>
             @endif
@@ -15,18 +14,18 @@
 
         <div class="flex-1">
             <div class="flex justify-between items-start">
-                <h4 class="text-lg font-bold text-gray-900 mb-1">
+                <h4 class="text-sm font-bold text-text-primary mb-1">
                     @if($answer->author)
                         <a href="{{ route('users.show', $answer->author->id) }}"
-                            class="hover:underline hover:text-blue-600">
+                            class="hover:text-accent transition-colors">
                             {{ $answer->author->display_name }}
                         </a>
                     @else
-                        [deleted]
+                        <span class="text-text-tertiary">[deleted]</span>
                     @endif
                 </h4>
 
-                <div class="flex items-center text-sm text-gray-500 gap-4">
+                <div class="text-xs text-text-secondary">
                     @if($answer->edited_at != $answer->created_at)
                         <span> Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
                     @else
@@ -38,14 +37,14 @@
     </div>
 
     <div id="answer-display{{ $answer->id }}">
-        <div class="prose max-w-none text-gray-800 mb-4">
+        <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-6">
             {!! nl2br(e($answer->body)) !!}
         </div>
 
         @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
-            <div class="flex items-center gap-4 mt-2">
+            <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
                 <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
-                    class="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-1 border border-blue-200 rounded hover:bg-blue-50 transition-colors">
+                    class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
                     Edit
                 </button>
 
@@ -54,7 +53,7 @@
                     @csrf
                     @method('DELETE')
                     <button type="submit"
-                        class="text-red-600 hover:text-red-800 text-sm font-medium px-3 py-1 border border-red-200 rounded hover:bg-red-50 transition-colors">
+                        class="text-xs font-medium text-red-500 hover:text-red-400 transition-colors uppercase tracking-wide">
                         Delete
                     </button>
                 </form>
@@ -63,26 +62,24 @@
     </div>
 
     @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
-        <div id="answer-form{{ $answer->id }}" class="hidden">
+        <div id="answer-form{{ $answer->id }}" class="hidden mt-4">
             <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="ajax-update-answer"
                 data-answer-id="{{ $answer->id }}">
                 @csrf
                 @method('PUT')
 
                 <textarea name="body" rows="6" required
-                    class="w-full border-gray-300 rounded-lg p-3 border focus:ring-2 focus:ring-blue-500 shadow-sm">{{ $answer->body }}</textarea>
+                    class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-4 focus:border-accent focus:ring-0 transition-colors text-sm mb-4 resize-y">{{ $answer->body }}</textarea>
 
-                <div class="flex items-center gap-2 mt-3 justify-end">
-                    <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
-                        class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 border rounded hover:bg-gray-50">
+                <div class="flex items-center gap-3 justify-end">
+                    <x-button type="button" onclick="toggleAnswerEdit({{ $answer->id }})" variant="ghost">
                         Cancel
-                    </button>
-                    <button type="submit"
-                        class="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 shadow-sm">
+                    </x-button>
+                    <x-button type="submit" variant="primary">
                         Update
-                    </button>
+                    </x-button>
                 </div>
             </form>
         </div>
     @endif
-</div>
+</x-card>
