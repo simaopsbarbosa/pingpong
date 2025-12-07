@@ -5,16 +5,9 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between border-b border-surface-highlight pb-4">
-            <h2 class="text-xl font-bold text-text-primary tracking-tight">My Feed</h2>
-            
-            <div class="flex bg-zinc-900 border border-zinc-800 p-0.5">
-                <span class="px-4 py-1.5 text-xs font-medium text-white bg-accent transition-colors uppercase tracking-wide">
-                    Newest
-                </span>
-                
-                <a href="{{ route('top') }}" class="px-4 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-zinc-800 transition-colors uppercase tracking-wide">
-                    Top
-                </a>
+            <div>
+                <h2 class="text-xl font-bold text-text-primary tracking-tight">My Feed</h2>
+                <p class="text-text-secondary text-xs mt-1">Questions from the tags you follow and questions you follow</p>
             </div>
         </div>
 
@@ -37,11 +30,13 @@
                             Personalized Feed Active
                         </p>
                         <p class="text-blue-500/80 text-xs mt-1">
-                            Showing questions from {{ $followedTagsCount }} followed {{ Str::plural('tag', $followedTagsCount) }} 
+                            Showing questions from {{ $followedTagsCount }} followed
+                            {{ Str::plural('tag', $followedTagsCount) }}
                             and {{ $followedQuestionsCount }} followed {{ Str::plural('question', $followedQuestionsCount) }}.
                         </p>
                     </div>
-                    <a href="{{ route('tags.index') }}" class="text-blue-400 hover:text-blue-300 text-xs font-medium uppercase tracking-wide">
+                    <a href="{{ route('tags.index') }}"
+                        class="text-blue-400 hover:text-blue-300 text-xs font-medium uppercase tracking-wide">
                         Manage Tags →
                     </a>
                 </div>
@@ -57,7 +52,8 @@
                             Follow tags and questions to see relevant content.
                         </p>
                     </div>
-                    <a href="{{ route('tags.index') }}" class="text-yellow-500 hover:text-yellow-400 text-xs font-medium uppercase tracking-wide">
+                    <a href="{{ route('tags.index') }}"
+                        class="text-yellow-500 hover:text-yellow-400 text-xs font-medium uppercase tracking-wide">
                         Browse Tags →
                     </a>
                 </div>

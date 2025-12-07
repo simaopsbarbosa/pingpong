@@ -7,7 +7,8 @@
         <!-- Header -->
         <div>
             <h2 class="text-3xl font-bold text-text-primary">Admin Dashboard</h2>
-            <p class="text-text-secondary mt-1">Welcome, {{ Auth::user()->display_name }}! Manage your PingPong Q&A community.</p>
+            <p class="text-text-secondary mt-1">Welcome, {{ Auth::user()->display_name }}! Manage your PingPong Q&A
+                community.</p>
         </div>
 
         <!-- Quick Stats -->
@@ -75,10 +76,12 @@
                     </svg>
                 </div>
                 <div class="space-y-2">
-                    <a href="{{ route('admin.users.index') }}" class="block text-accent hover:text-accent-hover font-medium">
+                    <a href="{{ route('admin.users.index') }}"
+                        class="block text-accent hover:text-accent-hover font-medium">
                         → View All Users
                     </a>
-                    <a href="{{ route('admin.users.create') }}" class="block text-accent hover:text-accent-hover font-medium">
+                    <a href="{{ route('admin.users.create') }}"
+                        class="block text-accent hover:text-accent-hover font-medium">
                         → Create New User
                     </a>
                     <a href="{{ route('admin.users.index', ['role' => 'moderator']) }}"
@@ -95,7 +98,7 @@
                         <h3 class="text-xl font-semibold text-text-primary">Content Moderation</h3>
                         <p class="text-sm text-text-secondary mt-1">Review reports and manage content</p>
                     </div>
-                    <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-8 h-8 text-blu-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
                         </path>
@@ -117,19 +120,20 @@
                         <p class="text-sm text-text-secondary mt-1">Create and manage question tags</p>
                     </div>
                     <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                        </path>
                     </svg>
                 </div>
                 <div class="space-y-2">
-                    <a href="{{ route('admin.tags.index') }}" 
-                       class="block text-blue-400 hover:text-blue-300 font-medium">
+                    <a href="{{ route('admin.tags.index') }}" class="block text-accent hover:text-accent-hover font-medium">
                         → View All Tags
                     </a>
-                    <a href="{{ route('admin.tags.create') }}" 
-                       class="block text-blue-400 hover:text-blue-300 font-medium">
+                    <a href="{{ route('admin.tags.create') }}"
+                        class="block text-accent hover:text-accent-hover font-medium">
                         → Create New Tag
                     </a>
-                    <p class="text-sm text-text-secondary mt-2">
+                    <p class="text-sm text-text-secondary mt-4">
                         Total Tags: <strong>{{ \App\Models\Tag::count() }}</strong>
                     </p>
                 </div>
@@ -158,7 +162,8 @@
         <div class="bg-surface border border-surface-highlight rounded-lg p-6">
             <h3 class="text-xl font-semibold text-text-primary mb-4">Recent Admin Activity</h3>
             <div class="text-center py-8">
-                <svg class="mx-auto w-16 h-16 text-surface-highlight mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="mx-auto w-16 h-16 text-surface-highlight mb-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                     </path>

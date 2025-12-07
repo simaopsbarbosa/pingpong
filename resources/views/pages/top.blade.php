@@ -9,16 +9,6 @@
                 <h2 class="text-xl font-bold text-text-primary tracking-tight">Top Questions</h2>
                 <p class="text-text-secondary text-xs mt-1">The most discussed topics from the community</p>
             </div>
-            
-            <div class="flex bg-zinc-900 border border-zinc-800 p-0.5">
-                <a href="{{ route('feed') }}" class="px-4 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-zinc-800 transition-colors uppercase tracking-wide">
-                    Newest
-                </a>
-
-                <span class="px-4 py-1.5 text-xs font-medium text-white bg-accent transition-colors uppercase tracking-wide">
-                    Top
-                </span>
-            </div>
         </div>
 
         <div class="space-y-4">

@@ -16,7 +16,8 @@
         <!-- Content -->
         <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1">
-                <h3 class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate pr-4">
+                <h3
+                    class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate pr-4">
                     <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
                 </h3>
                 <span class="text-xs text-text-secondary shrink-0">{{ $question->created_at->diffForHumans() }}</span>
@@ -53,15 +54,21 @@
                 <div class="flex items-center gap-4 text-xs font-medium text-text-secondary">
                     @if($question->attachments_count > 0)
                         <span class="flex items-center gap-1">
-                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                             {{ $question->attachments_count }}
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13">
+                                </path>
+                            </svg>
+                            {{ $question->attachments_count }} Attachment{{ $question->attachments_count > 1 ? 's' : '' }}
                         </span>
                     @endif
 
                     @if($showAnswerCount ?? false)
                         <span class="{{ $question->answers_count > 0 ? 'text-accent' : '' }} flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                                </path>
                             </svg>
                             {{ $question->answers_count }} {{ Str::plural('Answer', $question->answers_count) }}
                         </span>
