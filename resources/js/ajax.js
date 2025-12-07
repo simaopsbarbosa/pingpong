@@ -219,6 +219,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         proseDiv.innerHTML = data.body.replace(/\n/g, '<br>');
 
+                        // Update edited timestamp
+                        const container = document.getElementById('answer-container' + answerId);
+                        const timestampDiv = container.querySelector('.text-xs.text-text-secondary.flex.flex-col.items-end');
+                        if (timestampDiv) {
+                            // Check if edited span already exists
+                            let editedSpan = timestampDiv.querySelector('.text-text-tertiary');
+                            if (!editedSpan) {
+                                editedSpan = document.createElement('span');
+                                editedSpan.className = 'text-text-tertiary';
+                                timestampDiv.appendChild(editedSpan);
+                            }
+                            editedSpan.textContent = 'Edited ' + data.edited_at;
+                        }
+
                         // Toggle back to view mode
                         window.toggleAnswerEdit(answerId);
                     }

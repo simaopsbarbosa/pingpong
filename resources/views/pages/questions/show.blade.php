@@ -67,7 +67,7 @@
                     </div>
 
                     <div
-                        class="flex items-center text-xs text-text-secondary gap-4 border-b border-surface-highlight pb-4 mb-6">
+                        class="flex flex-col items-start text-xs text-text-secondary gap-2 border-b border-surface-highlight pb-4 mb-6">
                         <span>Posted by
                             @if($question->author)
                                 <a href="{{ route('users.show', $question->author->id) }}"
@@ -78,7 +78,13 @@
                                 <span class="font-medium text-text-tertiary">[deleted]</span>
                             @endif
                         </span>
-                        <span>{{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                        <div class="flex flex-col gap-0.5 text-text-tertiary">
+                            <span>Created {{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                            @if($question->edited_at && $question->edited_at->ne($question->created_at))
+                                <span>Edited
+                                    {{ $question->edited_at->format('F j, Y, g:i a') }}</span>
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Body -->

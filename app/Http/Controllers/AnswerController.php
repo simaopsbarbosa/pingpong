@@ -65,7 +65,8 @@ class AnswerController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Answer updated successfully!',
-                'body' => $answer->body
+                'body' => $answer->body,
+                'edited_at' => $answer->edited_at->format('F j, Y, g:i a')
             ]);
         }
 

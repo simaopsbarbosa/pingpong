@@ -25,11 +25,10 @@
                     @endif
                 </h4>
 
-                <div class="text-xs text-text-secondary">
-                    @if($answer->edited_at != $answer->created_at)
-                        <span> Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
-                    @else
-                        <span> {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
+                <div class="text-xs text-text-secondary flex flex-col items-end">
+                    <span>Created {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
+                    @if($answer->edited_at && $answer->edited_at->ne($answer->created_at))
+                        <span class="text-text-tertiary">Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
                     @endif
                 </div>
             </div>

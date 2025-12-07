@@ -340,10 +340,10 @@ INSERT INTO badge (name, description) VALUES
 ('Commentator', 'Left 10 comments');
 
 -- R06: question
-INSERT INTO question (author_id, title, body, created_at) VALUES
-(3, 'How to handle CSRF tokens in Laravel API?', 'I am building a Vue frontend with a Laravel backend. My API routes are protected by CSRF, but my Vue component gets a 419 "Page Expired" error. How do I properly send the X-CSRF-TOKEN?', '2025-10-27 10:00:00'),
-(5, 'What is the best way to deploy a Laravel + Postgres app with Docker?', 'I have a Dockerfile for my Laravel app and another for Postgres. What is the best practice to link them for development and production using docker-compose?', '2025-10-28 14:30:00'),
-(4, 'Why is my Postgres query slow?', 'My SELECT query with a JOIN on two large tables is taking over 5 seconds. How can I debug this? I think I need an index.', '2025-10-28 17:00:00');
+INSERT INTO question (author_id, title, body, created_at, edited_at) VALUES
+(3, 'How to handle CSRF tokens in Laravel API?', 'I am building a Vue frontend with a Laravel backend. My API routes are protected by CSRF, but my Vue component gets a 419 "Page Expired" error. How do I properly send the X-CSRF-TOKEN?', '2025-10-27 10:00:00', '2025-10-27 10:00:00'),
+(5, 'What is the best way to deploy a Laravel + Postgres app with Docker?', 'I have a Dockerfile for my Laravel app and another for Postgres. What is the best practice to link them for development and production using docker-compose?', '2025-10-28 14:30:00', '2025-10-28 14:30:00'),
+(4, 'Why is my Postgres query slow?', 'My SELECT query with a JOIN on two large tables is taking over 5 seconds. How can I debug this? I think I need an index.', '2025-10-28 17:00:00', '2025-10-28 17:00:00');
 
 -- R10: question_tag (Linking questions to tags)
 INSERT INTO question_tag (question_id, tag_id) VALUES
