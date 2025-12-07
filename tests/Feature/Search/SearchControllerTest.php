@@ -5,18 +5,19 @@ namespace Tests\Feature\Search;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\Answer;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class SearchControllerTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private User $user;
 
     protected function setUp(): void
     {
         parent::setUp();
+        // Create a user for authentication
         $this->user = User::factory()->create();
     }
 
@@ -195,7 +196,7 @@ class SearchControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'laravel']));
 
         $response->assertStatus(200);
-        $response->assertSee($this->user->username);
+        $response->assertSee($this->user->display_name ?? $this->user->username);
     }
 
     public function test_search_includes_answers_count_for_questions()

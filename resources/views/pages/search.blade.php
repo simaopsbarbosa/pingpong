@@ -6,12 +6,17 @@
     <div class="space-y-6">
         <!-- Search Results Info -->
         @if($query)
-            <div class="text-text-secondary">
-                <p class="text-lg">
+            <div class="flex items-center gap-3 text-lg">
+                <p class="text-text-secondary">
                     Found <strong class="text-text-primary">{{ $totalResults }}</strong> 
                     {{ $totalResults === 1 ? 'result' : 'results' }} for 
                     <strong class="text-text-primary">"{{ $query }}"</strong>
                 </p>
+                @if(isset($isExact) && $isExact)
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                        Exact Match
+                    </span>
+                @endif
             </div>
         @endif
 
@@ -46,7 +51,7 @@
                                         <div class="font-semibold text-text-primary">{{ $result->answers_count ?? 0 }}</div>
                                         <div class="text-xs uppercase tracking-wider">{{ ($result->answers_count ?? 0) === 1 ? 'answer' : 'answers' }}</div>
                                     </div>
-                                    @if(isset($result->relevance))
+                                    @if(isset($result->relevance) && $result->relevance > 0)
                                         <div class="text-xs text-accent font-medium mt-1">
                                             {{ number_format($result->relevance, 2) }} match
                                         </div>
@@ -93,7 +98,7 @@
                         <x-card class="hover:border-blue-500/50 transition-colors group">
                             <div class="flex gap-4">
                                 <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-[80px] border-r border-surface-highlight pr-4">
-                                    @if(isset($result->relevance))
+                                    @if(isset($result->relevance) && $result->relevance > 0)
                                         <div class="text-xs text-blue-400 font-medium">
                                             {{ number_format($result->relevance, 2) }} match
                                         </div>
@@ -109,7 +114,7 @@
                                     
                                     <h3 class="text-lg font-semibold text-text-primary mb-2 truncate">
                                         <a href="{{ route('questions.show', $result->question_id) }}#answer-{{ $result->id }}" class="group-hover:text-blue-400 transition-colors">
-                                            {{ $result->question->title }}
+                                            {{ $result->question->title ?? 'Unknown Question' }}
                                         </a>
                                     </h3>
                                     
@@ -147,7 +152,8 @@
             mark {
                 background-color: rgba(59, 130, 246, 0.2);
                 color: #60a5fa;
-                padding: 0;
+                padding: 0 2px;
+                border-radius: 2px;
                 font-weight: 600;
             }
             

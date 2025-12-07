@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 trait Searchable
 {
@@ -19,19 +20,18 @@ trait Searchable
             return $query;
         }
 
-        $sanitized = trim(preg_replace('/\s+/', ' ', $searchTerm));
+        $sanitized = $this->sanitizeForTsQuery($searchTerm);
 
         if (empty($sanitized)) {
             return $query;
         }
 
-        // Use websearch_to_tsquery for Google-like search (supports quotes, OR, -, etc.)
         $table = $query->getModel()->getTable();
 
         return $query
-            ->whereRaw("search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
+            ->whereRaw("{$table}.search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
             ->selectRaw(
-                "{$table}.*, ts_rank(search_vector, websearch_to_tsquery('english', ?)) as relevance",
+                "{$table}.*, ts_rank({$table}.search_vector, websearch_to_tsquery('english', ?)) as relevance",
                 [$sanitized]
             )
             ->orderByDesc('relevance');
@@ -51,8 +51,7 @@ trait Searchable
             return $query;
         }
 
-        $sanitized = preg_replace('/[^\w\s]/', ' ', $searchTerm);
-        $sanitized = trim(preg_replace('/\s+/', ' ', $sanitized));
+        $sanitized = $this->sanitizeForTsQuery($searchTerm);
 
         if (empty($sanitized)) {
             return $query;
@@ -61,13 +60,26 @@ trait Searchable
         $table = $query->getModel()->getTable();
 
         return $query
-            ->whereRaw("search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
+            ->whereRaw("{$table}.search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
             ->selectRaw(
-                "{$table}.*, ts_rank(search_vector, websearch_to_tsquery('english', ?)) as relevance, " .
-                "ts_headline('english', {$column}, websearch_to_tsquery('english', ?), " .
+                "{$table}.*, ts_rank({$table}.search_vector, websearch_to_tsquery('english', ?)) as relevance, " .
+                "ts_headline('english', {$table}.{$column}, websearch_to_tsquery('english', ?), " .
                 "'StartSel=<mark>, StopSel=</mark>, MaxWords=50, MinWords=25') as highlight",
                 [$sanitized, $sanitized]
             )
             ->orderByDesc('relevance');
+    }
+
+    /**
+     * Sanitize the search term for websearch_to_tsquery.
+     *
+     * @param string $term
+     * @return string
+     */
+    protected function sanitizeForTsQuery(string $term): string
+    {
+        // Remove special characters that might break the query, but keep quotes for phrase search capability if needed (though websearch_to_tsquery handles them).
+        // Actually, websearch_to_tsquery is robust. We just trim.
+        return trim(preg_replace('/\s+/', ' ', $term));
     }
 }
