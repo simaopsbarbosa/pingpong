@@ -19,8 +19,6 @@
 
     --color-accent: var(--color-blue-600);
     --color-accent-hover: var(--color-blue-500);
-
-
 }
 
 /* Global Override for Sharp Corners if standard utilities are used */

@@ -8,7 +8,7 @@
             <h2 class="text-xl font-bold text-text-primary tracking-tight">My Feed</h2>
             
             <div class="flex bg-zinc-900 border border-zinc-800 p-0.5">
-                <span class="px-4 py-1.5 text-xs font-medium text-zinc-950 bg-accent transition-colors uppercase tracking-wide">
+                <span class="px-4 py-1.5 text-xs font-medium text-white bg-accent transition-colors uppercase tracking-wide">
                     Newest
                 </span>
                 

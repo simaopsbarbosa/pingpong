@@ -54,7 +54,7 @@
                                     </button>
                                 @else
                                     <button type="submit"
-                                        class="px-3 py-1.5 text-sm font-medium text-zinc-950 bg-accent rounded hover:bg-accent-hover transition-colors">
+                                        class="px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors">
                                         Follow
                                     </button>
                                 @endif

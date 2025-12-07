@@ -114,7 +114,7 @@
 
             <!-- Submit Button -->
             <div class="flex items-center justify-between">
-                <button type="submit" class="bg-accent text-zinc-950 px-6 py-2 rounded hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background transition-colors font-medium">
+                <button type="submit" class="bg-accent text-white px-6 py-2 rounded hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background transition-colors font-medium">
                     Save Changes
                 </button>
                 <a href="{{ route('profile') }}" class="text-text-secondary hover:text-text-primary hover:underline transition-colors">

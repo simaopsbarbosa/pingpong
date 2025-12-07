@@ -11,7 +11,7 @@
             <p class="text-text-secondary mt-1">Search, view, and manage user accounts</p>
         </div>
         <a href="{{ route('admin.users.create') }}" 
-           class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-4 rounded transition-colors">
+           class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-4 rounded transition-colors">
             + Create New User
         </a>
     </div>
@@ -56,7 +56,7 @@
             <div class="flex gap-2">
                 <button 
                     type="submit"
-                    class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-6 rounded transition-colors"
+                    class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-6 rounded transition-colors"
                 >
                     Search
                 </button>

@@ -26,7 +26,7 @@
     @stack('scripts')
 </head>
 
-<body class="h-full text-text-primary antialiased selection:bg-accent selection:text-zinc-950 flex font-sans">
+<body class="h-full text-text-primary antialiased selection:bg-accent selection:text-white flex font-sans">
 
     <!-- Sidebar (Desktop) -->
     <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
@@ -130,8 +130,7 @@
         @else
             <div class="border-t border-surface-highlight p-4 space-y-3 bg-background">
                 <a href="{{ route('login') }}" class="flex w-full items-center justify-center px-3 py-2 text-sm font-medium text-text-primary bg-surface-highlight hover:bg-zinc-700 transition-colors uppercase tracking-wide">Log In</a>
-                <a href="{{ route('register') }}" class="flex w-full items-center justify-center px-3 py-2 text-sm font-medium text-zinc-950 bg-accent hover:bg-accent-hover transition-colors uppercase tracking-wide">Sign Up</a>
-            </div>
+                                            <a href="{{ route('register') }}" class="flex w-full items-center justify-center px-3 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover transition-colors uppercase tracking-wide">Sign Up</a>            </div>
         @endauth
     </aside>
 

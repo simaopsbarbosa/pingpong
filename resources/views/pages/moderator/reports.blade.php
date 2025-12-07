@@ -173,7 +173,7 @@
                                         </optgroup>
                                     </select>
                                     <button type="submit" disabled
-                                        class="bg-accent text-zinc-950 px-3 py-1.5 rounded text-sm font-medium hover:bg-accent-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                                        class="bg-accent text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-accent-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
                                         Apply
                                     </button>
                                 </div>

@@ -11,7 +11,7 @@
             <p class="text-text-secondary mt-1">Create, manage, and organize question tags</p>
         </div>
         <a href="{{ route('admin.tags.create') }}" 
-           class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-4 rounded transition-colors">
+           class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-4 rounded transition-colors">
             + Create New Tag
         </a>
     </div>
@@ -54,7 +54,7 @@
             <div class="flex gap-2">
                 <button 
                     type="submit"
-                    class="bg-accent hover:bg-accent-hover text-zinc-950 font-semibold py-2 px-6 rounded transition-colors"
+                    class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-6 rounded transition-colors"
                 >
                     Search
                 </button>

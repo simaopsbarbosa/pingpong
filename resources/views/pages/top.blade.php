@@ -15,7 +15,7 @@
                     Newest
                 </a>
 
-                <span class="px-4 py-1.5 text-xs font-medium text-zinc-950 bg-accent transition-colors uppercase tracking-wide">
+                <span class="px-4 py-1.5 text-xs font-medium text-white bg-accent transition-colors uppercase tracking-wide">
                     Top
                 </span>
             </div>

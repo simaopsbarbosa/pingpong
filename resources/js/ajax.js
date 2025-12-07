@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         `;
                         button.title = "Unfollow question";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-zinc-950 bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5";
                         button.innerHTML = `
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors";
                         button.textContent = "Following";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-zinc-950 bg-accent rounded hover:bg-accent-hover transition-colors";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors";
                         button.textContent = "Follow";
                     }
                 }
