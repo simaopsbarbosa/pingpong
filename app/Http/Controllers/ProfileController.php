@@ -93,8 +93,8 @@ class ProfileController extends Controller
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             // Delete old avatar if it exists
-            if ($user->avatar_url && Storage::disk('public')->exists($user->avatar_url)) {
-                Storage::disk('public')->delete($user->avatar_url);
+            if ($user->getRawOriginal('avatar_url') && Storage::disk('public')->exists($user->getRawOriginal('avatar_url'))) {
+                Storage::disk('public')->delete($user->getRawOriginal('avatar_url'));
             }
 
             // Store new avatar

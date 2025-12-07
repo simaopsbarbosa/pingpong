@@ -5,7 +5,8 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between mb-6">
-            <a href="{{ route('feed') }}" class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
+            <a href="{{ route('feed') }}"
+                class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
                 <span>←</span> Back
             </a>
         </div>
@@ -28,7 +29,7 @@
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2">
                         <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
-                        
+
                         <div class="flex gap-2 shrink-0">
                             @php
                                 $isFollowing = Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
@@ -47,7 +48,8 @@
                                 @endif
                             </form>
                             @if(Auth::id() === $question->author_id || Auth::user()->canModerate())
-                                <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary" class="!py-1 !px-3 !text-xs">
+                                <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
+                                    class="!py-1 !px-3 !text-xs">
                                     Edit
                                 </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -63,8 +65,9 @@
                             @endif
                         </div>
                     </div>
-                    
-                    <div class="flex items-center text-xs text-text-secondary gap-4 border-b border-surface-highlight pb-4 mb-6">
+
+                    <div
+                        class="flex items-center text-xs text-text-secondary gap-4 border-b border-surface-highlight pb-4 mb-6">
                         <span>Posted by
                             @if($question->author)
                                 <a href="{{ route('users.show', $question->author->id) }}"
@@ -77,7 +80,7 @@
                         </span>
                         <span>{{ $question->created_at->format('F j, Y, g:i a') }}</span>
                     </div>
-                    
+
                     <!-- Body -->
                     <div class="prose prose-invert max-w-none text-text-primary mb-8">
                         {!! nl2br(e($question->body)) !!}
@@ -85,7 +88,7 @@
 
                     <!-- Tags -->
                     @if($question->tags->count() > 0)
-                        <div class="mb-8">
+                        <div>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($question->tags as $tag)
                                     <x-tag>{{ $tag->name }}</x-tag>
@@ -96,7 +99,7 @@
 
                     <!-- Attachments -->
                     @if($question->attachments->count() > 0)
-                        <div class="border-t border-surface-highlight pt-6">
+                        <div class="border-t border-surface-highlight mt-6 pt-6">
                             <h3 class="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">Attachments</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 @foreach($question->attachments as $attachment)
@@ -105,7 +108,8 @@
                                         $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
                                     @endphp
 
-                                    <div class="border border-surface-highlight bg-zinc-950 p-1 group hover:border-accent/50 transition-colors">
+                                    <div
+                                        class="border border-surface-highlight bg-zinc-950 p-1 group hover:border-accent/50 transition-colors">
                                         @if($isImage)
                                             <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank">
                                                 <img src="{{ asset('storage/' . $attachment->file_path) }}" alt="Attachment"
@@ -113,7 +117,8 @@
                                             </a>
                                         @else
                                             <div class="p-4 flex items-center gap-3 h-full">
-                                                <svg class="w-8 h-8 text-text-secondary group-hover:text-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-8 h-8 text-text-secondary group-hover:text-accent transition-colors"
+                                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                                                     </path>
@@ -141,7 +146,8 @@
                 <h3 class="text-xl font-bold text-text-primary">
                     {{ $question->answers->count() }}
                 </h3>
-                <span class="text-lg text-text-secondary font-normal">{{ Str::plural('Answer', $question->answers->count()) }}</span>
+                <span
+                    class="text-lg text-text-secondary font-normal">{{ Str::plural('Answer', $question->answers->count()) }}</span>
             </div>
 
             <div class="space-y-6" id="answers-list">

@@ -8,26 +8,19 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    
+
     --color-background: var(--color-zinc-950);
     --color-surface: var(--color-zinc-900);
     --color-surface-highlight: var(--color-zinc-800);
-    
+
     --color-text-primary: #ffffff;
     --color-text-secondary: var(--color-zinc-300);
     --color-text-tertiary: var(--color-zinc-400);
-    
+
     --color-accent: var(--color-blue-600);
     --color-accent-hover: var(--color-blue-500);
-    
-    --radius-none: 0px;
-    --radius-sm: 0px;
-    --radius-md: 0px;
-    --radius-lg: 0px;
-    --radius-xl: 0px;
-    --radius-2xl: 0px;
-    --radius-3xl: 0px;
-    --radius-full: 0px;
+
+
 }
 
 /* Global Override for Sharp Corners if standard utilities are used */
