@@ -5,15 +5,12 @@ namespace Tests\Feature\Questions;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\Attachment;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class QuestionTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_user_can_view_feed()
     {
         $user = User::factory()->create();

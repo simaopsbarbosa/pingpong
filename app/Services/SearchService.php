@@ -16,9 +16,9 @@ class SearchService
      * @param int $limit
      * @return array
      */
-    public function search(string $query, int $limit = 50): array
+    public function search(?string $query, int $limit = 50): array
     {
-        if (strlen(trim($query)) < 2) {
+        if (is_null($query) || strlen(trim($query)) < 2) {
             return [
                 'results' => collect([]),
                 'totalResults' => 0,

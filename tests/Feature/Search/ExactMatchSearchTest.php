@@ -28,8 +28,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'ocker Cont',
-            'match' => 'exact' 
+            'q' => '"ocker Cont"', 
         ]));
 
         $response->assertStatus(200);
@@ -46,8 +45,7 @@ class ExactMatchSearchTest extends TestCase
 
      
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'SQLSTATE[23505]',
-            'match' => 'exact'
+            'q' => '"SQLSTATE[23505]"',
         ]));
 
         $response->assertStatus(200);
@@ -68,8 +66,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'migrate:refresh',
-            'match' => 'exact'
+            'q' => '"migrate:refresh"',
         ]));
 
         $response->assertStatus(200);
@@ -84,8 +81,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'Framework Laravel',
-            'match' => 'exact'
+            'q' => '"Framework Laravel"',
         ]));
 
         $response->assertStatus(200);
@@ -100,8 +96,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'hello',
-            'match' => 'exact'
+            'q' => '"hello"',
         ]));
 
         $response->assertStatus(200);
@@ -125,8 +120,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'Common Topic',
-            'match' => 'exact'
+            'q' => '"Common Topic"',
         ]));
 
         $response->assertStatus(200);

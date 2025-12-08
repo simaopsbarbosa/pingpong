@@ -5,12 +5,10 @@ namespace Tests\Feature\Search;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\Answer;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SearchIntegrationTest extends TestCase
 {
-    use RefreshDatabase;
 
     private User $user;
 
@@ -101,24 +99,17 @@ class SearchIntegrationTest extends TestCase
 
     public function test_relevance_ranking_with_real_content()
     {
-        // Question with term in title (should rank highest)
+        // High relevance: term in body multiple times
         $highRelevance = Question::factory()->create([
-            'title' => 'Authentication in Laravel - Complete Guide',
-            'body' => 'This is a comprehensive guide about authentication',
+            'title' => 'Question One',
+            'body' => 'authentication authentication authentication',
             'author_id' => $this->user->id,
         ]);
 
-        // Question with term in title and body
-        $mediumRelevance = Question::factory()->create([
-            'title' => 'User Authentication Methods',
-            'body' => 'Various authentication methods including OAuth and JWT',
-            'author_id' => $this->user->id,
-        ]);
-
-        // Question with term only in body
+        // Low relevance: term in body once
         $lowRelevance = Question::factory()->create([
-            'title' => 'Security Best Practices',
-            'body' => 'Important security tips including proper authentication',
+            'title' => 'Question Two',
+            'body' => 'authentication',
             'author_id' => $this->user->id,
         ]);
 

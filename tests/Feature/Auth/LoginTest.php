@@ -3,21 +3,12 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use App\Providers\RouteServiceProvider;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->withoutMiddleware(ValidateCsrfToken::class);
-    }
-
-    public function test_login_screen_can_be_rendered(): void
+    public function test_login_screen_can_be_rendered()
     {
         $response = $this->get('/login');
 

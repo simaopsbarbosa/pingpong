@@ -5,12 +5,10 @@ namespace Tests\Feature\Answers;
 use App\Models\User;
 use App\Models\Question;
 use App\Models\Answer;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AnswerTest extends TestCase
 {
-    use RefreshDatabase;
 
     public function test_user_can_post_answer()
     {
