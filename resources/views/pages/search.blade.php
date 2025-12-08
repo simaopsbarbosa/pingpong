@@ -46,7 +46,7 @@
                         <!-- Question Result -->
                         <x-card class="hover:border-accent/50 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-[80px] border-r border-surface-highlight pr-4">
+                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
                                     <div class="text-center">
                                         <div class="font-semibold text-text-primary">{{ $result->answers_count ?? 0 }}</div>
                                         <div class="text-xs uppercase tracking-wider">{{ ($result->answers_count ?? 0) === 1 ? 'answer' : 'answers' }}</div>
@@ -97,7 +97,7 @@
                         <!-- Answer Result -->
                         <x-card class="hover:border-blue-500/50 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-[80px] border-r border-surface-highlight pr-4">
+                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
                                     @if(isset($result->relevance) && $result->relevance > 0)
                                         <div class="text-xs text-blue-400 font-medium">
                                             {{ number_format($result->relevance, 2) }} match

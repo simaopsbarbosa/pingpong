@@ -38,18 +38,18 @@
                                 class="ajax-follow-question" data-question-id="{{ $question->id }}">
                                 @csrf
                                 @if($isFollowing)
-                                    <x-button type="submit" variant="secondary" class="!py-1 !px-3 !text-xs">
+                                    <x-button type="submit" variant="secondary" class="py-1! px-3! text-xs!">
                                         Following
                                     </x-button>
                                 @else
-                                    <x-button type="submit" variant="primary" class="!py-1 !px-3 !text-xs">
+                                    <x-button type="submit" variant="primary" class="py-1! px-3! text-xs!">
                                         Follow
                                     </x-button>
                                 @endif
                             </form>
                             @if(Auth::id() === $question->author_id || Auth::user()->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
-                                    class="!py-1 !px-3 !text-xs">
+                                    class="py-1! px-3! text-xs!">
                                     Edit
                                 </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
