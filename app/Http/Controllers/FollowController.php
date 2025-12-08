@@ -17,17 +17,8 @@ class FollowController extends Controller
         $user = Auth::user();
         $question = Question::findOrFail($id);
 
-        if ($user->followedQuestions()->where('question_id', $id)->exists()) {
-            // Unfollow
-            $user->followedQuestions()->detach($id);
-            $message = 'Question unfollowed successfully.';
-            $following = false;
-        } else {
-            // Follow
-            $user->followedQuestions()->attach($id);
-            $message = 'Question followed successfully.';
-            $following = true;
-        }
+        $following = $user->toggleFollowQuestion($id);
+        $message = $following ? 'Question followed successfully.' : 'Question unfollowed successfully.';
 
         if (request()->wantsJson()) {
             return response()->json([
@@ -48,17 +39,8 @@ class FollowController extends Controller
         $user = Auth::user();
         $tag = Tag::findOrFail($id);
 
-        if ($user->followedTags()->where('tag_id', $id)->exists()) {
-            // Unfollow
-            $user->followedTags()->detach($id);
-            $message = "Tag '{$tag->name}' unfollowed successfully.";
-            $following = false;
-        } else {
-            // Follow
-            $user->followedTags()->attach($id);
-            $message = "Tag '{$tag->name}' followed successfully.";
-            $following = true;
-        }
+        $following = $user->toggleFollowTag($id);
+        $message = $following ? "Tag '{$tag->name}' followed successfully." : "Tag '{$tag->name}' unfollowed successfully.";
 
         if (request()->wantsJson()) {
             return response()->json([

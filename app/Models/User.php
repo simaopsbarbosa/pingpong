@@ -160,4 +160,57 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Question::class, 'question_follow', 'user_id', 'question_id');
     }
+
+    /**
+     * Get recent questions followed by the user.
+     *
+     * @param int $limit
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getRecentFollowedQuestions(int $limit = 5)
+    {
+        return $this->followedQuestions()
+            ->with(['author', 'tags'])
+            ->withCount('answers')
+            ->latest('created_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Get followed tags with question counts.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getFollowedTagsWithStats()
+    {
+        return $this->followedTags()
+            ->withCount('questions')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Toggle follow status for a question.
+     * 
+     * @param int $questionId
+     * @return bool True if now following, false if unfollowed
+     */
+    public function toggleFollowQuestion(int $questionId): bool
+    {
+        $changes = $this->followedQuestions()->toggle($questionId);
+        return !empty($changes['attached']);
+    }
+
+    /**
+     * Toggle follow status for a tag.
+     * 
+     * @param int $tagId
+     * @return bool True if now following, false if unfollowed
+     */
+    public function toggleFollowTag(int $tagId): bool
+    {
+        $changes = $this->followedTags()->toggle($tagId);
+        return !empty($changes['attached']);
+    }
 }

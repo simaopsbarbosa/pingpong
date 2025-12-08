@@ -5,13 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use App\Services\TagService;
 
 class AdminTagController extends Controller
 {
     use AuthorizesRequests;
+
+    protected $tagService;
+
+    public function __construct(TagService $tagService)
+    {
+        $this->tagService = $tagService;
+    }
 
     /**
      * Display a listing of tags with optional search.
@@ -69,27 +76,13 @@ class AdminTagController extends Controller
             'synonyms' => 'nullable|string',
         ]);
 
-        DB::beginTransaction();
         try {
-            $tag = Tag::create([
-                'name' => strtolower(trim($validated['name'])),
-            ]);
-
-            // Add synonyms if provided
-            if (!empty($validated['synonyms'])) {
-                $synonyms = array_filter(array_map('trim', explode(',', $validated['synonyms'])));
-                foreach ($synonyms as $synonym) {
-                    $tag->addSynonym($synonym);
-                }
-            }
-
-            DB::commit();
+            $tag = $this->tagService->createTag($validated);
 
             return redirect()
                 ->route('admin.tags.show', $tag)
                 ->with('success', "Tag '{$tag->name}' created successfully.");
         } catch (\Exception $e) {
-            DB::rollBack();
             return back()
                 ->withInput()
                 ->withErrors(['error' => 'Failed to create tag: ' . $e->getMessage()]);
@@ -140,9 +133,7 @@ class AdminTagController extends Controller
             'name' => ['required', 'string', 'max:250', Rule::unique('tag')->ignore($tag->id)],
         ]);
 
-        $tag->update([
-            'name' => strtolower(trim($validated['name'])),
-        ]);
+        $this->tagService->updateTag($tag, $validated);
 
         return redirect()
             ->route('admin.tags.show', $tag)
@@ -161,21 +152,8 @@ class AdminTagController extends Controller
         $tagName = $tag->name;
         $questionCount = $tag->questions()->count();
 
-        DB::beginTransaction();
         try {
-            // Remove all question associations
-            DB::table('question_tag')->where('tag_id', $tag->id)->delete();
-            
-            // Remove all tag follows
-            DB::table('tag_follow')->where('tag_id', $tag->id)->delete();
-            
-            // Remove all synonyms
-            DB::table('tag_synonym')->where('tag_id', $tag->id)->delete();
-            
-            // Delete the tag
-            $tag->delete();
-
-            DB::commit();
+            $this->tagService->deleteTag($tag);
 
             $message = "Tag '{$tagName}' has been deleted.";
             if ($questionCount > 0) {
@@ -186,7 +164,6 @@ class AdminTagController extends Controller
                 ->route('admin.tags.index')
                 ->with('success', $message);
         } catch (\Exception $e) {
-            DB::rollBack();
             return back()->withErrors([
                 'error' => "Failed to delete tag: " . $e->getMessage()
             ]);
@@ -226,68 +203,14 @@ class AdminTagController extends Controller
 
         $targetTag = Tag::findOrFail($validated['target_tag_id']);
         $sourceTagName = $tag->name;
-        $sourceTagId = $tag->id;
 
-        DB::beginTransaction();
         try {
-            // Get all questions with the source tag
-            $questions = $tag->questions()->get();
-
-            foreach ($questions as $question) {
-                // Check if the question already has the target tag
-                if (!$question->tags()->where('tag_id', $targetTag->id)->exists()) {
-                    // Add the target tag
-                    $question->tags()->attach($targetTag->id);
-                }
-                // Remove the source tag
-                $question->tags()->detach($sourceTagId);
-            }
-
-            // Move synonyms from source to target (avoid duplicates)
-            $sourceSynonyms = DB::table('tag_synonym')
-                ->where('tag_id', $sourceTagId)
-                ->pluck('name');
-            
-            foreach ($sourceSynonyms as $synonym) {
-                // Check if synonym doesn't already exist for target
-                $exists = DB::table('tag_synonym')
-                    ->where('tag_id', $targetTag->id)
-                    ->where('name', $synonym)
-                    ->exists();
-                    
-                if (!$exists) {
-                    DB::table('tag_synonym')
-                        ->where('tag_id', $sourceTagId)
-                        ->where('name', $synonym)
-                        ->update(['tag_id' => $targetTag->id]);
-                } else {
-                    // Delete duplicate synonym
-                    DB::table('tag_synonym')
-                        ->where('tag_id', $sourceTagId)
-                        ->where('name', $synonym)
-                        ->delete();
-                }
-            }
-
-            // Add source tag name as synonym to target tag if it doesn't conflict
-            if ($sourceTagName && $sourceTagName !== $targetTag->name) {
-                try {
-                    $targetTag->addSynonym($sourceTagName);
-                } catch (\Exception $e) {
-                    // Synonym already exists or conflicts, ignore
-                }
-            }
-
-            // Delete the source tag
-            $tag->delete();
-
-            DB::commit();
+            $this->tagService->mergeTags($tag, $targetTag);
 
             return redirect()
                 ->route('admin.tags.show', $targetTag)
                 ->with('success', "Tag '{$sourceTagName}' has been merged into '{$targetTag->name}'.");
         } catch (\Exception $e) {
-            DB::rollBack();
             return back()
                 ->withErrors(['error' => 'Failed to merge tags: ' . $e->getMessage()]);
         }
@@ -306,10 +229,9 @@ class AdminTagController extends Controller
         ]);
 
         try {
-            $synonym = strtolower(trim($validated['synonym']));
-            $tag->addSynonym($synonym);
+            $this->tagService->addSynonym($tag, $validated['synonym']);
 
-            return back()->with('success', "Synonym '{$synonym}' added successfully.");
+            return back()->with('success', "Synonym '{$validated['synonym']}' added successfully.");
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
@@ -328,17 +250,12 @@ class AdminTagController extends Controller
         ]);
 
         try {
-            $synonym = strtolower(trim($validated['synonym']));
-            
-            $deleted = DB::table('tag_synonym')
-                ->where('tag_id', $tag->id)
-                ->where('name', $synonym)
-                ->delete();
+            $removed = $this->tagService->removeSynonym($tag, $validated['synonym']);
 
-            if ($deleted) {
-                return back()->with('success', "Synonym '{$synonym}' removed successfully.");
+            if ($removed) {
+                return back()->with('success', "Synonym '{$validated['synonym']}' removed successfully.");
             } else {
-                return back()->withErrors(['error' => "Synonym '{$synonym}' not found."]);
+                return back()->withErrors(['error' => "Synonym '{$validated['synonym']}' not found."]);
             }
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);

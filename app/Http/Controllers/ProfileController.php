@@ -32,17 +32,8 @@ class ProfileController extends Controller
         $followedTags = collect();
         
         if (Auth::check() && Auth::id() === $user->id) {
-            $followedQuestions = $user->followedQuestions()
-                ->with(['author', 'tags'])
-                ->withCount('answers')
-                ->latest('created_at')
-                ->take(5)
-                ->get();
-            
-            $followedTags = $user->followedTags()
-                ->withCount('questions')
-                ->orderBy('name')
-                ->get();
+            $followedQuestions = $user->getRecentFollowedQuestions();
+            $followedTags = $user->getFollowedTagsWithStats();
         }
 
         return view('pages.profile', [

@@ -6,13 +6,15 @@ use App\Models\Answer;
 use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class AnswerController extends Controller
 {
    
     public function store(Request $request, $question_id)
     {
-      
+        Gate::authorize('create', Answer::class);
+
         $validated = $request->validate([
             'body' => 'required|string|max:65535',
         ]);
@@ -26,11 +28,7 @@ class AnswerController extends Controller
         $answer->save();
 
         if ($request->wantsJson()) {
-            // Load the author for the response
             $answer->load('author');
-            // Render the answer view partial if possible, or just return data
-            // For simplicity, let's return the data and we can build the HTML in JS or return a view fragment
-            // Returning a view fragment is usually easier for "add ajax without breaking anything"
             $html = view('partials.answer', ['answer' => $answer, 'question' => $question])->render();
             
             return response()->json([
@@ -47,12 +45,7 @@ class AnswerController extends Controller
     {
         $answer = Answer::findOrFail($id);
 
-        if ((int)$answer->author_id !== (int)Auth::id() && !Auth::user()->canModerate()) {
-            if ($request->wantsJson()) {
-                return response()->json(['message' => 'Unauthorized action.'], 403);
-            }
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('update', $answer);
 
         $validated = $request->validate([
             'body' => 'required|string|max:65535',
@@ -77,14 +70,8 @@ class AnswerController extends Controller
     {
         $answer = Answer::findOrFail($id);
 
-        if ($answer->author_id !== Auth::id() && !Auth::user()->canModerate()) {
-            if (request()->wantsJson()) {
-                return response()->json(['message' => 'Unauthorized action.'], 403);
-            }
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('delete', $answer);
 
-        $questionId = $answer->question_id;
         $answer->delete();
 
         if (request()->wantsJson()) {
@@ -109,3 +96,4 @@ class AnswerController extends Controller
         return view('pages.answers.my_answers', compact('answers'));
     }
 } 
+ 
