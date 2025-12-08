@@ -158,7 +158,7 @@
         <!-- Top Header (Search + Mobile Menu) -->
         <header
             class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
-            <div class="flex items-center gap-4 flex-1 max-w-2xl">
+            <div class="flex items-center gap-4 flex-1">
                 <!-- Mobile Menu Button (placeholder) -->
                 <button class="md:hidden text-text-secondary hover:text-text-primary">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +169,7 @@
                 </button>
 
                 <!-- Search -->
-                <form action="{{ route('search') }}" method="GET" class="w-full max-w-lg">
+                <form action="{{ route('search') }}" method="GET" class="w-full">
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors"
