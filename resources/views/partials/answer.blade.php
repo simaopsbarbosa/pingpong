@@ -47,8 +47,9 @@
                     Edit
                 </button>
 
-                <form action="{{ route('answers.destroy', $answer->id) }}" method="POST" class="ajax-delete-answer"
-                    data-answer-id="{{ $answer->id }}" onsubmit="return confirm('Delete this answer permanently?');">
+                <form action="{{ route('answers.destroy', $answer->id) }}" method="POST"
+                    class="ajax-delete-answer inline-flex" data-answer-id="{{ $answer->id }}"
+                    onsubmit="return confirm('Delete this answer permanently?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
