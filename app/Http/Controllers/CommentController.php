@@ -13,11 +13,11 @@ class CommentController extends Controller
     public function storeQuestionComment(Request $request, Question $question)
     {
         $validated = $request->validate([
-            'body' => 'required|string|max:1000',
+            'body' => 'required|string|max:300',
         ]);
 
         $comment = new Comment();
-        $comment->body = $validated['body'];
+        $comment->body = trim($validated['body']);
         $comment->author_id = Auth::id();
         $comment->question_id = $question->id;
         $comment->save();
@@ -28,11 +28,11 @@ class CommentController extends Controller
     public function storeAnswerComment(Request $request, Answer $answer)
     {
         $validated = $request->validate([
-            'body' => 'required|string|max:1000',
+            'body' => 'required|string|max:300',
         ]);
 
         $comment = new Comment();
-        $comment->body = $validated['body'];
+        $comment->body = trim($validated['body']);
         $comment->author_id = Auth::id();
         $comment->answer_id = $answer->id;
         $comment->save();

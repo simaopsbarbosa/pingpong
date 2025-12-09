@@ -83,10 +83,10 @@
                 </div>
             @endif
         
-            <!-- Comments -->
-            @include('partials.comments', [
-                'comments' => $answer->comments,
-                'storeRoute' => route('comments.answer.store', $answer->id)
-            ])
-        </x-card>
-        
+                <!-- Comments -->
+                @include('partials.comments', [
+                    'comments' => $answer->paginatedComments ?? $answer->comments,
+                    'storeRoute' => route('comments.answer.store', $answer->id)
+                ])
+            </x-card>
+            

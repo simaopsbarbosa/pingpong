@@ -128,11 +128,29 @@ class QuestionController extends Controller
      */
     public function show($id)
     {
-        $question = Question::with(['author', 'attachments', 'tags', 'answers' => function ($query) {
-            $query->orderBy('created_at', 'desc');
-        }, 'answers.author'])->findOrFail($id);
+        $question = Question::with(['author', 'attachments', 'tags'])->findOrFail($id);
 
-        return view('pages.questions.show', compact('question'));
+        // Paginate question comments
+        $questionComments = $question->comments()
+            ->with('author')
+            ->latest()
+            ->paginate(6, ['*'], 'q_page');
+
+        // Fetch answers with their authors
+        $answers = $question->answers()
+            ->with('author')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Paginate comments for each answer manually to support multiple paginators on one page
+        foreach ($answers as $answer) {
+            $answer->paginatedComments = $answer->comments()
+                ->with('author')
+                ->latest()
+                ->paginate(6, ['*'], 'a_page_' . $answer->id);
+        }
+
+        return view('pages.questions.show', compact('question', 'questionComments', 'answers'));
     }
 
     /**

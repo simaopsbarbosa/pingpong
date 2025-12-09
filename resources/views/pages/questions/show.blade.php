@@ -148,7 +148,7 @@
 
             <!-- Comments -->
             @include('partials.comments', [
-                'comments' => $question->comments,
+                'comments' => $questionComments,
                 'storeRoute' => route('comments.question.store', $question->id)
             ])
         </x-card>
@@ -163,7 +163,7 @@
             </div>
 
             <div class="space-y-6" id="answers-list">
-                @foreach($question->answers as $answer)
+                @foreach($answers as $answer)
                     @include('partials.answer', ['answer' => $answer])
                 @endforeach
             </div>
