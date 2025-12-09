@@ -14,10 +14,11 @@ class AnswerFactory extends Factory
     public function definition()
     {
         $createdAt = now()->subSeconds(rand(1, 86400)); // 1 second to 1 day ago
+
         return [
             'body' => $this->faker->paragraph,
-            'author_id' => User::factory(),     
-            'question_id' => Question::factory(), 
+            'author_id' => User::factory(),
+            'question_id' => Question::factory(),
             'created_at' => $createdAt,
             'edited_at' => $createdAt,
         ];

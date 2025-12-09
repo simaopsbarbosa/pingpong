@@ -10,6 +10,7 @@ use Tests\TestCase;
 class QuestionTagsTest extends TestCase
 {
     private User $user;
+
     private User $otherUser;
 
     protected function setUp(): void
@@ -26,7 +27,7 @@ class QuestionTagsTest extends TestCase
         Question::where('title', 'LIKE', '%Test%')->orWhere('title', 'LIKE', '%Updated%')
             ->orWhere('title', 'LIKE', '%New Question%')->orWhere('title', 'LIKE', '%Hacked%')
             ->delete();
-        
+
         parent::tearDown();
     }
 
@@ -35,7 +36,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Edit View Question',
             'body' => 'Test body for edit view',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
 
         $response = $this->actingAs($this->user)->get(route('questions.edit', $question->id));
@@ -51,7 +52,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Non-Author Edit',
             'body' => 'Test body',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
 
         $response = $this->actingAs($this->otherUser)->get(route('questions.edit', $question->id));
@@ -64,7 +65,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Guest Edit',
             'body' => 'Test body',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
 
         $response = $this->get(route('questions.edit', $question->id));
@@ -77,7 +78,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Update With Tags',
             'body' => 'Original body',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(3)->get();
 
@@ -88,7 +89,7 @@ class QuestionTagsTest extends TestCase
         ]);
 
         $response->assertRedirect(route('questions.show', $question->id));
-        
+
         $question->refresh();
         $this->assertEquals('Updated Title', $question->title);
         $this->assertEquals('Updated body content.', $question->body);
@@ -100,7 +101,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Update Without Tags',
             'body' => 'Original body',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
 
         $response = $this->actingAs($this->user)->put(route('questions.update', $question->id), [
@@ -109,7 +110,7 @@ class QuestionTagsTest extends TestCase
         ]);
 
         $response->assertRedirect(route('questions.show', $question->id));
-        
+
         $question->refresh();
         $this->assertEquals('Updated Title', $question->title);
         $this->assertCount(0, $question->tags);
@@ -120,7 +121,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Add Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(2)->get();
 
@@ -141,7 +142,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Remove Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(3)->get();
         $question->tags()->attach($tags->pluck('id'));
@@ -166,11 +167,11 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Replace Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $oldTags = Tag::take(2)->get();
         $newTags = Tag::skip(2)->take(2)->get();
-        
+
         $question->tags()->attach($oldTags->pluck('id'));
 
         $response = $this->actingAs($this->user)->put(route('questions.update', $question->id), [
@@ -192,7 +193,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Non-Author Update',
             'body' => 'Original body',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(2)->get();
 
@@ -203,7 +204,7 @@ class QuestionTagsTest extends TestCase
         ]);
 
         $response->assertStatus(403);
-        
+
         $question->refresh();
         $this->assertNotEquals('Hacked Title', $question->title);
     }
@@ -213,7 +214,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Invalid Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
 
         $response = $this->actingAs($this->user)->put(route('questions.update', $question->id), [
@@ -236,7 +237,7 @@ class QuestionTagsTest extends TestCase
         ]);
 
         $response->assertRedirect(route('feed'));
-        
+
         $question = Question::where('title', 'New Question with Tags')->first();
         $this->assertNotNull($question);
         $this->assertCount(3, $question->tags);
@@ -250,7 +251,7 @@ class QuestionTagsTest extends TestCase
         ]);
 
         $response->assertRedirect(route('feed'));
-        
+
         $question = Question::where('title', 'New Question without Tags')->first();
         $this->assertNotNull($question);
         $this->assertCount(0, $question->tags);
@@ -261,7 +262,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Show Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(3)->get();
         $question->tags()->attach($tags->pluck('id'));
@@ -279,7 +280,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Feed Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tag = Tag::first();
         $question->tags()->attach($tag->id);
@@ -295,7 +296,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Edit Tags Display',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(5)->get();
 
@@ -312,20 +313,20 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Preselect Tags',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $selectedTags = Tag::take(2)->get();
         $otherTags = Tag::skip(2)->take(2)->get();
-        
+
         $question->tags()->attach($selectedTags->pluck('id'));
 
         $response = $this->actingAs($this->user)->get(route('questions.edit', $question->id));
 
         $response->assertStatus(200);
-        
+
         // Check that selected tags have the checked attribute
         foreach ($selectedTags as $tag) {
-            $response->assertSee('value="' . $tag->id . '"', false);
+            $response->assertSee('value="'.$tag->id.'"', false);
         }
     }
 
@@ -346,7 +347,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Relationship',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(2)->get();
         $question->tags()->attach($tags->pluck('id'));
@@ -359,16 +360,16 @@ class QuestionTagsTest extends TestCase
     {
         $tag = Tag::first();
         $initialCount = $tag->questions()->count();
-        
+
         $questions = collect();
         for ($i = 1; $i <= 3; $i++) {
             $questions->push(Question::create([
                 'title' => "Test Tag Relationship {$i}",
                 'body' => 'Body content',
-                'author_id' => $this->user->id
+                'author_id' => $this->user->id,
             ]));
         }
-        
+
         foreach ($questions as $question) {
             $question->tags()->attach($tag->id);
         }
@@ -383,7 +384,7 @@ class QuestionTagsTest extends TestCase
         $question = Question::create([
             'title' => 'Test Delete Associations',
             'body' => 'Body content',
-            'author_id' => $this->user->id
+            'author_id' => $this->user->id,
         ]);
         $tags = Tag::take(2)->get();
         $question->tags()->attach($tags->pluck('id'));
@@ -394,10 +395,10 @@ class QuestionTagsTest extends TestCase
 
         // Question should be deleted
         $this->assertDatabaseMissing('question', ['id' => $questionId]);
-        
+
         // Tag associations should be deleted
         $this->assertDatabaseMissing('question_tag', ['question_id' => $questionId]);
-        
+
         // Tags themselves should still exist
         foreach ($tags as $tag) {
             $this->assertDatabaseHas('tag', ['id' => $tag->id]);

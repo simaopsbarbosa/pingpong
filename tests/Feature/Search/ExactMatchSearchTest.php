@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Search;
 
-use App\Models\User;
-use App\Models\Question;
 use App\Models\Answer;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Question;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class ExactMatchSearchTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseTransactions;
 
     private User $user;
 
@@ -28,8 +28,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'ocker Cont',
-            'match' => 'exact' 
+            'q' => '"ocker Cont"',
         ]));
 
         $response->assertStatus(200);
@@ -44,10 +43,8 @@ class ExactMatchSearchTest extends TestCase
             'author_id' => $this->user->id,
         ]);
 
-     
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'SQLSTATE[23505]',
-            'match' => 'exact'
+            'q' => '"SQLSTATE[23505]"',
         ]));
 
         $response->assertStatus(200);
@@ -68,8 +65,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'migrate:refresh',
-            'match' => 'exact'
+            'q' => '"migrate:refresh"',
         ]));
 
         $response->assertStatus(200);
@@ -84,8 +80,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'Framework Laravel',
-            'match' => 'exact'
+            'q' => '"Framework Laravel"',
         ]));
 
         $response->assertStatus(200);
@@ -100,8 +95,7 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'hello',
-            'match' => 'exact'
+            'q' => '"hello"',
         ]));
 
         $response->assertStatus(200);
@@ -110,7 +104,7 @@ class ExactMatchSearchTest extends TestCase
 
     public function test_exact_search_sorts_by_date_descending()
     {
-       
+
         $oldQ = Question::factory()->create([
             'title' => 'Common Topic',
             'created_at' => now()->subDays(5),
@@ -125,14 +119,13 @@ class ExactMatchSearchTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)->get(route('search', [
-            'q' => 'Common Topic',
-            'match' => 'exact'
+            'q' => '"Common Topic"',
         ]));
 
         $response->assertStatus(200);
-        
+
         $results = $response->viewData('results');
-        
+
         $this->assertEquals($newQ->id, $results->first()->id);
         $this->assertEquals($oldQ->id, $results->last()->id);
     }

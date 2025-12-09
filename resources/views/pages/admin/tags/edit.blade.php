@@ -6,32 +6,32 @@
 <div class="max-w-2xl mx-auto space-y-6">
     <!-- Header -->
     <div>
-        <h2 class="text-3xl font-bold text-gray-800">Edit Tag: {{ $tag->name }}</h2>
-        <p class="text-gray-600 mt-1">Update tag details and manage synonyms</p>
+        <h2 class="text-3xl font-bold text-text-primary">Edit Tag: {{ $tag->name }}</h2>
+        <p class="text-text-secondary mt-1">Update tag details and manage synonyms</p>
     </div>
 
     <!-- Breadcrumb -->
-    <nav class="text-sm text-gray-600">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-blue-600">Admin</a>
+    <nav class="text-sm text-text-secondary">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-accent transition-colors">Admin</a>
         <span class="mx-2">›</span>
-        <a href="{{ route('admin.tags.index') }}" class="hover:text-blue-600">Tags</a>
+        <a href="{{ route('admin.tags.index') }}" class="hover:text-accent transition-colors">Tags</a>
         <span class="mx-2">›</span>
-        <a href="{{ route('admin.tags.show', $tag) }}" class="hover:text-blue-600">{{ $tag->name }}</a>
+        <a href="{{ route('admin.tags.show', $tag) }}" class="hover:text-accent transition-colors">{{ $tag->name }}</a>
         <span class="mx-2">›</span>
-        <span class="text-gray-900">Edit</span>
+        <span class="text-text-primary">Edit</span>
     </nav>
 
     <!-- Success Message -->
     @if(session('success'))
-        <div class="bg-green-50 border-l-4 border-green-500 p-4">
-            <p class="text-green-700">{{ session('success') }}</p>
+        <div class="bg-green-900/20 border-l-4 border-green-500/50 p-4">
+            <p class="text-green-300">{{ session('success') }}</p>
         </div>
     @endif
 
     <!-- Error Messages -->
     @if($errors->any())
-        <div class="bg-red-50 border-l-4 border-red-500 p-4">
-            <ul class="list-disc list-inside text-red-700">
+        <div class="bg-red-900/20 border-l-4 border-red-500/50 p-4">
+            <ul class="list-disc list-inside text-red-300">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -40,51 +40,45 @@
     @endif
 
     <!-- Edit Tag Name Form -->
-    <div class="bg-white border rounded-lg p-6">
-        <h3 class="text-xl font-semibold text-gray-800 mb-4">Tag Information</h3>
+    <div class="bg-surface border border-surface-highlight rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-text-primary mb-4">Tag Information</h3>
         <form method="POST" action="{{ route('admin.tags.update', $tag) }}" class="space-y-6">
             @csrf
             @method('PUT')
 
             <!-- Tag Name -->
             <div>
-                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="name" class="block text-sm font-medium text-text-secondary mb-1">
                     Tag Name <span class="text-red-500">*</span>
                 </label>
-                <input 
+                <x-input 
                     type="text" 
                     name="name" 
                     id="name"
                     value="{{ old('name', $tag->name) }}"
                     required
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('name') border-red-500 @enderror"
-                >
+                    class="@error('name') border-red-500 @enderror"
+                />
                 @error('name')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p class="text-sm text-red-400 mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
             <!-- Submit Buttons -->
-            <div class="flex gap-3">
-                <button 
-                    type="submit"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded"
-                >
+            <div class="flex items-center gap-3 pt-4 border-t border-surface-highlight">
+                <x-button type="submit" variant="primary">
                     Update Tag Name
-                </button>
-                <a 
-                    href="{{ route('admin.tags.show', $tag) }}"
-                    class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded"
-                >
+                </x-button>
+                <x-button href="{{ route('admin.tags.show', $tag) }}" variant="ghost">
                     Cancel
-                </a>
+                </x-button>
             </div>
         </form>
     </div>
 
     <!-- Manage Synonyms -->
-    <div class="bg-white border rounded-lg p-6">
-        <h3 class="text-xl font-semibold text-gray-800 mb-4">Manage Synonyms</h3>
+    <div class="bg-surface border border-surface-highlight rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-text-primary mb-4">Manage Synonyms</h3>
 
         <!-- Current Synonyms -->
         @php
@@ -93,18 +87,18 @@
 
         @if($synonyms->isNotEmpty())
             <div class="mb-6">
-                <h4 class="text-sm font-medium text-gray-700 mb-2">Current Synonyms</h4>
+                <h4 class="text-sm font-medium text-text-secondary mb-2">Current Synonyms</h4>
                 <div class="flex flex-wrap gap-2">
                     @foreach($synonyms as $synonym)
-                        <div class="bg-gray-100 px-3 py-1 rounded-full flex items-center gap-2">
-                            <span class="text-sm text-gray-700">{{ $synonym }}</span>
+                        <div class="bg-zinc-800 px-3 py-1 rounded-full flex items-center gap-2 border border-zinc-700">
+                            <span class="text-sm text-text-primary">{{ $synonym }}</span>
                             <form method="POST" action="{{ route('admin.tags.synonyms.remove', $tag) }}" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="synonym" value="{{ $synonym }}">
                                 <button 
                                     type="submit" 
-                                    class="text-red-600 hover:text-red-800"
+                                    class="text-red-400 hover:text-red-300"
                                     onclick="return confirm('Remove synonym \'{{ $synonym }}\'?');"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,32 +111,32 @@
                 </div>
             </div>
         @else
-            <p class="text-gray-500 italic mb-6">No synonyms added yet.</p>
+            <p class="text-text-tertiary italic mb-6">No synonyms added yet.</p>
         @endif
 
         <!-- Add Synonym Form -->
         <form method="POST" action="{{ route('admin.tags.synonyms.add', $tag) }}" class="space-y-4">
             @csrf
             <div>
-                <label for="synonym" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="synonym" class="block text-sm font-medium text-text-secondary mb-1">
                     Add New Synonym
                 </label>
                 <div class="flex gap-2">
-                    <input 
+                    <x-input 
                         type="text" 
                         name="synonym" 
                         id="synonym"
                         placeholder="e.g., js for javascript"
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
+                        class="flex-1"
+                    />
                     <button 
                         type="submit"
-                        class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded"
+                        class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded transition-colors"
                     >
                         Add Synonym
                     </button>
                 </div>
-                <p class="text-sm text-gray-500 mt-1">Synonyms help users find this tag using alternative names.</p>
+                <p class="text-sm text-text-tertiary mt-1">Synonyms help users find this tag using alternative names.</p>
             </div>
         </form>
     </div>

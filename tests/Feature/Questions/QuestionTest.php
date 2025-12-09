@@ -2,18 +2,15 @@
 
 namespace Tests\Feature\Questions;
 
-use App\Models\User;
-use App\Models\Question;
 use App\Models\Attachment;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Question;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class QuestionTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_user_can_view_feed()
     {
         $user = User::factory()->create();
@@ -29,9 +26,9 @@ class QuestionTest extends TestCase
     {
         $user = User::factory()->create();
         $question = Question::factory()->create();
-        
+
         // Create an attachment for the question
-        $attachment = new Attachment();
+        $attachment = new Attachment;
         $attachment->question_id = $question->id;
         $attachment->file_path = 'dummy/path.jpg';
         $attachment->save();
@@ -80,10 +77,10 @@ class QuestionTest extends TestCase
         ]);
 
         $response->assertRedirect(route('feed'));
-        
+
         $question = Question::where('title', 'Question with Image')->first();
         $this->assertNotNull($question);
-        
+
         $this->assertDatabaseHas('attachment', [
             'question_id' => $question->id,
         ]);
@@ -126,12 +123,12 @@ class QuestionTest extends TestCase
         Storage::fake('public');
         $user = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $user->id]);
-        
+
         // Add an attachment to verify it gets deleted
         $file = UploadedFile::fake()->image('photo.jpg');
         $path = $file->store('attachments', 'public');
-        
-        $attachment = new Attachment();
+
+        $attachment = new Attachment;
         $attachment->question_id = $question->id;
         $attachment->file_path = $path;
         $attachment->save();

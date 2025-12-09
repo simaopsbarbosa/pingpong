@@ -6,12 +6,17 @@
     <div class="space-y-6">
         <!-- Search Results Info -->
         @if($query)
-            <div class="text-gray-600">
-                <p class="text-lg">
-                    Found <strong class="text-gray-900">{{ $totalResults }}</strong> 
+            <div class="flex items-center gap-3 text-lg">
+                <p class="text-text-secondary">
+                    Found <strong class="text-text-primary">{{ $totalResults }}</strong> 
                     {{ $totalResults === 1 ? 'result' : 'results' }} for 
-                    <strong class="text-gray-900">"{{ $query }}"</strong>
+                    <strong class="text-text-primary">"{{ $query }}"</strong>
                 </p>
+                @if(isset($isExact) && $isExact)
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                        Exact Match
+                    </span>
+                @endif
             </div>
         @endif
 
@@ -19,19 +24,19 @@
         @if($results->isEmpty())
             @if($query)
                 <div class="text-center py-12">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="mx-auto h-12 w-12 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
-                    <h3 class="mt-4 text-lg font-medium text-gray-900">No results found</h3>
-                    <p class="mt-2 text-gray-500">Try different keywords or check your spelling</p>
+                    <h3 class="mt-4 text-lg font-medium text-text-primary">No results found</h3>
+                    <p class="mt-2 text-text-secondary">Try different keywords or check your spelling</p>
                 </div>
             @else
                 <div class="text-center py-12">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="mx-auto h-12 w-12 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
-                    <h3 class="mt-4 text-lg font-medium text-gray-900">Search for questions and answers</h3>
-                    <p class="mt-2 text-gray-500">Enter at least 2 characters to start searching</p>
+                    <h3 class="mt-4 text-lg font-medium text-text-primary">Search for questions and answers</h3>
+                    <p class="mt-2 text-text-secondary">Enter at least 2 characters to start searching</p>
                 </div>
             @endif
         @else
@@ -39,15 +44,15 @@
                 @foreach($results as $result)
                     @if($result->result_type === 'question')
                         <!-- Question Result -->
-                        <article class="border border-gray-200 rounded-lg p-6 hover:border-blue-300 hover:shadow-md transition-all">
+                        <x-card class="hover:border-accent/50 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-gray-500 min-w-[80px]">
+                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
                                     <div class="text-center">
-                                        <div class="font-semibold text-gray-700">{{ $result->answers_count ?? 0 }}</div>
-                                        <div class="text-xs">{{ ($result->answers_count ?? 0) === 1 ? 'answer' : 'answers' }}</div>
+                                        <div class="font-semibold text-text-primary">{{ $result->answers_count ?? 0 }}</div>
+                                        <div class="text-xs uppercase tracking-wider">{{ ($result->answers_count ?? 0) === 1 ? 'answer' : 'answers' }}</div>
                                     </div>
-                                    @if(isset($result->relevance))
-                                        <div class="text-xs text-blue-600 font-medium mt-1">
+                                    @if(isset($result->relevance) && $result->relevance > 0)
+                                        <div class="text-xs text-accent font-medium mt-1">
                                             {{ number_format($result->relevance, 2) }} match
                                         </div>
                                     @endif
@@ -55,30 +60,30 @@
                                 
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2 mb-2">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-blue-900/20 text-blue-400 border border-blue-900/50 uppercase tracking-wide">
                                             Question
                                         </span>
                                     </div>
                                     
-                                    <h3 class="text-lg font-semibold text-gray-900 mb-2">
-                                        <a href="{{ route('questions.show', $result->id) }}" class="hover:text-blue-600">
+                                    <h3 class="text-lg font-semibold text-text-primary mb-2 truncate">
+                                        <a href="{{ route('questions.show', $result->id) }}" class="group-hover:text-accent transition-colors">
                                             {{ $result->title }}
                                         </a>
                                     </h3>
                                     
                                     @if(isset($result->highlight))
-                                        <div class="text-gray-600 mb-3 line-clamp-3">
+                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
                                             {!! $result->highlight !!}
                                         </div>
                                     @else
-                                        <div class="text-gray-600 mb-3 line-clamp-3">
+                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
                                             {{ Str::limit($result->body, 200) }}
                                         </div>
                                     @endif
                                     
-                                    <div class="flex items-center text-sm text-gray-500">
+                                    <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
                                         <span>Asked by 
-                                            <span class="font-medium text-gray-700">
+                                            <span class="font-medium text-text-primary">
                                                 {{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}
                                             </span>
                                         </span>
@@ -87,14 +92,14 @@
                                     </div>
                                 </div>
                             </div>
-                        </article>
+                        </x-card>
                     @else
                         <!-- Answer Result -->
-                        <article class="border border-gray-200 rounded-lg p-6 hover:border-green-300 hover:shadow-md transition-all">
+                        <x-card class="hover:border-blue-500/50 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-gray-500 min-w-[80px]">
-                                    @if(isset($result->relevance))
-                                        <div class="text-xs text-green-600 font-medium">
+                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
+                                    @if(isset($result->relevance) && $result->relevance > 0)
+                                        <div class="text-xs text-blue-400 font-medium">
                                             {{ number_format($result->relevance, 2) }} match
                                         </div>
                                     @endif
@@ -102,30 +107,30 @@
                                 
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2 mb-2">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-blue-900/20 text-blue-400 border border-blue-900/50 uppercase tracking-wide">
                                             Answer
                                         </span>
                                     </div>
                                     
-                                    <h3 class="text-lg font-semibold text-gray-900 mb-2">
-                                        <a href="{{ route('questions.show', $result->question_id) }}#answer-{{ $result->id }}" class="hover:text-green-600">
-                                            {{ $result->question->title }}
+                                    <h3 class="text-lg font-semibold text-text-primary mb-2 truncate">
+                                        <a href="{{ route('questions.show', $result->question_id) }}#answer-{{ $result->id }}" class="group-hover:text-blue-400 transition-colors">
+                                            {{ $result->question->title ?? 'Unknown Question' }}
                                         </a>
                                     </h3>
                                     
                                     @if(isset($result->highlight))
-                                        <div class="text-gray-600 mb-3 line-clamp-3">
+                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
                                             {!! $result->highlight !!}
                                         </div>
                                     @else
-                                        <div class="text-gray-600 mb-3 line-clamp-3">
+                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
                                             {{ Str::limit($result->body, 200) }}
                                         </div>
                                     @endif
                                     
-                                    <div class="flex items-center text-sm text-gray-500">
+                                    <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
                                         <span>Answered by 
-                                            <span class="font-medium text-gray-700">
+                                            <span class="font-medium text-text-primary">
                                                 {{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}
                                             </span>
                                         </span>
@@ -134,7 +139,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </article>
+                        </x-card>
                     @endif
                 @endforeach
             </div>
@@ -145,10 +150,11 @@
         <style>
             /* Highlight matching text */
             mark {
-                background-color: #fef08a;
-                padding: 0.1em 0.2em;
-                border-radius: 0.2em;
-                font-weight: 500;
+                background-color: rgba(59, 130, 246, 0.2);
+                color: #60a5fa;
+                padding: 0 2px;
+                border-radius: 2px;
+                font-weight: 600;
             }
             
             /* Line clamp utility */

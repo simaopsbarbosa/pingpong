@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
 // Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -15,7 +15,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // Disable default created_at and updated_at timestamps for this model.
-    public $timestamps  = false;
+    public $timestamps = false;
 
     /**
      * The attributes that are mass assignable.
@@ -59,6 +59,22 @@ class User extends Authenticatable
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Get the user's avatar URL.
+     */
+    public function getAvatarUrlAttribute(?string $value): ?string
+    {
+        if (! $value) {
+            return null;
+        }
+
+        if (str_starts_with($value, 'http')) {
+            return $value;
+        }
+
+        return Storage::disk('public')->url($value);
     }
 
     /**
@@ -139,5 +155,57 @@ class User extends Authenticatable
     public function followedQuestions()
     {
         return $this->belongsToMany(Question::class, 'question_follow', 'user_id', 'question_id');
+    }
+
+    /**
+     * Get recent questions followed by the user.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getRecentFollowedQuestions(int $limit = 5)
+    {
+        return $this->followedQuestions()
+            ->with(['author', 'tags'])
+            ->withCount('answers')
+            ->latest('created_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Get followed tags with question counts.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getFollowedTagsWithStats()
+    {
+        return $this->followedTags()
+            ->withCount('questions')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Toggle follow status for a question.
+     *
+     * @return bool True if now following, false if unfollowed
+     */
+    public function toggleFollowQuestion(int $questionId): bool
+    {
+        $changes = $this->followedQuestions()->toggle($questionId);
+
+        return ! empty($changes['attached']);
+    }
+
+    /**
+     * Toggle follow status for a tag.
+     *
+     * @return bool True if now following, false if unfollowed
+     */
+    public function toggleFollowTag(int $tagId): bool
+    {
+        $changes = $this->followedTags()->toggle($tagId);
+
+        return ! empty($changes['attached']);
     }
 }

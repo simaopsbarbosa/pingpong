@@ -3,13 +3,22 @@ document.addEventListener('DOMContentLoaded', function () {
     // Helper to show toast/notification messages
     function showMessage(message, type = 'success') {
         const toast = document.createElement('div');
-        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} transition-opacity duration-500`;
+        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500`;
         toast.textContent = message;
         document.body.appendChild(toast);
         setTimeout(() => {
             toast.style.opacity = '0';
             setTimeout(() => toast.remove(), 500);
         }, 3000);
+    }
+
+    // Helper to handle fetch responses and 401s
+    async function handleFetchResponse(response) {
+        if (response.status === 401 || response.status === 419) {
+            window.location.href = '/login';
+            return null;
+        }
+        return response.json();
     }
 
     // Handle Question Follow
@@ -31,13 +40,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     body: JSON.stringify({})
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
                     // Update button state
                     if (data.following) {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-1.5";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5";
                         button.innerHTML = `
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
@@ -47,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         `;
                         button.title = "Unfollow question";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5";
                         button.innerHTML = `
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -85,16 +95,17 @@ document.addEventListener('DOMContentLoaded', function () {
                     body: JSON.stringify({})
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
                     // Update button state
                     if (data.following) {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors";
                         button.textContent = "Following";
                     } else {
-                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors";
+                        button.className = "px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors";
                         button.textContent = "Follow";
                     }
                 }
@@ -126,7 +137,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     window.location.href = data.redirect;
@@ -160,7 +172,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
@@ -209,7 +222,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                     });
 
-                    const data = await response.json();
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
 
                     if (data.success) {
                         showMessage(data.message);
@@ -218,6 +232,20 @@ document.addEventListener('DOMContentLoaded', function () {
                         const proseDiv = displayDiv.querySelector('.prose');
 
                         proseDiv.innerHTML = data.body.replace(/\n/g, '<br>');
+
+                        // Update edited timestamp
+                        const container = document.getElementById('answer-container' + answerId);
+                        const timestampDiv = container.querySelector('.text-xs.text-text-secondary.flex.flex-col.items-end');
+                        if (timestampDiv) {
+                            // Check if edited span already exists
+                            let editedSpan = timestampDiv.querySelector('.text-text-tertiary');
+                            if (!editedSpan) {
+                                editedSpan = document.createElement('span');
+                                editedSpan.className = 'text-text-tertiary';
+                                timestampDiv.appendChild(editedSpan);
+                            }
+                            editedSpan.textContent = 'Edited ' + data.edited_at;
+                        }
 
                         // Toggle back to view mode
                         window.toggleAnswerEdit(answerId);
@@ -253,7 +281,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                     });
 
-                    const data = await response.json();
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
 
                     if (data.success) {
                         showMessage(data.message);

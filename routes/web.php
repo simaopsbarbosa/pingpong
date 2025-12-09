@@ -1,22 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\AdminTagController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\AnswerController;
-use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Admin\AdminTagController;
-use App\Http\Controllers\FollowController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Support\Facades\Route;
 
 // Home
-Route::redirect('/', '/login');
+Route::redirect('/', '/top');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
@@ -25,16 +24,13 @@ Route::get('/me/feed', [QuestionController::class, 'index'])
 
 // Search
 Route::get('/search', [SearchController::class, 'index'])
-    ->middleware('auth')
     ->name('search');
 
 Route::get('/api/search', [SearchController::class, 'api'])
-    ->middleware('auth')
     ->name('search.api');
 
 // Tags
 Route::get('/tags', [FollowController::class, 'showTags'])
-    ->middleware('auth')
     ->name('tags.index');
 
 Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
@@ -68,7 +64,6 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
     ->name('questions.update');
 
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
-    ->middleware('auth')
     ->name('questions.show');
 
 Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
@@ -101,14 +96,13 @@ Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
 Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
     ->middleware('auth')
     ->name('answers.mine');
-    
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
     ->name('profile');
 
 Route::get('/users/{id}', [ProfileController::class, 'show'])
-    ->middleware('auth')
     ->name('users.show');
 
 Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
@@ -146,10 +140,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
     Route::get('/', function () {
         return view('pages.admin.dashboard');
     })->name('dashboard');
-    
+
     // User Management
     Route::resource('users', AdminUserController::class);
-    
+
     // Tag Management
     Route::resource('tags', AdminTagController::class);
     Route::get('tags/{tag}/merge', [AdminTagController::class, 'showMergeForm'])->name('tags.merge.form');

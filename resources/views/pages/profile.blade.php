@@ -3,16 +3,16 @@
 @section('title', $user->display_name . "'s Profile")
 
 @section('content')
-    <div class="space-y-6">
+    <div class="space-y-8">
         <!-- Success Message -->
         @if(session('success'))
-            <div class="bg-green-50 border-l-4 border-green-500 p-4">
-                <p class="text-green-700">{{ session('success') }}</p>
+            <div class="bg-blue-900/20 border border-blue-900 p-4 text-blue-400 text-sm">
+                <p>{{ session('success') }}</p>
             </div>
         @endif
 
-        <div class="flex items-start justify-between">
-            <h2 class="text-3xl font-bold text-gray-800">
+        <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-text-primary tracking-tight">
                 @if(Auth::id() === $user->id)
                     My Profile
                 @else
@@ -20,130 +20,128 @@
                 @endif
             </h2>
             @if(Auth::id() === $user->id)
-            <a href="{{ route('profile.edit') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                Edit Profile
-            </a>
+                <x-button href="{{ route('profile.edit') }}" variant="primary">
+                    Edit Profile
+                </x-button>
             @endif
         </div>
 
         <!-- Profile Card -->
-        <div class="bg-gray-50 border rounded-lg p-6">
-            <div class="flex items-start gap-6">
+        <x-card class="!p-8">
+            <div class="flex flex-col md:flex-row items-start gap-8">
                 <!-- Avatar -->
                 <div class="shrink-0">
                     @if($user->avatar_url)
                         <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}"
-                            class="w-24 h-24 rounded-full border-4 border-white shadow-md">
+                            class="w-32 h-32 border-2 border-surface-highlight object-cover bg-zinc-950">
                     @else
                         <div
-                            class="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-md">
+                            class="w-32 h-32 bg-zinc-950 flex items-center justify-center text-accent text-4xl font-bold border-2 border-surface-highlight">
                             {{ strtoupper(substr($user->username, 0, 1)) }}
                         </div>
                     @endif
                 </div>
 
                 <!-- User Info -->
-                <div class="flex-1">
-                    <h3 class="text-2xl font-bold text-gray-900">{{ $user->display_name }}</h3>
-                    <p class="text-gray-600 text-lg">@<span class="font-medium">{{ $user->username }}</span></p>
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-3xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h3>
+                    <p class="text-lg text-text-tertiary font-mono mb-6">@<span class="">{{ $user->username }}</span></p>
 
                     @if($user->bio)
-                        <p class="mt-3 text-gray-700">{{ $user->bio }}</p>
+                        <p class="text-text-secondary max-w-2xl leading-relaxed mb-6">{{ $user->bio }}</p>
                     @else
-                        <p class="mt-3 text-gray-500 italic">No bio provided yet.</p>
+                        <p class="text-text-tertiary italic mb-6">No bio provided yet.</p>
                     @endif
 
                     <!-- Stats -->
-                    <div class="mt-4 flex gap-6">
+                    <div class="flex gap-8 border-t border-surface-highlight pt-6">
                         <div class="text-center">
-                            <div class="text-2xl font-bold text-blue-600">{{ $user->reputation }}</div>
-                            <div class="text-sm text-gray-600">Reputation</div>
+                            <div class="text-3xl font-bold text-accent">{{ $user->reputation }}</div>
+                            <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1">Reputation</div>
                         </div>
                         
                         @if(Auth::id() === $user->id)
-                            <a href="{{ route('questions.mine') }}" class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
-                                <div class="text-2xl font-bold text-gray-800 group-hover:text-blue-600">{{ $questionCount }}</div>
-                                <div class="text-sm text-gray-600 group-hover:text-gray-800">Questions</div>
+                            <a href="{{ route('questions.mine') }}" class="text-center group">
+                                <div class="text-3xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $questionCount }}</div>
+                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Questions</div>
                             </a>
-                            <a href="{{ route('answers.mine') }}" class="text-center hover:bg-gray-100 rounded p-1 transition-colors group">
-                                <div class="text-2xl font-bold text-blue-600 group-hover:text-blue-800">
+                            <a href="{{ route('answers.mine') }}" class="text-center group">
+                                <div class="text-3xl font-bold text-text-primary group-hover:text-accent transition-colors">
                                     {{ $answerCount }}
                                 </div>
-                                <div class="text-sm text-gray-600 group-hover:text-gray-800">Answers</div>
+                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Answers</div>
                             </a>
                         @else
-                            <div class="text-center p-1">
-                                <div class="text-2xl font-bold text-gray-800">{{ $questionCount }}</div>
-                                <div class="text-sm text-gray-600">Questions</div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-text-primary">{{ $questionCount }}</div>
+                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1">Questions</div>
                             </div>
-                            <div class="text-center p-1">
-                                <div class="text-2xl font-bold text-blue-600">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-text-primary">
                                     {{ $answerCount }}
                                 </div>
-                                <div class="text-sm text-gray-600">Answers</div>
+                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1">Answers</div>
                             </div>
                         @endif
                     </div>
                 </div>
             </div>
-        </div>
+        </x-card>
 
         <!-- Additional Info -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @if(Auth::id() === $user->id)
-            <div class="bg-white border rounded-lg p-4">
-                <h4 class="font-semibold text-gray-700 mb-2">Email</h4>
-                <p class="text-gray-900">{{ $user->email }}</p>
-            </div>
+            <x-card class="!p-4">
+                <h4 class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Email</h4>
+                <p class="text-text-primary font-mono">{{ $user->email }}</p>
+            </x-card>
             @endif
             
-            <div class="bg-white border rounded-lg p-4">
-                <h4 class="font-semibold text-gray-700 mb-2">Role</h4>
-                <p class="text-gray-900 capitalize">{{ $user->role }}</p>
-            </div>
+            <x-card class="!p-4">
+                <h4 class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Role</h4>
+                <p class="text-text-primary capitalize">{{ $user->role }}</p>
+            </x-card>
         </div>
 
         @if(Auth::id() === $user->id)
             <!-- Followed Tags Section -->
-            <div class="border-t pt-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-xl font-bold text-gray-800">Followed Tags</h3>
-                    <a href="{{ route('tags.index') }}" class="text-blue-600 hover:underline text-sm font-medium">
+            <div class="pt-4">
+                <div class="flex items-center justify-between mb-6 border-b border-surface-highlight pb-2">
+                    <h3 class="text-lg font-bold text-text-primary">Followed Tags</h3>
+                    <a href="{{ route('tags.index') }}" class="text-xs font-medium text-text-secondary hover:text-accent uppercase tracking-wide transition-colors">
                         Manage Tags →
                     </a>
                 </div>
                 
                 @if($followedTags->count() > 0)
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         @foreach($followedTags as $tag)
-                            <div class="bg-white border rounded-lg p-3 hover:shadow-md transition-shadow">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex-1">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                                            {{ $tag->name }}
-                                        </span>
-                                        <p class="text-xs text-gray-500 mt-2">
-                                            {{ $tag->questions_count }} {{ Str::plural('question', $tag->questions_count) }}
-                                        </p>
-                                    </div>
-                                    <form action="{{ route('tags.follow', $tag->id) }}" method="POST" class="ml-2">
-                                        @csrf
-                                        <button type="submit" 
-                                            class="text-gray-400 hover:text-red-600 transition-colors"
-                                            title="Unfollow">
-                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                            </svg>
-                                        </button>
-                                    </form>
+                            <div class="bg-zinc-950 border border-surface-highlight p-4 hover:border-accent/50 transition-colors group flex items-center justify-between">
+                                <div>
+                                    <span class="text-accent font-mono text-sm group-hover:underline">
+                                        #{{ $tag->name }}
+                                    </span>
+                                    <p class="text-xs text-text-tertiary mt-1">
+                                        {{ $tag->questions_count }} {{ Str::plural('question', $tag->questions_count) }}
+                                    </p>
                                 </div>
+                                <form action="{{ route('tags.follow', $tag->id) }}" method="POST" class="ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    @csrf
+                                    <button type="submit" 
+                                        class="text-text-tertiary hover:text-red-500 transition-colors"
+                                        title="Unfollow">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                        </svg>
+                                    </button>
+                                </form>
                             </div>
                         @endforeach
                     </div>
                 @else
-                    <div class="bg-gray-50 border rounded-lg p-6 text-center">
-                        <p class="text-gray-600">You're not following any tags yet.</p>
-                        <a href="{{ route('tags.index') }}" class="text-blue-600 hover:underline mt-2 inline-block">
+                    <div class="border border-dashed border-zinc-800 p-8 text-center">
+                        <p class="text-text-secondary text-sm">You're not following any tags yet.</p>
+                        <a href="{{ route('tags.index') }}" class="text-accent hover:underline mt-2 inline-block text-sm">
                             Browse Tags
                         </a>
                     </div>
@@ -151,34 +149,32 @@
             </div>
 
             <!-- Followed Questions Section -->
-            <div class="border-t pt-6">
-                <h3 class="text-xl font-bold text-gray-800 mb-4">Followed Questions</h3>
+            <div class="pt-8">
+                <h3 class="text-lg font-bold text-text-primary mb-6 border-b border-surface-highlight pb-2">Followed Questions</h3>
                 
                 @if($followedQuestions->count() > 0)
-                    <div class="space-y-3">
+                    <div class="space-y-4">
                         @foreach($followedQuestions as $question)
-                            <div class="bg-white border rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="bg-zinc-950 border border-surface-highlight p-4 hover:border-accent/50 transition-colors group">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex-1 min-w-0">
-                                        <h4 class="text-lg font-semibold text-gray-900 mb-2">
-                                            <a href="{{ route('questions.show', $question->id) }}" class="hover:text-blue-600">
+                                        <h4 class="text-base font-semibold text-text-primary mb-2 truncate">
+                                            <a href="{{ route('questions.show', $question->id) }}" class="group-hover:text-accent transition-colors">
                                                 {{ $question->title }}
                                             </a>
                                         </h4>
                                         
                                         @if($question->tags->count() > 0)
-                                            <div class="flex flex-wrap gap-2 mb-2">
+                                            <div class="flex flex-wrap gap-2 mb-3">
                                                 @foreach($question->tags as $tag)
-                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                                        {{ $tag->name }}
-                                                    </span>
+                                                    <x-tag>{{ $tag->name }}</x-tag>
                                                 @endforeach
                                             </div>
                                         @endif
                                         
-                                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                                        <div class="flex items-center gap-3 text-xs text-text-tertiary">
                                             <span>{{ $question->answers_count }} {{ Str::plural('answer', $question->answers_count) }}</span>
-                                            <span>•</span>
+                                            <span class="text-zinc-700">•</span>
                                             <span>{{ $question->created_at->diffForHumans() }}</span>
                                         </div>
                                     </div>
@@ -186,9 +182,9 @@
                                     <form action="{{ route('questions.follow', $question->id) }}" method="POST">
                                         @csrf
                                         <button type="submit" 
-                                            class="text-gray-400 hover:text-red-600 transition-colors shrink-0"
+                                            class="text-text-tertiary hover:text-red-500 transition-colors shrink-0 opacity-0 group-hover:opacity-100"
                                             title="Unfollow">
-                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
                                             </svg>
                                         </button>
@@ -198,19 +194,19 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="bg-gray-50 border rounded-lg p-6 text-center">
-                        <p class="text-gray-600">You're not following any questions yet.</p>
-                        <p class="text-sm text-gray-500 mt-2">Visit question pages and click "Follow" to track them here.</p>
+                    <div class="border border-dashed border-zinc-800 p-8 text-center">
+                        <p class="text-text-secondary text-sm">You're not following any questions yet.</p>
+                        <p class="text-xs text-text-tertiary mt-1">Visit question pages and click "Follow" to track them here.</p>
                     </div>
                 @endif
             </div>
         @endif
 
         <!-- Recent Activity Section -->
-        <div class="border-t pt-6">
-            <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Activity</h3>
-            <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
-                <p class="text-blue-700">Activity feed coming soon...</p>
+        <div class="pt-8">
+            <h3 class="text-lg font-bold text-text-primary mb-4 border-b border-surface-highlight pb-2">Recent Activity</h3>
+            <div class="bg-zinc-900/50 border border-zinc-800 p-4">
+                <p class="text-text-secondary text-sm">Activity feed coming soon...</p>
             </div>
         </div>
     </div>

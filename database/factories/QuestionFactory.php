@@ -13,6 +13,7 @@ class QuestionFactory extends Factory
     public function definition()
     {
         $createdAt = now()->subSeconds(rand(1, 86400)); // 1 second to 1 day ago
+
         return [
             'title' => $this->faker->sentence,
             'body' => $this->faker->paragraph,

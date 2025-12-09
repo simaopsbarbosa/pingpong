@@ -4,159 +4,157 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('feed') }}" class="text-blue-600 hover:underline">
-                ← Back to Feed
+        <div class="flex items-center justify-between mb-6">
+            <a href="{{ Auth::check() ? route('feed') : route('top') }}"
+                class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
+                <span>←</span> Back
             </a>
         </div>
 
-        <div class="bg-white border rounded-lg p-6 shadow-sm">
+        <x-card>
             <!-- Header -->
-            <div class="flex items-start gap-4 mb-6">
+            <div class="flex items-start gap-4 mb-8">
                 <div class="shrink-0">
                     @if($question->author && $question->author->avatar_url)
                         <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
-                            class="w-12 h-12 rounded-full border border-gray-200">
+                            class="w-12 h-12 border border-surface-highlight object-cover">
                     @else
                         <div
-                            class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-lg">
+                            class="w-12 h-12 bg-surface-highlight flex items-center justify-center text-accent font-bold text-lg border border-surface-highlight">
                             {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
                         </div>
                     @endif
                 </div>
 
-                <div class="flex-1">
-                    <div class="flex justify-between items-start gap-3">
-                        <h1 class="text-2xl font-bold text-gray-900 mb-1 flex-1">{{ $question->title }}</h1>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2">
+                        <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
+
                         <div class="flex gap-2 shrink-0">
                             @php
-                                $isFollowing = Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
+                                $isFollowing = Auth::check() && Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
                             @endphp
                             <form action="{{ route('questions.follow', $question->id) }}" method="POST"
                                 class="ajax-follow-question" data-question-id="{{ $question->id }}">
                                 @csrf
                                 @if($isFollowing)
-                                    <button type="submit"
-                                        class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors flex items-center gap-1.5"
-                                        title="Unfollow question">
-                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                                            <path fill-rule="evenodd"
-                                                d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
-                                                clip-rule="evenodd" />
-                                        </svg>
+                                    <x-button type="submit" variant="secondary" class="py-1! px-3! text-xs!">
                                         Following
-                                    </button>
+                                    </x-button>
                                 @else
-                                    <button type="submit"
-                                        class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5"
-                                        title="Follow question">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
+                                    <x-button type="submit" variant="primary" class="py-1! px-3! text-xs!">
                                         Follow
-                                    </button>
+                                    </x-button>
                                 @endif
                             </form>
-                            @if(Auth::id() === $question->author_id || Auth::user()->canModerate())
-                                <a href="{{ route('questions.edit', $question->id) }}"
-                                    class="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-1 border border-blue-200 rounded hover:bg-blue-50 transition-colors">
+                            @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
+                                <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
+                                    class="py-1! px-3! text-xs!">
                                     Edit
-                                </a>
+                                </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
                                     class="ajax-delete-question"
                                     onsubmit="return confirm('Are you sure you want to delete this question?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
-                                        class="text-red-600 hover:text-red-800 text-sm font-medium px-3 py-1 border border-red-200 rounded hover:bg-red-50 transition-colors">
+                                        class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full">
                                         Delete
                                     </button>
                                 </form>
                             @endif
                         </div>
                     </div>
-                    <div class="flex items-center text-sm text-gray-500 gap-4">
+
+                    <div
+                        class="flex flex-col items-start text-xs text-text-secondary gap-2 border-b border-surface-highlight pb-4 mb-6">
                         <span>Posted by
                             @if($question->author)
                                 <a href="{{ route('users.show', $question->author->id) }}"
-                                    class="font-medium text-gray-800 hover:underline hover:text-blue-600">
+                                    class="font-medium text-text-primary hover:text-accent transition-colors">
                                     {{ $question->author->display_name }}
                                 </a>
                             @else
-                                <span class="font-medium text-gray-800">[deleted]</span>
+                                <span class="font-medium text-text-tertiary">[deleted]</span>
                             @endif
                         </span>
-                        <span>{{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                        <div class="flex flex-col gap-0.5 text-text-tertiary">
+                            <span>Created {{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                            @if($question->edited_at && $question->edited_at->ne($question->created_at))
+                                <span>Edited
+                                    {{ $question->edited_at->format('F j, Y, g:i a') }}</span>
+                            @endif
+                        </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Body -->
-            <div class="prose max-w-none text-gray-800 mb-6">
-                {!! nl2br(e($question->body)) !!}
-            </div>
-
-            <!-- Tags -->
-            @if($question->tags->count() > 0)
-                <div class="mb-6">
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($question->tags as $tag)
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 border border-blue-200">
-                                {{ $tag->name }}
-                            </span>
-                        @endforeach
+                    <!-- Body -->
+                    <div class="prose prose-invert max-w-none text-text-primary mb-8">
+                        {!! nl2br(e($question->body)) !!}
                     </div>
-                </div>
-            @endif
 
-            <!-- Attachments -->
-            @if($question->attachments->count() > 0)
-                <div class="border-t pt-6">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Attachments</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        @foreach($question->attachments as $attachment)
-                            @php
-                                $extension = pathinfo($attachment->file_path, PATHINFO_EXTENSION);
-                                $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
-                            @endphp
-
-                            <div class="border rounded-lg overflow-hidden">
-                                @if($isImage)
-                                    <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank">
-                                        <img src="{{ asset('storage/' . $attachment->file_path) }}" alt="Attachment"
-                                            class="w-full h-auto max-h-96 object-contain bg-gray-50">
-                                    </a>
-                                @else
-                                    <div class="p-4 flex items-center gap-3">
-                                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                                            </path>
-                                        </svg>
-                                        <div class="flex-1 truncate">
-                                            <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank"
-                                                class="text-blue-600 hover:underline font-medium">
-                                                Download Attachment
-                                            </a>
-                                            <p class="text-xs text-gray-500 uppercase">{{ $extension }} File</p>
-                                        </div>
-                                    </div>
-                                @endif
+                    <!-- Tags -->
+                    @if($question->tags->count() > 0)
+                        <div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($question->tags as $tag)
+                                    <x-tag>{{ $tag->name }}</x-tag>
+                                @endforeach
                             </div>
-                        @endforeach
-                    </div>
+                        </div>
+                    @endif
+
+                    <!-- Attachments -->
+                    @if($question->attachments->count() > 0)
+                        <div class="border-t border-surface-highlight mt-6 pt-6">
+                            <h3 class="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">Attachments</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @foreach($question->attachments as $attachment)
+                                    @php
+                                        $extension = pathinfo($attachment->file_path, PATHINFO_EXTENSION);
+                                        $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                    @endphp
+
+                                    <div
+                                        class="border border-surface-highlight bg-zinc-950 p-1 group hover:border-accent/50 transition-colors">
+                                        @if($isImage)
+                                            <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank">
+                                                <img src="{{ asset('storage/' . $attachment->file_path) }}" alt="Attachment"
+                                                    class="w-full h-48 object-contain bg-zinc-950">
+                                            </a>
+                                        @else
+                                            <div class="p-4 flex items-center gap-3 h-full">
+                                                <svg class="w-8 h-8 text-text-secondary group-hover:text-accent transition-colors"
+                                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                                    </path>
+                                                </svg>
+                                                <div class="flex-1 truncate">
+                                                    <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank"
+                                                        class="text-text-primary hover:text-accent font-medium text-sm transition-colors block truncate">
+                                                        {{ basename($attachment->file_path) }}
+                                                    </a>
+                                                    <p class="text-xs text-text-secondary uppercase mt-0.5">{{ $extension }} File</p>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
-            @endif
-        </div>
-        <div class="mt-8">
-            <h3 class="text-xl font-bold text-gray-900 mb-4">
-                {{ $question->answers->count() }} {{ Str::plural('Answer', $question->answers->count()) }}
-            </h3>
+            </div>
+        </x-card>
+
+        <div class="mt-12">
+            <div class="flex items-center gap-2 mb-6">
+                <h3 class="text-xl font-bold text-text-primary">
+                    {{ $question->answers->count() }}
+                </h3>
+                <span
+                    class="text-lg text-text-secondary font-normal">{{ Str::plural('Answer', $question->answers->count()) }}</span>
+            </div>
 
             <div class="space-y-6" id="answers-list">
                 @foreach($question->answers as $answer)
@@ -166,25 +164,24 @@
         </div>
 
 
-        <div class="mt-8 bg-white border rounded-lg p-6 shadow-sm">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Your Answer</h3>
+        <div class="mt-8 border-t border-surface-highlight pt-8">
+            <h3 class="text-lg font-bold text-text-primary mb-4">Your Answer</h3>
 
             <form action="{{ route('answers.store', $question->id) }}" method="POST" class="ajax-post-answer">
                 @csrf
                 <div class="mb-4">
                     <textarea name="body" rows="5" required
-                        class="w-full border-gray-300 rounded-lg p-3 border focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
-                        placeholder="Type your answer here. Be helpful and polite!"></textarea>
+                        class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-4 focus:border-accent focus:ring-0 transition-colors text-sm placeholder-zinc-700"
+                        placeholder="Type your answer here..."></textarea>
                     @error('body')
-                        <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                        <span class="text-red-500 text-xs mt-1 block uppercase tracking-wide">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <div class="flex justify-end">
-                    <button type="submit"
-                        class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 font-medium shadow-sm transition-colors">
+                    <x-button type="submit" variant="primary">
                         Post Answer
-                    </button>
+                    </x-button>
                 </div>
             </form>
         </div>

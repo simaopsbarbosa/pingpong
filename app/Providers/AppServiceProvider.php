@@ -2,12 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Gate;
-use App\Models\User;
-use App\Policies\UserPolicy;
 use App\Models\Question;
+use App\Models\User;
 use App\Policies\QuestionPolicy;
+use App\Policies\UserPolicy;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,5 +27,7 @@ class AppServiceProvider extends ServiceProvider
         // Register User Policy
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Question::class, QuestionPolicy::class);
+        Gate::policy(\App\Models\Tag::class, \App\Policies\TagPolicy::class);
+        Gate::policy(\App\Models\Answer::class, \App\Policies\AnswerPolicy::class);
     }
 }

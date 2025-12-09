@@ -7,7 +7,7 @@
         @csrf
 
         <div>
-            <label for="displayName" class="block mb-1 font-medium text-gray-700">Name</label>
+            <label for="displayName" class="block mb-1 font-medium text-gray-400">Name</label>
             <input
                 id="displayName"
                 type="text"
@@ -22,7 +22,7 @@
         </div>
 
         <div>
-            <label for="username" class="block mb-1 font-medium text-gray-700">Username</label>
+            <label for="username" class="block mb-1 font-medium text-gray-400">Username</label>
             <input
                 id="username"
                 type="text"
@@ -39,7 +39,7 @@
         </div>
 
         <div>
-            <label for="email" class="block mb-1 font-medium text-gray-700">E-Mail Address</label>
+            <label for="email" class="block mb-1 font-medium text-gray-400">E-Mail Address</label>
             <input
                 id="email"
                 type="email"
@@ -56,7 +56,7 @@
         </div>
 
         <div>
-            <label for="password" class="block mb-1 font-medium text-gray-700">Password</label>
+            <label for="password" class="block mb-1 font-medium text-gray-400">Password</label>
             <input
                 id="password"
                 type="password"
@@ -71,7 +71,7 @@
         </div>
 
         <div>
-            <label for="password-confirm" class="block mb-1 font-medium text-gray-700">Confirm Password</label>
+            <label for="password-confirm" class="block mb-1 font-medium text-gray-400">Confirm Password</label>
             <input
                 id="password-confirm"
                 type="password"
@@ -83,7 +83,7 @@
         </div>
 
         <div class="flex items-center justify-between mt-6">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                 Register
             </button>
             <a class="text-sm text-blue-600 hover:underline" href="{{ route('login') }}">

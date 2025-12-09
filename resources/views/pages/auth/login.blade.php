@@ -7,7 +7,7 @@
         @csrf
 
         <div>
-            <label for="username" class="block mb-1 font-medium text-gray-700">Username</label>
+            <label for="username" class="block mb-1 font-medium text-gray-400">Username</label>
             <input
                 id="username"
                 name="username"
@@ -24,7 +24,7 @@
         </div>
 
         <div>
-            <label for="password" class="block mb-1 font-medium text-gray-700">Password</label>
+            <label for="password" class="block mb-1 font-medium text-gray-400">Password</label>
             <input
                 id="password"
                 name="password"
@@ -44,7 +44,7 @@
         </div>
 
         <div class="flex items-center justify-between mt-6">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                 Login
             </button>
             <a class="text-sm text-blue-600 hover:underline" href="{{ route('register') }}">
