@@ -12,12 +12,10 @@ class CommentController extends Controller
 {
     public function storeQuestionComment(Request $request, Question $question)
     {
-        $validated = $request->validate([
-            'body' => 'required|string|max:300',
-        ]);
+        $body = $this->validateAndSanitize($request);
 
         $comment = new Comment;
-        $comment->body = preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
+        $comment->body = $body;
         $comment->author_id = Auth::id();
         $comment->question_id = $question->id;
         $comment->save();
@@ -27,16 +25,23 @@ class CommentController extends Controller
 
     public function storeAnswerComment(Request $request, Answer $answer)
     {
-        $validated = $request->validate([
-            'body' => 'required|string|max:300',
-        ]);
+        $body = $this->validateAndSanitize($request);
 
         $comment = new Comment;
-        $comment->body = preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
+        $comment->body = $body;
         $comment->author_id = Auth::id();
         $comment->answer_id = $answer->id;
         $comment->save();
 
         return back()->with('success', 'Comment added successfully.');
+    }
+
+    private function validateAndSanitize(Request $request): string
+    {
+        $validated = $request->validate([
+            'body' => 'required|string|max:300',
+        ]);
+
+        return preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
     }
 }

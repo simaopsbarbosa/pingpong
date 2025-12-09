@@ -136,18 +136,24 @@ class QuestionController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'q_page');
 
-        // Fetch answers with their authors
         $answers = $question->answers()
-            ->with('author')
+            ->with(['author', 'comments.author'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Paginate comments for each answer manually to support multiple paginators on one page
+        $question->setRelation('answers', $answers);
+
         foreach ($answers as $answer) {
-            $answer->paginatedComments = $answer->comments()
-                ->with('author')
-                ->latest()
-                ->paginate(6, ['*'], 'a_page_'.$answer->id);
+            $comments = $answer->comments->sortByDesc('created_at');
+            $page = request()->get('a_page_'.$answer->id, 1);
+            $perPage = 6;
+            $answer->paginatedComments = new \Illuminate\Pagination\LengthAwarePaginator(
+                $comments->forPage($page, $perPage),
+                $comments->count(),
+                $perPage,
+                $page,
+                ['pageName' => 'a_page_'.$answer->id, 'path' => request()->url()]
+            );
         }
 
         return view('pages.questions.show', compact('question', 'questionComments', 'answers'));
