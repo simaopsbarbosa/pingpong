@@ -32,11 +32,12 @@
     <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
         <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
             <h1 class="text-xl font-bold tracking-tight text-accent">
-                <a href="{{ route('feed') }}">PingPong Q&A</a>
+                <a href="{{ Auth::check() ? route('feed') : route('top') }}">PingPong Q&A</a>
             </h1>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1 custom-scrollbar">
+            @auth
             <a href="{{ route('feed') }}"
                 class="{{ request()->routeIs('feed') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('feed') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
@@ -46,6 +47,7 @@
                 </svg>
                 Feed
             </a>
+            @endauth
             <a href="{{ route('top') }}"
                 class="{{ request()->routeIs('top') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('top') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"

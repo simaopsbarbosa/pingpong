@@ -15,14 +15,13 @@ class VisitorAccessTest extends TestCase
         $response->assertRedirect(route('top'));
     }
 
-    public function test_visitor_can_view_feed()
+    public function test_visitor_cannot_view_feed()
     {
         $question = Question::factory()->create();
         
         $response = $this->get(route('feed'));
         
-        $response->assertStatus(200);
-        $response->assertSee($question->title);
+        $response->assertRedirect(route('login'));
     }
 
     public function test_visitor_can_view_top_questions()

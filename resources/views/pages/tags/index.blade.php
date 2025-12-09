@@ -8,9 +8,11 @@
         <div class="flex flex-col w-full">
             <div class="flex items-center justify-between space-x-4">
                 <h2 class="text-xl font-bold text-text-primary tracking-tight">All Tags</h2>
+                @auth
                 <a href="{{ route('feed') }}" class="text-accent hover:underline">
                     ← Back to Feed
                 </a>
+                @endauth
             </div>
             <p class="text-text-secondary text-xs mt-1">Browse and follow tags to personalize your feed with
                 relevant questions.</p>

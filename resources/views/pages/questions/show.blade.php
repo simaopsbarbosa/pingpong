@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between mb-6">
-            <a href="{{ route('feed') }}"
+            <a href="{{ Auth::check() ? route('feed') : route('top') }}"
                 class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
                 <span>←</span> Back
             </a>

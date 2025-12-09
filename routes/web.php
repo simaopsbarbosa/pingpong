@@ -20,6 +20,7 @@ Route::redirect('/', '/top');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
+    ->middleware('auth')
     ->name('feed');
 
 // Search
