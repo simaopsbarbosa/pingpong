@@ -1,0 +1,53 @@
+image: php:8.3
+
+services:
+  - name: postgres:16
+    alias: postgres
+
+variables:
+  # Configure Postgres Service
+  POSTGRES_DB: postgres
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: password
+  POSTGRES_HOST_AUTH_METHOD: trust
+  
+  # Configure Application
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_DATABASE: postgres
+  DB_USERNAME: postgres
+  DB_PASSWORD: password
+  # Match the default schema in database/pingpong-seed.sql
+  DB_SCHEMA: lbaw2522 
+  
+  # Laravel Env
+  APP_ENV: testing
+  APP_KEY: base64:xWdLc4KY3iJKHCupluHuu1nDwvprk4OAqnsc6RRrGsA=
+  APP_DEBUG: 'true'
+
+cache:
+  paths:
+    - vendor/
+    - .composer/
+
+before_script:
+  # Install system dependencies
+  - apt-get update && apt-get install -y git unzip libpq-dev libzip-dev libicu-dev
+  
+  # Install PHP extensions
+  - docker-php-ext-install pdo pdo_pgsql zip intl
+  
+  # Install Composer
+  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+  
+  # Install Project Dependencies
+  - composer install --prefer-dist --no-ansi --no-interaction --no-progress
+
+test:
+  script:
+    - php artisan config:clear
+    - php artisan test
+  only:
+    - merge_requests
+    - main
