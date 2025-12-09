@@ -18,8 +18,9 @@
         @endif
 
         @php
-            $followedTagsCount = Auth::user()->followedTags()->count();
-            $followedQuestionsCount = Auth::user()->followedQuestions()->count();
+            $user = Auth::user();
+            $followedTagsCount = $user ? $user->followedTags()->count() : 0;
+            $followedQuestionsCount = $user ? $user->followedQuestions()->count() : 0;
         @endphp
 
         @if($followedTagsCount > 0 || $followedQuestionsCount > 0)

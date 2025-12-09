@@ -12,6 +12,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 3000);
     }
 
+    // Helper to handle fetch responses and 401s
+    async function handleFetchResponse(response) {
+        if (response.status === 401 || response.status === 419) {
+            window.location.href = '/login';
+            return null;
+        }
+        return response.json();
+    }
+
     // Handle Question Follow
     document.querySelectorAll('.ajax-follow-question').forEach(form => {
         form.addEventListener('submit', async function (e) {
@@ -31,7 +40,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     body: JSON.stringify({})
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
@@ -85,7 +95,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     body: JSON.stringify({})
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
@@ -126,7 +137,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     window.location.href = data.redirect;
@@ -160,7 +172,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                 });
 
-                const data = await response.json();
+                const data = await handleFetchResponse(response);
+                if (!data) return;
 
                 if (data.success) {
                     showMessage(data.message);
@@ -209,7 +222,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                     });
 
-                    const data = await response.json();
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
 
                     if (data.success) {
                         showMessage(data.message);
@@ -267,7 +281,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         })
                     });
 
-                    const data = await response.json();
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
 
                     if (data.success) {
                         showMessage(data.message);

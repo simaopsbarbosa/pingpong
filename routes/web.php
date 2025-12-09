@@ -16,25 +16,21 @@ use App\Http\Controllers\FollowController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 // Home
-Route::redirect('/', '/login');
+Route::redirect('/', '/top');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
-    ->middleware('auth')
     ->name('feed');
 
 // Search
 Route::get('/search', [SearchController::class, 'index'])
-    ->middleware('auth')
     ->name('search');
 
 Route::get('/api/search', [SearchController::class, 'api'])
-    ->middleware('auth')
     ->name('search.api');
 
 // Tags
 Route::get('/tags', [FollowController::class, 'showTags'])
-    ->middleware('auth')
     ->name('tags.index');
 
 Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
@@ -68,7 +64,6 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
     ->name('questions.update');
 
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
-    ->middleware('auth')
     ->name('questions.show');
 
 Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
@@ -108,7 +103,6 @@ Route::get('/me/profile', [ProfileController::class, 'show'])
     ->name('profile');
 
 Route::get('/users/{id}', [ProfileController::class, 'show'])
-    ->middleware('auth')
     ->name('users.show');
 
 Route::get('/me/profile/edit', [ProfileController::class, 'edit'])

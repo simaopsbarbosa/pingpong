@@ -26,9 +26,11 @@ class QuestionController extends Controller
     {
         $user = Auth::user();
         
-        $questions = Question::with(['author', 'tags'])
-            ->withCount(['attachments', 'answers'])
-            ->where(function ($query) use ($user) {
+        $query = Question::with(['author', 'tags'])
+            ->withCount(['attachments', 'answers']);
+
+        if ($user) {
+            $query->where(function ($q) use ($user) {
                 $followedTagIds = $user->followedTags()->pluck('tag.id');
                 $followedQuestionIds = $user->followedQuestions()->pluck('question.id');
 
@@ -38,10 +40,12 @@ class QuestionController extends Controller
                 }
 
                 // Filter by followed tags or questions
-                $query->whereHas('tags', fn($q) => $q->whereIn('tag.id', $followedTagIds))
-                      ->orWhereIn('question.id', $followedQuestionIds);
-            })
-            ->orderBy('created_at', 'desc')
+                $q->whereHas('tags', fn($subQ) => $subQ->whereIn('tag.id', $followedTagIds))
+                  ->orWhereIn('question.id', $followedQuestionIds);
+            });
+        }
+            
+        $questions = $query->orderBy('created_at', 'desc')
             ->paginate(10);
         
         return view('pages.feed', compact('questions'));

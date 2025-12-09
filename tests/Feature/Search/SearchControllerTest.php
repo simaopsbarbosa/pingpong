@@ -23,18 +23,18 @@ class SearchControllerTest extends TestCase
 
     // ========== Authentication Tests ==========
 
-    public function test_guest_cannot_access_search_page()
+    public function test_guest_can_access_search_page()
     {
         $response = $this->get(route('search'));
 
-        $response->assertRedirect(route('login'));
+        $response->assertStatus(200);
     }
 
-    public function test_guest_cannot_access_search_api()
+    public function test_guest_can_access_search_api()
     {
         $response = $this->get(route('search.api', ['q' => 'test']));
 
-        $response->assertRedirect(route('login'));
+        $response->assertStatus(200);
     }
 
     public function test_authenticated_user_can_access_search_page()

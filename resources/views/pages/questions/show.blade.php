@@ -32,7 +32,7 @@
 
                         <div class="flex gap-2 shrink-0">
                             @php
-                                $isFollowing = Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
+                                $isFollowing = Auth::check() && Auth::user()->followedQuestions()->where('question_id', $question->id)->exists();
                             @endphp
                             <form action="{{ route('questions.follow', $question->id) }}" method="POST"
                                 class="ajax-follow-question" data-question-id="{{ $question->id }}">
@@ -47,7 +47,7 @@
                                     </x-button>
                                 @endif
                             </form>
-                            @if(Auth::id() === $question->author_id || Auth::user()->canModerate())
+                            @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
                                     class="py-1! px-3! text-xs!">
                                     Edit

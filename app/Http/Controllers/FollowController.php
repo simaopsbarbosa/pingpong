@@ -59,7 +59,7 @@ class FollowController extends Controller
     public function showTags()
     {
         $user = Auth::user();
-        $followedTagIds = $user->followedTags()->pluck('tag.id')->toArray();
+        $followedTagIds = $user ? $user->followedTags()->pluck('tag.id')->toArray() : [];
         
         $tags = Tag::withCount('questions')
             ->orderBy('name')

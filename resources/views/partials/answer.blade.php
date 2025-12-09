@@ -40,7 +40,7 @@
             {!! nl2br(e($answer->body)) !!}
         </div>
 
-        @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
+            @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
             <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
                 <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
                     class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
@@ -61,7 +61,7 @@
         @endif
     </div>
 
-    @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
+        @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
         <div id="answer-form{{ $answer->id }}" class="hidden mt-4">
             <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="ajax-update-answer"
                 data-answer-id="{{ $answer->id }}">
