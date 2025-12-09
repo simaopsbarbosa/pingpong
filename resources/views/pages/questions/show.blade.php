@@ -145,6 +145,12 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Comments -->
+            @include('partials.comments', [
+                'comments' => $question->comments,
+                'storeRoute' => route('comments.question.store', $question->id)
+            ])
         </x-card>
 
         <div class="mt-12">
