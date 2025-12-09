@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Gate;
 
 class AnswerController extends Controller
 {
-   
     public function store(Request $request, $question_id)
     {
         Gate::authorize('create', Answer::class);
@@ -21,8 +20,8 @@ class AnswerController extends Controller
 
         $question = Question::findOrFail($question_id);
 
-        $answer = new Answer();
-        $answer->body = $validated['body']; 
+        $answer = new Answer;
+        $answer->body = $validated['body'];
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
         $answer->save();
@@ -30,11 +29,11 @@ class AnswerController extends Controller
         if ($request->wantsJson()) {
             $answer->load('author');
             $html = view('partials.answer', ['answer' => $answer, 'question' => $question])->render();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Answer posted successfully!',
-                'html' => $html
+                'html' => $html,
             ]);
         }
 
@@ -59,7 +58,7 @@ class AnswerController extends Controller
                 'success' => true,
                 'message' => 'Answer updated successfully!',
                 'body' => $answer->body,
-                'edited_at' => $answer->edited_at->format('F j, Y, g:i a')
+                'edited_at' => $answer->edited_at->format('F j, Y, g:i a'),
             ]);
         }
 
@@ -77,7 +76,7 @@ class AnswerController extends Controller
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer deleted successfully.'
+                'message' => 'Answer deleted successfully.',
             ]);
         }
 
@@ -87,7 +86,7 @@ class AnswerController extends Controller
     public function myAnswers()
     {
         $user = Auth::user();
-        
+
         $answers = $user->answers()
             ->with('question')
             ->orderBy('created_at', 'desc')
@@ -95,5 +94,4 @@ class AnswerController extends Controller
 
         return view('pages.answers.my_answers', compact('answers'));
     }
-} 
- 
+}

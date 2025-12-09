@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class AdminUserController extends Controller
 {
     use AuthorizesRequests;
+
     /**
      * Display a listing of users with optional search and filtering.
      * Access: ADM (via middleware)
@@ -23,10 +24,10 @@ class AdminUserController extends Controller
         // Search by username or email
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('username', 'ILIKE', "%{$search}%")
-                  ->orWhere('email', 'ILIKE', "%{$search}%")
-                  ->orWhere('display_name', 'ILIKE', "%{$search}%");
+                    ->orWhere('email', 'ILIKE', "%{$search}%")
+                    ->orWhere('display_name', 'ILIKE', "%{$search}%");
             });
         }
 
@@ -48,7 +49,7 @@ class AdminUserController extends Controller
     public function create()
     {
         $this->authorize('create', User::class);
-        
+
         return view('pages.admin.users.create');
     }
 
@@ -93,7 +94,7 @@ class AdminUserController extends Controller
         $this->authorize('view', $user);
 
         // Load relationships for comprehensive view
-        $user->load(['notifications' => function($query) {
+        $user->load(['notifications' => function ($query) {
             $query->orderBy('created_at', 'desc')->limit(10);
         }]);
 
@@ -113,7 +114,7 @@ class AdminUserController extends Controller
     public function edit(User $user)
     {
         $this->authorize('update', $user);
-        
+
         return view('pages.admin.users.edit', compact('user'));
     }
 
@@ -146,7 +147,7 @@ class AdminUserController extends Controller
         $user->display_name = $validated['display_name'] ?? $user->username;
         $user->role = $validated['role'];
         $user->bio = $validated['bio'] ?? $user->bio;
-        
+
         if (isset($validated['reputation'])) {
             $user->reputation = $validated['reputation'];
         }

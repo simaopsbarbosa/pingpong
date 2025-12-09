@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\SearchService;
+use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
@@ -20,7 +20,7 @@ class SearchController extends Controller
     public function index(Request $request)
     {
         $query = $request->input('q', '');
-        
+
         $searchData = $this->searchService->search($query);
 
         return view('pages.search', [
@@ -37,7 +37,7 @@ class SearchController extends Controller
     public function api(Request $request)
     {
         $query = $request->input('q', '');
-        
+
         $searchData = $this->searchService->search($query);
         $results = $searchData['results'];
 
@@ -50,23 +50,23 @@ class SearchController extends Controller
                     'title' => $item->title,
                     'author' => $item->author->display_name ?? $item->author->username,
                     'url' => route('questions.show', $item->id),
-                    'relevance' => $item->relevance ?? 0
+                    'relevance' => $item->relevance ?? 0,
                 ];
             } else {
                 return [
                     'id' => $item->id,
                     'type' => 'answer',
-                    'title' => 'Answer to: ' . ($item->question->title ?? 'Unknown'),
+                    'title' => 'Answer to: '.($item->question->title ?? 'Unknown'),
                     'author' => $item->author->display_name ?? $item->author->username,
-                    'url' => route('questions.show', $item->question_id) . '#answer-' . $item->id,
-                    'relevance' => $item->relevance ?? 0
+                    'url' => route('questions.show', $item->question_id).'#answer-'.$item->id,
+                    'relevance' => $item->relevance ?? 0,
                 ];
             }
         });
 
         return response()->json([
             'results' => $formatted->values(),
-            'total' => $searchData['totalResults']
+            'total' => $searchData['totalResults'],
         ]);
     }
 }

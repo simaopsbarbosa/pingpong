@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Models\Question;
 use App\Models\Answer;
+use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -34,7 +34,7 @@ class SearchableTraitTest extends TestCase
     {
         // Get initial count
         $initialCount = Question::count();
-        
+
         Question::factory()->count(3)->create(['author_id' => $this->user->id]);
 
         $results = Question::search('')->get();
@@ -47,7 +47,7 @@ class SearchableTraitTest extends TestCase
     {
         // Get initial count
         $initialCount = Question::count();
-        
+
         Question::factory()->count(2)->create(['author_id' => $this->user->id]);
 
         $results = Question::search('   ')->get();
@@ -172,7 +172,7 @@ class SearchableTraitTest extends TestCase
     public function test_search_works_on_answer_model()
     {
         $question = Question::factory()->create(['author_id' => $this->user->id]);
-        
+
         $answer = Answer::factory()->create([
             'body' => 'This answer discusses Laravel routing',
             'question_id' => $question->id,
@@ -207,7 +207,7 @@ class SearchableTraitTest extends TestCase
 
         // Should not throw exception
         $maliciousQuery = "'; DROP TABLE question; --";
-        
+
         try {
             $results = Question::search($maliciousQuery)->get();
             $this->assertTrue(true); // Test passes if no exception
@@ -245,7 +245,7 @@ class SearchableTraitTest extends TestCase
     {
         // Get initial count
         $initialCount = Question::count();
-        
+
         Question::factory()->count(2)->create(['author_id' => $this->user->id]);
 
         $results = Question::searchWithHighlight('', 'body')->get();

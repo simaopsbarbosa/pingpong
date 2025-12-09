@@ -19,7 +19,7 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('login')
                 ->withErrors(['access' => 'You must be logged in to access this page.']);
         }

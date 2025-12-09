@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ModerationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\ModerationService;
 
 class ModeratorController extends Controller
 {
@@ -17,7 +17,7 @@ class ModeratorController extends Controller
 
     public function index(Request $request)
     {
-        if (!Auth::check() || !Auth::user()->canModerate()) {
+        if (! Auth::check() || ! Auth::user()->canModerate()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -29,7 +29,7 @@ class ModeratorController extends Controller
 
     public function updateCaseStatus(Request $request, $type, $id)
     {
-        if (!Auth::check() || !Auth::user()->canModerate()) {
+        if (! Auth::check() || ! Auth::user()->canModerate()) {
             abort(403, 'Unauthorized action.');
         }
 

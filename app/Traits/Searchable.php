@@ -3,16 +3,11 @@
 namespace App\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 trait Searchable
 {
     /**
      * Scope a query to search using PostgreSQL full-text search.
-     *
-     * @param Builder $query
-     * @param string $searchTerm
-     * @return Builder
      */
     public function scopeSearch(Builder $query, string $searchTerm): Builder
     {
@@ -39,11 +34,6 @@ trait Searchable
 
     /**
      * Scope a query to search and get highlighted results.
-     *
-     * @param Builder $query
-     * @param string $searchTerm
-     * @param string $column
-     * @return Builder
      */
     public function scopeSearchWithHighlight(Builder $query, string $searchTerm, string $column = 'body'): Builder
     {
@@ -62,8 +52,8 @@ trait Searchable
         return $query
             ->whereRaw("{$table}.search_vector @@ websearch_to_tsquery('english', ?)", [$sanitized])
             ->selectRaw(
-                "{$table}.*, ts_rank({$table}.search_vector, websearch_to_tsquery('english', ?)) as relevance, " .
-                "ts_headline('english', {$table}.{$column}, websearch_to_tsquery('english', ?), " .
+                "{$table}.*, ts_rank({$table}.search_vector, websearch_to_tsquery('english', ?)) as relevance, ".
+                "ts_headline('english', {$table}.{$column}, websearch_to_tsquery('english', ?), ".
                 "'StartSel=<mark>, StopSel=</mark>, MaxWords=50, MinWords=25') as highlight",
                 [$sanitized, $sanitized]
             )
@@ -72,9 +62,6 @@ trait Searchable
 
     /**
      * Sanitize the search term for websearch_to_tsquery.
-     *
-     * @param string $term
-     * @return string
      */
     protected function sanitizeForTsQuery(string $term): string
     {

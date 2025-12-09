@@ -17,7 +17,7 @@ class TagService
                 'name' => strtolower(trim($data['name'])),
             ]);
 
-            if (!empty($data['synonyms'])) {
+            if (! empty($data['synonyms'])) {
                 $synonyms = array_filter(array_map('trim', explode(',', $data['synonyms'])));
                 foreach ($synonyms as $synonym) {
                     $tag->addSynonym($synonym);
@@ -36,6 +36,7 @@ class TagService
         $tag->update([
             'name' => strtolower(trim($data['name'])),
         ]);
+
         return $tag;
     }
 
@@ -47,13 +48,13 @@ class TagService
         DB::transaction(function () use ($tag) {
             // Remove all question associations
             DB::table('question_tag')->where('tag_id', $tag->id)->delete();
-            
+
             // Remove all tag follows
             DB::table('tag_follow')->where('tag_id', $tag->id)->delete();
-            
+
             // Remove all synonyms
             DB::table('tag_synonym')->where('tag_id', $tag->id)->delete();
-            
+
             // Delete the tag
             $tag->delete();
         });
@@ -73,7 +74,7 @@ class TagService
 
             foreach ($questions as $question) {
                 // Check if the question already has the target tag
-                if (!$question->tags()->where('tag_id', $targetTag->id)->exists()) {
+                if (! $question->tags()->where('tag_id', $targetTag->id)->exists()) {
                     // Add the target tag
                     $question->tags()->attach($targetTag->id);
                 }
@@ -85,15 +86,15 @@ class TagService
             $sourceSynonyms = DB::table('tag_synonym')
                 ->where('tag_id', $sourceTagId)
                 ->pluck('name');
-            
+
             foreach ($sourceSynonyms as $synonym) {
                 // Check if synonym doesn't already exist for target
                 $exists = DB::table('tag_synonym')
                     ->where('tag_id', $targetTag->id)
                     ->where('name', $synonym)
                     ->exists();
-                    
-                if (!$exists) {
+
+                if (! $exists) {
                     DB::table('tag_synonym')
                         ->where('tag_id', $sourceTagId)
                         ->where('name', $synonym)

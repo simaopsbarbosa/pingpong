@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Question;
 use App\Models\Attachment;
+use App\Models\Question;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class QuestionController extends Controller
 {
@@ -25,7 +25,7 @@ class QuestionController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
+
         $query = Question::with(['author', 'tags'])
             ->withCount(['attachments', 'answers']);
 
@@ -40,14 +40,14 @@ class QuestionController extends Controller
                 }
 
                 // Filter by followed tags or questions
-                $q->whereHas('tags', fn($subQ) => $subQ->whereIn('tag.id', $followedTagIds))
-                  ->orWhereIn('question.id', $followedQuestionIds);
+                $q->whereHas('tags', fn ($subQ) => $subQ->whereIn('tag.id', $followedTagIds))
+                    ->orWhereIn('question.id', $followedQuestionIds);
             });
         }
-            
+
         $questions = $query->orderBy('created_at', 'desc')
             ->paginate(10);
-        
+
         return view('pages.feed', compact('questions'));
     }
 
@@ -59,7 +59,7 @@ class QuestionController extends Controller
         $questions = Question::with('author')
             ->withCount(['answers', 'attachments'])
             ->orderBy('answers_count', 'desc')
-            ->orderBy('created_at', 'desc') 
+            ->orderBy('created_at', 'desc')
             ->paginate(20);
 
         return view('pages.top', compact('questions'));
@@ -71,7 +71,7 @@ class QuestionController extends Controller
     public function myQuestions()
     {
         $user = Auth::user();
-        
+
         $questions = Question::where('author_id', $user->id)
             ->with(['tags'])
             ->withCount('answers')
@@ -93,6 +93,7 @@ class QuestionController extends Controller
     public function create()
     {
         $allTags = Tag::orderBy('name')->get();
+
         return view('pages.questions.create', compact('allTags'));
     }
 
@@ -104,7 +105,7 @@ class QuestionController extends Controller
         $validated = $this->validateQuestion($request);
 
         DB::transaction(function () use ($validated, $request) {
-            $question = new Question();
+            $question = new Question;
             $question->title = $validated['title'];
             $question->body = $validated['body'];
             $question->author_id = Auth::id();
@@ -196,7 +197,7 @@ class QuestionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Question deleted successfully.',
-                'redirect' => route('feed')
+                'redirect' => route('feed'),
             ]);
         }
 
@@ -229,8 +230,8 @@ class QuestionController extends Controller
     private function storeAttachment(Question $question, $file)
     {
         $path = $file->store('attachments', 'public');
-        
-        $attachment = new Attachment();
+
+        $attachment = new Attachment;
         $attachment->question_id = $question->id;
         $attachment->file_path = $path;
         $attachment->save();

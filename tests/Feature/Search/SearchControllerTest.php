@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Search;
 
-use App\Models\User;
-use App\Models\Question;
 use App\Models\Answer;
+use App\Models\Question;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -126,7 +126,7 @@ class SearchControllerTest extends TestCase
     public function test_search_finds_answers()
     {
         $question = Question::factory()->create(['author_id' => $this->user->id]);
-        
+
         $answer = Answer::factory()->create([
             'body' => 'This answer discusses routing in Laravel',
             'question_id' => $question->id,
@@ -181,7 +181,7 @@ class SearchControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewHas('results', function ($results) use ($highRelevance) {
-            return $results->isNotEmpty() && 
+            return $results->isNotEmpty() &&
                    $results->first()->id === $highRelevance->id;
         });
     }
@@ -267,9 +267,9 @@ class SearchControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'results' => [
-                '*' => ['id', 'type', 'title', 'author', 'url', 'relevance']
+                '*' => ['id', 'type', 'title', 'author', 'url', 'relevance'],
             ],
-            'total'
+            'total',
         ]);
     }
 
@@ -283,7 +283,7 @@ class SearchControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'laravel']));
 
         $response->assertStatus(200);
-        
+
         $data = $response->json();
         $this->assertLessThanOrEqual(10, count($data['results']));
     }
@@ -305,10 +305,10 @@ class SearchControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'laravel']));
 
         $response->assertStatus(200);
-        
+
         $data = $response->json();
         $types = array_column($data['results'], 'type');
-        
+
         $this->assertContains('question', $types);
         $this->assertContains('answer', $types);
     }
@@ -324,7 +324,7 @@ class SearchControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonFragment([
-            'url' => route('questions.show', $question->id)
+            'url' => route('questions.show', $question->id),
         ]);
     }
 
@@ -340,11 +340,11 @@ class SearchControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'laravel']));
 
         $response->assertStatus(200);
-        
+
         $data = $response->json();
-        $answerResults = array_filter($data['results'], fn($r) => $r['type'] === 'answer');
-        
-        if (!empty($answerResults)) {
+        $answerResults = array_filter($data['results'], fn ($r) => $r['type'] === 'answer');
+
+        if (! empty($answerResults)) {
             $answerResult = reset($answerResults);
             $this->assertStringContainsString('#answer-', $answerResult['url']);
         }
@@ -393,7 +393,7 @@ class SearchControllerTest extends TestCase
     public function test_search_handles_very_long_query()
     {
         $longQuery = str_repeat('laravel ', 100);
-        
+
         $response = $this->actingAs($this->user)->get(route('search', ['q' => $longQuery]));
 
         $response->assertStatus(200);
@@ -437,7 +437,7 @@ class SearchControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewHas('results', function ($results) {
-            return $results->isNotEmpty() && 
+            return $results->isNotEmpty() &&
                    isset($results->first()->result_type);
         });
     }
@@ -454,7 +454,7 @@ class SearchControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewHas('results', function ($results) {
-            return $results->isNotEmpty() && 
+            return $results->isNotEmpty() &&
                    isset($results->first()->highlight);
         });
     }

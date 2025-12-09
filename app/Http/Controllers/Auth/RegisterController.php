@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-
 use Illuminate\View\View;
-
-use App\Models\User;
 
 class RegisterController extends Controller
 {
@@ -40,7 +37,7 @@ class RegisterController extends Controller
             'username' => 'required|string|max:250|unique:users',
             'email' => 'required|email|max:250|unique:users',
             'password' => 'required|confirmed',
-            'displayName' => 'nullable|string|max:250'
+            'displayName' => 'nullable|string|max:250',
         ]);
 
         // Create the new user.
@@ -50,7 +47,7 @@ class RegisterController extends Controller
             'password' => Hash::make($request->password),
             'display_name' => $request->displayName ?? $request->username,
             'reputation' => 0,
-            'role' => 'Member'
+            'role' => 'Member',
         ]);
 
         // Login the user.

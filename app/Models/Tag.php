@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\DB;
 class Tag extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'tag';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -36,7 +37,7 @@ class Tag extends Model
     /**
      * Get all synonyms for this tag.
      * Synonyms are stored in the tag_synonym table.
-     * 
+     *
      * @return \Illuminate\Support\Collection
      */
     public function getSynonyms()
@@ -50,8 +51,9 @@ class Tag extends Model
 
     /**
      * Add a synonym to this tag.
-     * 
-     * @param string $synonym The synonym name to add
+     *
+     * @param  string  $synonym  The synonym name to add
+     *
      * @throws \Exception If synonym already exists as a tag or synonym
      */
     public function addSynonym(string $synonym): void
@@ -60,7 +62,7 @@ class Tag extends Model
 
         // Check if synonym is the same as the tag name
         if ($synonym === $this->name) {
-            throw new \Exception("Cannot add the tag name as a synonym.");
+            throw new \Exception('Cannot add the tag name as a synonym.');
         }
 
         // Check if synonym already exists as a tag
@@ -91,8 +93,8 @@ class Tag extends Model
 
     /**
      * Remove a synonym from this tag.
-     * 
-     * @param string $synonym The synonym name to remove
+     *
+     * @param  string  $synonym  The synonym name to remove
      * @return bool True if removed, false if not found
      */
     public function removeSynonym(string $synonym): bool
@@ -109,8 +111,6 @@ class Tag extends Model
 
     /**
      * Get all synonyms as a comma-separated string.
-     * 
-     * @return string
      */
     public function getSynonymsString(): string
     {
@@ -119,8 +119,6 @@ class Tag extends Model
 
     /**
      * Get the count of synonyms for this tag.
-     * 
-     * @return int
      */
     public function getSynonymsCount(): int
     {

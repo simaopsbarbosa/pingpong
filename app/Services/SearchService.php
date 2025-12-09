@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Question;
 use App\Models\Answer;
+use App\Models\Question;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -11,10 +11,6 @@ class SearchService
 {
     /**
      * Perform a search operation.
-     *
-     * @param string $query
-     * @param int $limit
-     * @return array
      */
     public function search(?string $query, int $limit = 50): array
     {
@@ -69,9 +65,9 @@ class SearchService
             ->withCount('answers')
             ->where(function ($q) use ($term) {
                 $q->where('title', 'ILIKE', "%{$term}%")
-                  ->orWhere('body', 'ILIKE', "%{$term}%")
-                  ->orWhereHas('author', fn($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
-                  ->orWhereHas('tags', fn($q) => $q->where('name', 'ILIKE', "%{$term}%"));
+                    ->orWhere('body', 'ILIKE', "%{$term}%")
+                    ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
+                    ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
             })
             ->orderByDesc('created_at')
             ->limit($limit)
@@ -79,6 +75,7 @@ class SearchService
             ->map(function ($q) use ($term) {
                 $q->result_type = 'question';
                 $q->highlight = $this->highlightText($q->body, $term);
+
                 return $q;
             });
 
@@ -87,7 +84,7 @@ class SearchService
             ->with(['author', 'question'])
             ->where(function ($q) use ($term) {
                 $q->where('body', 'ILIKE', "%{$term}%")
-                  ->orWhereHas('author', fn($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
+                    ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
             })
             ->orderByDesc('created_at')
             ->limit($limit)
@@ -95,6 +92,7 @@ class SearchService
             ->map(function ($a) use ($term) {
                 $a->result_type = 'answer';
                 $a->highlight = $this->highlightText($a->body, $term);
+
                 return $a;
             });
 
@@ -114,14 +112,14 @@ class SearchService
             ->get();
 
         $existingIds = $ftsQuestions->pluck('id')->toArray();
-        
+
         $attrQuestions = Question::query()
             ->with(['author', 'tags'])
             ->withCount('answers')
             ->whereNotIn('id', $existingIds)
             ->where(function ($q) use ($term) {
-                $q->whereHas('author', fn($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
-                  ->orWhereHas('tags', fn($q) => $q->where('name', 'ILIKE', "%{$term}%"));
+                $q->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
+                    ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
             })
             ->orderByDesc('created_at')
             ->limit(20)
@@ -129,9 +127,10 @@ class SearchService
 
         $questions = $ftsQuestions->concat($attrQuestions)->map(function ($q) use ($term) {
             $q->result_type = 'question';
-            if (!$q->highlight) {
+            if (! $q->highlight) {
                 $q->highlight = $this->highlightText($q->body, $term);
             }
+
             return $q;
         });
 
@@ -146,27 +145,28 @@ class SearchService
         $attrAnswers = Answer::query()
             ->with(['author', 'question'])
             ->whereNotIn('id', $existingAnswerIds)
-            ->whereHas('author', fn($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
+            ->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
             ->orderByDesc('created_at')
             ->limit(20)
             ->get();
 
         $answers = $ftsAnswers->concat($attrAnswers)->map(function ($a) use ($term) {
             $a->result_type = 'answer';
-            if (!$a->highlight) {
+            if (! $a->highlight) {
                 $a->highlight = $this->highlightText($a->body, $term);
             }
+
             return $a;
         });
 
         return $questions->concat($answers)->sort(function ($a, $b) {
             $relA = $a->relevance ?? 0;
             $relB = $b->relevance ?? 0;
-            
+
             if (abs($relA - $relB) > 0.01) {
                 return $relB <=> $relA;
             }
-            
+
             return $b->created_at <=> $a->created_at;
         })->values();
     }
@@ -176,14 +176,14 @@ class SearchService
      */
     private function highlightText(string $text, string $term): string
     {
-        $text = strip_tags($text); 
+        $text = strip_tags($text);
         $term = preg_quote($term, '/');
-        
+
         $pos = stripos($text, $term);
         if ($pos !== false) {
             $start = max(0, $pos - 50);
             $length = strlen($term) + 100;
-            $excerpt = '...' . substr($text, $start, $length) . '...';
+            $excerpt = '...'.substr($text, $start, $length).'...';
         } else {
             $excerpt = Str::limit($text, 150);
         }

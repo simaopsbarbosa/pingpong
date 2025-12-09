@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
-
 // Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -16,7 +15,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // Disable default created_at and updated_at timestamps for this model.
-    public $timestamps  = false;
+    public $timestamps = false;
 
     /**
      * The attributes that are mass assignable.
@@ -64,13 +63,10 @@ class User extends Authenticatable
 
     /**
      * Get the user's avatar URL.
-     *
-     * @param  string|null  $value
-     * @return string|null
      */
     public function getAvatarUrlAttribute(?string $value): ?string
     {
-        if (!$value) {
+        if (! $value) {
             return null;
         }
 
@@ -164,7 +160,6 @@ class User extends Authenticatable
     /**
      * Get recent questions followed by the user.
      *
-     * @param int $limit
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public function getRecentFollowedQuestions(int $limit = 5)
@@ -192,25 +187,25 @@ class User extends Authenticatable
 
     /**
      * Toggle follow status for a question.
-     * 
-     * @param int $questionId
+     *
      * @return bool True if now following, false if unfollowed
      */
     public function toggleFollowQuestion(int $questionId): bool
     {
         $changes = $this->followedQuestions()->toggle($questionId);
-        return !empty($changes['attached']);
+
+        return ! empty($changes['attached']);
     }
 
     /**
      * Toggle follow status for a tag.
-     * 
-     * @param int $tagId
+     *
      * @return bool True if now following, false if unfollowed
      */
     public function toggleFollowTag(int $tagId): bool
     {
         $changes = $this->followedTags()->toggle($tagId);
-        return !empty($changes['attached']);
+
+        return ! empty($changes['attached']);
     }
 }

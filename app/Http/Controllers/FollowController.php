@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Question;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class FollowController extends Controller
@@ -24,7 +23,7 @@ class FollowController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => $message,
-                'following' => $following
+                'following' => $following,
             ]);
         }
 
@@ -46,7 +45,7 @@ class FollowController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => $message,
-                'following' => $following
+                'following' => $following,
             ]);
         }
 
@@ -60,12 +59,13 @@ class FollowController extends Controller
     {
         $user = Auth::user();
         $followedTagIds = $user ? $user->followedTags()->pluck('tag.id')->toArray() : [];
-        
+
         $tags = Tag::withCount('questions')
             ->orderBy('name')
             ->get()
             ->map(function ($tag) use ($followedTagIds) {
                 $tag->is_following = in_array($tag->id, $followedTagIds);
+
                 return $tag;
             });
 

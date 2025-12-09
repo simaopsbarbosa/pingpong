@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use App\Models\User;
 
 class ProfileController extends Controller
 {
@@ -24,13 +24,13 @@ class ProfileController extends Controller
             $user = Auth::user();
         }
 
-        $answerCount = $user->answers()->count(); 
+        $answerCount = $user->answers()->count();
         $questionCount = $user->questions()->count();
 
         // Get followed questions and tags (only for own profile)
         $followedQuestions = collect();
         $followedTags = collect();
-        
+
         if (Auth::check() && Auth::id() === $user->id) {
             $followedQuestions = $user->getRecentFollowedQuestions();
             $followedTags = $user->getFollowedTagsWithStats();
@@ -41,7 +41,7 @@ class ProfileController extends Controller
             'answerCount' => $answerCount,
             'questionCount' => $questionCount,
             'followedQuestions' => $followedQuestions,
-            'followedTags' => $followedTags
+            'followedTags' => $followedTags,
         ]);
     }
 
@@ -53,16 +53,15 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = Auth::user();
-        
+
         return view('pages.profile-edit', [
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     /**
      * Update the user's profile.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function update(Request $request)

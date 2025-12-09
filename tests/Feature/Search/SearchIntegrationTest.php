@@ -2,14 +2,13 @@
 
 namespace Tests\Feature\Search;
 
-use App\Models\User;
-use App\Models\Question;
 use App\Models\Answer;
+use App\Models\Question;
+use App\Models\User;
 use Tests\TestCase;
 
 class SearchIntegrationTest extends TestCase
 {
-
     private User $user;
 
     protected function setUp(): void
@@ -185,14 +184,14 @@ class SearchIntegrationTest extends TestCase
         ]);
 
         $startTime = microtime(true);
-        
+
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'laravel']));
-        
+
         $endTime = microtime(true);
         $duration = $endTime - $startTime;
 
         $response->assertStatus(200);
-        
+
         // Search should complete in reasonable time (< 2 seconds)
         $this->assertLessThan(2.0, $duration, 'Search took too long');
     }
@@ -236,7 +235,7 @@ class SearchIntegrationTest extends TestCase
     public function test_search_maintains_data_integrity()
     {
         $author = User::factory()->create(['username' => 'john_doe_test123']);
-        
+
         $question = Question::factory()->create([
             'title' => 'UniqueTestingTopicLaravel',
             'body' => 'How to write UniqueTestingTopicLaravel tests in Laravel',
@@ -251,6 +250,7 @@ class SearchIntegrationTest extends TestCase
             if ($results->isEmpty()) {
                 return false;
             }
+
             // Check if at least one result has the correct author
             return $results->contains(function ($result) use ($author) {
                 return $result->author_id === $author->id;
@@ -277,9 +277,9 @@ class SearchIntegrationTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'results' => [
-                '*' => ['id', 'type', 'title', 'author', 'url', 'relevance']
+                '*' => ['id', 'type', 'title', 'author', 'url', 'relevance'],
             ],
-            'total'
+            'total',
         ]);
 
         $data = $response->json();
@@ -394,7 +394,7 @@ class SearchIntegrationTest extends TestCase
 
         $response1->assertStatus(200);
         $response1->assertSee('Laravel Question');
-        
+
         $response2->assertStatus(200);
         $response2->assertSee('PHP Question');
     }
@@ -402,7 +402,7 @@ class SearchIntegrationTest extends TestCase
     public function test_search_respects_database_relationships()
     {
         $author = User::factory()->create();
-        
+
         $question = Question::factory()->create([
             'title' => 'Laravel Database Question',
             'body' => 'Question about database relationships',
@@ -418,20 +418,20 @@ class SearchIntegrationTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'database']));
 
         $response->assertStatus(200);
-        
+
         // Verify relationships are loaded correctly
         $response->assertViewHas('results', function ($results) use ($author, $question) {
             $questionResult = $results->where('id', $question->id)->where('result_type', 'question')->first();
             $answerResult = $results->where('question_id', $question->id)->where('result_type', 'answer')->first();
-            
+
             if ($questionResult) {
                 $this->assertEquals($author->id, $questionResult->author->id);
             }
-            
+
             if ($answerResult) {
                 $this->assertEquals($question->id, $answerResult->question->id);
             }
-            
+
             return true;
         });
     }

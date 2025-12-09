@@ -1,16 +1,14 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-
     /**
      * Show the login form.
      *
@@ -40,16 +38,16 @@ class LoginController extends Controller
             'username' => ['required'],
             'password' => ['required'],
         ]);
- 
+
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->boolean('rememberMe'))) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
- 
+
             // Redirect the user to their intended destination (default: /me/feed).
             return redirect()->intended('/me/feed');
         }
- 
+
         // Authentication failed: return back with an error message.
         return back()->withErrors([
             'username' => 'The provided credentials do not match our records.',

@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         if (env('APP_ENV') === 'testing' || isset($_SERVER['APP_ENV']) && $_SERVER['APP_ENV'] === 'testing') {
             $middleware->validateCsrfTokens(except: [
-                '*', 
+                '*',
             ]);
         }
     })

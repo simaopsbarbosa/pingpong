@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tag;
+use App\Services\TagService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use App\Services\TagService;
 
 class AdminTagController extends Controller
 {
@@ -33,9 +33,9 @@ class AdminTagController extends Controller
         // Search by tag name or synonym
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%{$search}%")
-                  ->orWhereRaw('id IN (SELECT tag_id FROM tag_synonym WHERE name ILIKE ?)', ["%{$search}%"]);
+                    ->orWhereRaw('id IN (SELECT tag_id FROM tag_synonym WHERE name ILIKE ?)', ["%{$search}%"]);
             });
         }
 
@@ -59,7 +59,7 @@ class AdminTagController extends Controller
     public function create()
     {
         $this->authorize('create', Tag::class);
-        
+
         return view('pages.admin.tags.create');
     }
 
@@ -85,7 +85,7 @@ class AdminTagController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->withInput()
-                ->withErrors(['error' => 'Failed to create tag: ' . $e->getMessage()]);
+                ->withErrors(['error' => 'Failed to create tag: '.$e->getMessage()]);
         }
     }
 
@@ -117,7 +117,7 @@ class AdminTagController extends Controller
     public function edit(Tag $tag)
     {
         $this->authorize('update', $tag);
-        
+
         return view('pages.admin.tags.edit', compact('tag'));
     }
 
@@ -165,7 +165,7 @@ class AdminTagController extends Controller
                 ->with('success', $message);
         } catch (\Exception $e) {
             return back()->withErrors([
-                'error' => "Failed to delete tag: " . $e->getMessage()
+                'error' => 'Failed to delete tag: '.$e->getMessage(),
             ]);
         }
     }
@@ -179,7 +179,7 @@ class AdminTagController extends Controller
         $this->authorize('merge', Tag::class);
 
         $tag->loadCount('questions');
-        
+
         // Get all other tags for the dropdown
         $availableTags = Tag::where('id', '!=', $tag->id)
             ->withCount('questions')
@@ -198,7 +198,7 @@ class AdminTagController extends Controller
         $this->authorize('merge', Tag::class);
 
         $validated = $request->validate([
-            'target_tag_id' => 'required|exists:tag,id|different:' . $tag->id,
+            'target_tag_id' => 'required|exists:tag,id|different:'.$tag->id,
         ]);
 
         $targetTag = Tag::findOrFail($validated['target_tag_id']);
@@ -212,7 +212,7 @@ class AdminTagController extends Controller
                 ->with('success', "Tag '{$sourceTagName}' has been merged into '{$targetTag->name}'.");
         } catch (\Exception $e) {
             return back()
-                ->withErrors(['error' => 'Failed to merge tags: ' . $e->getMessage()]);
+                ->withErrors(['error' => 'Failed to merge tags: '.$e->getMessage()]);
         }
     }
 

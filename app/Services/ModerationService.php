@@ -9,9 +9,6 @@ class ModerationService
 {
     /**
      * Get grouped moderation cases based on filters.
-     * 
-     * @param array $filters
-     * @return Collection
      */
     public function getModerationCases(array $filters = []): Collection
     {
@@ -21,9 +18,14 @@ class ModerationService
 
         // Group reports into cases
         $cases = $reports->groupBy(function ($report) {
-            if ($report->question_id) return 'question_' . $report->question_id;
-            if ($report->answer_id) return 'answer_' . $report->answer_id;
-            return 'unknown_' . $report->id;
+            if ($report->question_id) {
+                return 'question_'.$report->question_id;
+            }
+            if ($report->answer_id) {
+                return 'answer_'.$report->answer_id;
+            }
+
+            return 'unknown_'.$report->id;
         });
 
         $moderationCases = $cases->map(function ($group) {
@@ -45,8 +47,8 @@ class ModerationService
         }
 
         // Sort: In Review, Open, Closed
-        return $moderationCases->sortBy(function($case) {
-            return match($case->status) {
+        return $moderationCases->sortBy(function ($case) {
+            return match ($case->status) {
                 'In Review' => 1,
                 'Open' => 2,
                 'Closed' => 3,
@@ -61,11 +63,11 @@ class ModerationService
     private function transformGroupToCase(Collection $group)
     {
         $first = $group->first();
-        
+
         // Determine aggregate status
-        $allClosed = $group->every(fn($r) => in_array($r->status, ['Resolved', 'Rejected']));
+        $allClosed = $group->every(fn ($r) => in_array($r->status, ['Resolved', 'Rejected']));
         $anyInReview = $group->contains('status', 'In Review');
-        
+
         $status = 'Open';
         if ($allClosed) {
             $status = 'Closed';
@@ -74,8 +76,8 @@ class ModerationService
         } else {
             $status = 'Open';
             // Check if mixed closed/pending
-            if ($group->contains(fn($r) => in_array($r->status, ['Resolved', 'Rejected']))) {
-                    $status = 'In Review';
+            if ($group->contains(fn ($r) => in_array($r->status, ['Resolved', 'Rejected']))) {
+                $status = 'In Review';
             }
         }
 
@@ -84,9 +86,9 @@ class ModerationService
             'total_reports' => 0,
             'penalized' => 0,
         ];
-        
+
         if ($first->reportedUser) {
-            // Optimization: This might cause N+1 query issues if not careful, 
+            // Optimization: This might cause N+1 query issues if not careful,
             // but for a moderation dashboard it's usually acceptable volume.
             // Ideally we'd eager load stats or cache them.
             $userReports = Report::where('reported_user_id', $first->reportedUser->id)->get();
@@ -116,7 +118,7 @@ class ModerationService
     public function updateCaseStatus(string $type, int $id, string $status): void
     {
         $query = Report::query();
-        
+
         if ($type === 'question') {
             $query->where('question_id', $id);
         } elseif ($type === 'answer') {
@@ -124,7 +126,7 @@ class ModerationService
         } else {
             return; // Or throw exception
         }
-        
+
         $query->update(['status' => $status]);
     }
 }

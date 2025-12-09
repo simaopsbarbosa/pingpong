@@ -1,19 +1,18 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\AdminTagController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\AnswerController;
-use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Admin\AdminTagController;
-use App\Http\Controllers\FollowController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Support\Facades\Route;
 
 // Home
 Route::redirect('/', '/top');
@@ -97,7 +96,7 @@ Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
 Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
     ->middleware('auth')
     ->name('answers.mine');
-    
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
@@ -141,10 +140,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
     Route::get('/', function () {
         return view('pages.admin.dashboard');
     })->name('dashboard');
-    
+
     // User Management
     Route::resource('users', AdminUserController::class);
-    
+
     // Tag Management
     Route::resource('tags', AdminTagController::class);
     Route::get('tags/{tag}/merge', [AdminTagController::class, 'showMergeForm'])->name('tags.merge.form');

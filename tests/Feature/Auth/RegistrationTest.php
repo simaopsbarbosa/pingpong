@@ -2,9 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Providers\RouteServiceProvider;
-use Tests\TestCase;
 use App\Models\User;
+use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
@@ -27,7 +26,7 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect('/me/feed');
-        
+
         $this->assertDatabaseHas('users', [
             'username' => 'testuser',
             'email' => 'test@example.com',
