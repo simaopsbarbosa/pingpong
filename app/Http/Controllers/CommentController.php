@@ -16,7 +16,7 @@ class CommentController extends Controller
             'body' => 'required|string|max:300',
         ]);
 
-        $comment = new Comment();
+        $comment = new Comment;
         $comment->body = preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
         $comment->author_id = Auth::id();
         $comment->question_id = $question->id;
@@ -31,7 +31,7 @@ class CommentController extends Controller
             'body' => 'required|string|max:300',
         ]);
 
-        $comment = new Comment();
+        $comment = new Comment;
         $comment->body = preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
         $comment->author_id = Auth::id();
         $comment->answer_id = $answer->id;

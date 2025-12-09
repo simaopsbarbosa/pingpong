@@ -147,7 +147,7 @@ class QuestionController extends Controller
             $answer->paginatedComments = $answer->comments()
                 ->with('author')
                 ->latest()
-                ->paginate(6, ['*'], 'a_page_' . $answer->id);
+                ->paginate(6, ['*'], 'a_page_'.$answer->id);
         }
 
         return view('pages.questions.show', compact('question', 'questionComments', 'answers'));
