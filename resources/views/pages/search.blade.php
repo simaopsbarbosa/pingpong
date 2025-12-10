@@ -26,6 +26,25 @@
                 <form method="GET" action="{{ route('search') }}" class="flex items-center gap-2" id="searchFilters">
                     <input type="hidden" name="q" value="{{ $query }}">
                     
+                    <!-- Content Type Filter -->
+                    <div class="relative">
+                        <select 
+                            name="type" 
+                            id="type"
+                            onchange="this.form.submit()"
+                            class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors"
+                        >
+                            <option value="all" {{ $contentType === 'all' ? 'selected' : '' }}>All</option>
+                            <option value="questions" {{ $contentType === 'questions' ? 'selected' : '' }}>Questions</option>
+                            <option value="answers" {{ $contentType === 'answers' ? 'selected' : '' }}>Answers</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-tertiary">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                            </svg>
+                        </div>
+                    </div>
+                    
                     <!-- Sort By -->
                     <div class="relative">
                         <select 
@@ -88,7 +107,7 @@
                         </div>
                     </div>
 
-                    @if($orderBy !== 'relevance' || !empty($selectedTags))
+                    @if($orderBy !== 'relevance' || !empty($selectedTags) || $contentType !== 'all')
                         <a href="{{ route('search', ['q' => $query]) }}"
                             class="text-xs text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider font-semibold">
                             Clear

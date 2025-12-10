@@ -23,6 +23,7 @@ class SearchController extends Controller
         $query = $request->input('q', '');
         $orderBy = $request->input('order_by', 'relevance');
         $tagIds = $request->input('tags', []);
+        $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
         if (!is_array($tagIds)) {
@@ -32,7 +33,7 @@ class SearchController extends Controller
         // Filter out empty values and convert to integers
         $tagIds = array_filter(array_map('intval', $tagIds));
 
-        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds);
+        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds, $contentType);
 
         // Get all tags for the filter dropdown
         $allTags = Tag::orderBy('name')->get();
@@ -45,6 +46,7 @@ class SearchController extends Controller
             'orderBy' => $orderBy,
             'selectedTags' => $tagIds,
             'allTags' => $allTags,
+            'contentType' => $contentType,
         ]);
     }
 
@@ -56,6 +58,7 @@ class SearchController extends Controller
         $query = $request->input('q', '');
         $orderBy = $request->input('order_by', 'relevance');
         $tagIds = $request->input('tags', []);
+        $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
         if (!is_array($tagIds)) {
@@ -65,7 +68,7 @@ class SearchController extends Controller
         // Filter out empty values and convert to integers
         $tagIds = array_filter(array_map('intval', $tagIds));
 
-        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds);
+        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds, $contentType);
         $results = $searchData['results'];
 
         // Format for API

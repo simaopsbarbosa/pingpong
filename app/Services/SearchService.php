@@ -13,7 +13,7 @@ class SearchService
     /**
      * Perform a search operation.
      */
-    public function search(?string $query, int $limit = 50, ?string $orderBy = 'relevance', ?array $tagIds = null): array
+    public function search(?string $query, int $limit = 50, ?string $orderBy = 'relevance', ?array $tagIds = null, ?string $contentType = 'all'): array
     {
         if (is_null($query) || strlen(trim($query)) < 2) {
             return [
@@ -27,9 +27,9 @@ class SearchService
         $cleanQuery = $this->cleanQuery($query);
 
         if ($isExact) {
-            $results = $this->performExactSearch($cleanQuery, $limit, $orderBy, $tagIds);
+            $results = $this->performExactSearch($cleanQuery, $limit, $orderBy, $tagIds, $contentType);
         } else {
-            $results = $this->performFullTextSearch($cleanQuery, $limit, $orderBy, $tagIds);
+            $results = $this->performFullTextSearch($cleanQuery, $limit, $orderBy, $tagIds, $contentType);
         }
 
         return [
@@ -58,10 +58,14 @@ class SearchService
     /**
      * Perform Exact Match Search (ILIKE) across multiple attributes.
      */
-    private function performExactSearch(string $term, int $limit, ?string $orderBy = 'date', ?array $tagIds = null): Collection
+    private function performExactSearch(string $term, int $limit, ?string $orderBy = 'date', ?array $tagIds = null, ?string $contentType = 'all'): Collection
     {
         // 1. Questions: Title, Body, Author, Tags
-        $questionsQuery = Question::query()
+        $questions = collect([]);
+        $answers = collect([]);
+
+        if ($contentType === 'all' || $contentType === 'questions') {
+            $questionsQuery = Question::query()
             ->with(['author', 'tags'])
             ->withCount('answers')
             ->where(function ($q) use ($term) {
@@ -87,17 +91,19 @@ class SearchService
         // Apply ordering (for exact search, default is by date)
         $questionsQuery = $this->applyOrdering($questionsQuery, $orderBy, 'question');
 
-        $questions = $questionsQuery->limit($limit)
-            ->get()
-            ->map(function ($q) use ($term) {
-                $q->result_type = 'question';
-                $q->highlight = $this->highlightText($q->body, $term);
+            $questions = $questionsQuery->limit($limit)
+                ->get()
+                ->map(function ($q) use ($term) {
+                    $q->result_type = 'question';
+                    $q->highlight = $this->highlightText($q->body, $term);
 
-                return $q;
-            });
+                    return $q;
+                });
+        }
 
         // 2. Answers: Body, Author
-        $answersQuery = Answer::query()
+        if ($contentType === 'all' || $contentType === 'answers') {
+            $answersQuery = Answer::query()
             ->with(['author', 'question'])
             ->where(function ($q) use ($term) {
                 $q->where('body', 'ILIKE', "%{$term}%")
@@ -119,14 +125,15 @@ class SearchService
 
         $answersQuery = $this->applyOrdering($answersQuery, $orderBy, 'answer');
 
-        $answers = $answersQuery->limit($limit)
-            ->get()
-            ->map(function ($a) use ($term) {
-                $a->result_type = 'answer';
-                $a->highlight = $this->highlightText($a->body, $term);
+            $answers = $answersQuery->limit($limit)
+                ->get()
+                ->map(function ($a) use ($term) {
+                    $a->result_type = 'answer';
+                    $a->highlight = $this->highlightText($a->body, $term);
 
-                return $a;
-            });
+                    return $a;
+                });
+        }
 
         // Combine and sort results
         return $this->combineAndSort($questions, $answers, $orderBy);
@@ -135,10 +142,14 @@ class SearchService
     /**
      * Perform Full Text Search (Postgres) + Attribute matching.
      */
-    private function performFullTextSearch(string $term, int $limit, ?string $orderBy = 'relevance', ?array $tagIds = null): Collection
+    private function performFullTextSearch(string $term, int $limit, ?string $orderBy = 'relevance', ?array $tagIds = null, ?string $contentType = 'all'): Collection
     {
+        $questions = collect([]);
+        $answers = collect([]);
+
         // 1. Questions: FTS on Vector OR Match on Author/Tags
-        $ftsQuestionsQuery = Question::searchWithHighlight($term, 'body')
+        if ($contentType === 'all' || $contentType === 'questions') {
+            $ftsQuestionsQuery = Question::searchWithHighlight($term, 'body')
             ->with(['author', 'tags'])
             ->withCount('answers');
 
@@ -187,17 +198,19 @@ class SearchService
 
         $attrQuestions = $attrQuestionsQuery->limit(20)->get();
 
-        $questions = $ftsQuestions->concat($attrQuestions)->map(function ($q) use ($term) {
-            $q->result_type = 'question';
-            if (! $q->highlight) {
-                $q->highlight = $this->highlightText($q->body, $term);
-            }
+            $questions = $ftsQuestions->concat($attrQuestions)->map(function ($q) use ($term) {
+                $q->result_type = 'question';
+                if (! $q->highlight) {
+                    $q->highlight = $this->highlightText($q->body, $term);
+                }
 
-            return $q;
-        });
+                return $q;
+            });
+        }
 
         // 2. Answers: FTS on Vector OR Match on Author
-        $ftsAnswersQuery = Answer::searchWithHighlight($term, 'body')
+        if ($contentType === 'all' || $contentType === 'answers') {
+            $ftsAnswersQuery = Answer::searchWithHighlight($term, 'body')
             ->with(['author', 'question']);
 
         // Apply tag filter for answers
@@ -241,14 +254,15 @@ class SearchService
 
         $attrAnswers = $attrAnswersQuery->limit(20)->get();
 
-        $answers = $ftsAnswers->concat($attrAnswers)->map(function ($a) use ($term) {
-            $a->result_type = 'answer';
-            if (! $a->highlight) {
-                $a->highlight = $this->highlightText($a->body, $term);
-            }
+            $answers = $ftsAnswers->concat($attrAnswers)->map(function ($a) use ($term) {
+                $a->result_type = 'answer';
+                if (! $a->highlight) {
+                    $a->highlight = $this->highlightText($a->body, $term);
+                }
 
-            return $a;
-        });
+                return $a;
+            });
+        }
 
         // Combine and sort results
         return $this->combineAndSort($questions, $answers, $orderBy);
