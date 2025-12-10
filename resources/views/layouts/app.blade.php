@@ -99,7 +99,7 @@
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.faq') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="none" stroke-linecap="round" stroke="currentColor"/>
                 <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5.5 5.5A1.5 1.5 0 1 1 7 7v1"/><path fill="currentColor" d="M7 9.5a.75.75 0 1 0 .75.75A.76.76 0 0 0 7 9.5Z"/></svg>
-                Contacts
+                FAQ
             </a>
                 
 
