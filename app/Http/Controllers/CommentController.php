@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
@@ -43,5 +44,32 @@ class CommentController extends Controller
         ]);
 
         return preg_replace("/(\r?\n){3,}/", "\n\n", trim($validated['body']));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $comment = Comment::findOrFail($id);
+
+        Gate::authorize('update', $comment);
+
+        $validated = $request->validate([
+            'body' => 'required|string|max:300',
+        ]);
+
+        $comment->body = $validated['body'];
+        $comment->save();
+
+        return redirect()->route('questions.show', $comment->question_id)->with('success', 'Comment updated successfully!');
+    }
+
+    public function destroy($id)
+    {
+        $comment = Comment::findOrFail($id);
+
+        Gate::authorize('delete', $comment);
+
+        $comment->delete();
+
+        return back()->with('success', 'Comment deleted successfully.');
     }
 }
