@@ -66,6 +66,42 @@
                 </svg>
                 Tags
             </a>
+            <a href="{{ route('pages.about') }}" 
+                class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+               <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.about') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                     xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+                    <path d="M240 196a16 16 0 0 0-6.65-11.7l-38-27.15l17-16.95a39.67 39.67 0 0 0 11-35.79a99.52 99.52 0 0 0-35.4-57.89A101.93 101.93 0 0 0 122.58 24A100.29 100.29 0 0 0 24 122.58a102.12 102.12 0 0 0 22.55 65.28a99.52 99.52 0 0 0 57.89 35.4a39.68 39.68 0 0 0 35.79-11l16.95-17l27.15 38A16 16 0 0 0 196 240c.44 0 .88.05 1.32.05a16 16 0 0 0 11.31-4.69l26.64-26.64A16 16 0 0 0 240 196M59 177.83a86.09 86.09 0 0 1-19-55A84.27 84.27 0 0 1 122.8 40a86.28 86.28 0 0 1 55 19a85.08 85.08 0 0 1 18.78 21.1L80.1 196.58A85.08 85.08 0 0 1 59 177.83M197.35 224l-32.63-45.69a8 8 0 0 0-5.85-3.32h-.66a8 8 0 0 0-5.66 2.34l-23.63 23.63a23.68 23.68 0 0 1-21.36 6.63a80.3 80.3 0 0 1-12.3-3.5l108.8-108.8a80.63 80.63 0 0 1 3.5 12.3a23.67 23.67 0 0 1-6.63 21.36l-23.63 23.6a8 8 0 0 0 1 12.17l45.7 32.63Z"/>
+                </svg>
+                About 
+            </a>
+            <a href="{{ route('pages.features') }}" 
+                class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.features') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }} aria-hidden="true" 
+                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z"/>
+                </svg>
+
+                Features
+            </a>
+            <a href="{{ route('pages.contact') }}" 
+                class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.contact') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.5 12.25a.75.75 0 0 0-.75-.75h-5a.75.75 0 0 0-.75.75v.5c0 1 1.383 1.75 3.25 1.75s3.25-.75 3.25-1.75v-.5z" fill="currentColor"/>
+                        <path d="M14 8.745C14 7.78 13.217 7 12.25 7s-1.75.779-1.75 1.745a1.75 1.75 0 1 0 3.5 0z" fill="currentColor"/>
+                        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2.5 2.5 0 0 1 2.5 2.5v14.25a.75.75 0 0 1-.75.75H5.5a1 1 0 0 0 1 1h13.25a.75.75 0 0 1 0 1.5H6.5A2.5 2.5 0 0 1 4 19.5v-15zm1.5 0V18H19V4.5a1 1 0 0 0-1-1H6.5a1 1 0 0 0-1 1z" fill="currentColor"/>
+
+                </svg>
+                Contacts
+            </a>
+            <a href="{{ route('pages.faq') }}" 
+                class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.faq') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="none" stroke-linecap="round" stroke="currentColor"/>
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5.5 5.5A1.5 1.5 0 1 1 7 7v1"/><path fill="currentColor" d="M7 9.5a.75.75 0 1 0 .75.75A.76.76 0 0 0 7 9.5Z"/></svg>
+                Contacts
+            </a>
+                
 
             @auth
                 <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
