@@ -24,7 +24,7 @@
                                 </button>
 
                                 <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" 
-                                      onsubmit="return confirm('Delete this comment?');">
+                                      onsubmit="return confirm('Delete this comment?');" class="flex">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-400 text-xs font-bold uppercase tracking-wide">
