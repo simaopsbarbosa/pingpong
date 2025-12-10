@@ -8,6 +8,7 @@ after [installing every dependency](README_lbaw.md#installing-local-php-dependen
 
 ```bash
 composer install
+npm install
 ```
 
 then, you can seed the database using:
