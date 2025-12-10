@@ -11,6 +11,8 @@ class Comment extends Model
 
     const UPDATED_AT = 'edited_at';
 
+    public $timestamps = true;
+
     protected $fillable = [
         'body',
         'author_id',
@@ -20,7 +22,7 @@ class Comment extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'author_id');
+        return $this->belongsTo(User::class, 'author_id');  
     }
 
     public function question(): BelongsTo

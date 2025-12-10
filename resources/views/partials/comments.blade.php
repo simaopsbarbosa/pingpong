@@ -10,9 +10,11 @@
                         <a href="{{ route('users.show', $comment->author->id) }}" class="text-accent hover:underline font-medium">
                             {{ $comment->author->display_name }}
                         </a>
-                        <span class="text-text-tertiary text-xs ml-1" title="{{ $comment->created_at }}">
-                            {{ $comment->created_at->diffForHumans() }}
-                        </span>
+                        @if($comment->edited_at && $comment->edited_at->ne($comment->created_at))
+                            <span class="text-text-tertiary">Edited {{ $comment->edited_at->diffForHumans() }}</span>
+                        @else
+                            <span class="text-text-tertiary">Created {{ $comment->created_at->diffForHumans() }}</span>    
+                        @endif
                     </div>
                     @if(Auth::id() === $comment->author_id || optional(Auth::user())->canModerate())
                             <div class="flex gap-2 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
