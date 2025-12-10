@@ -31,7 +31,6 @@
                         <select 
                             name="type" 
                             id="type"
-                            onchange="this.form.submit()"
                             class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors"
                         >
                             <option value="all" {{ $contentType === 'all' ? 'selected' : '' }}>All</option>
@@ -50,7 +49,6 @@
                         <select 
                             name="order_by" 
                             id="order_by"
-                            onchange="this.form.submit()"
                             class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors"
                         >
                             <option value="relevance" {{ $orderBy === 'relevance' ? 'selected' : '' }}>Relevance</option>
@@ -106,6 +104,14 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Search Button -->
+                    <button 
+                        type="submit"
+                        class="bg-accent hover:bg-accent-hover text-white py-1.5 px-4 rounded text-sm font-medium transition-colors"
+                    >
+                        Search
+                    </button>
 
                     @if($orderBy !== 'relevance' || !empty($selectedTags) || $contentType !== 'all')
                         <a href="{{ route('search', ['q' => $query]) }}"
@@ -317,18 +323,11 @@
                 }
             });
 
-            // Submit form when Apply button is clicked in dropdown
-            document.addEventListener('DOMContentLoaded', function() {
+            // Close dropdown when form is submitted
+            document.getElementById('searchFilters').addEventListener('submit', function() {
                 const dropdown = document.getElementById('tagDropdown');
                 if (dropdown) {
-                    const applyBtn = document.createElement('button');
-                    applyBtn.type = 'button';
-                    applyBtn.className = 'w-full mt-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded transition-colors';
-                    applyBtn.textContent = 'Apply';
-                    applyBtn.onclick = function() {
-                        document.getElementById('searchFilters').submit();
-                    };
-                    dropdown.querySelector('.p-2').appendChild(applyBtn);
+                    dropdown.classList.add('hidden');
                 }
             });
         </script>
