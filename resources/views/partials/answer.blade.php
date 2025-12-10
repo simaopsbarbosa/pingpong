@@ -80,6 +80,13 @@
                     </x-button>
                 </div>
             </form>
-        </div>
-    @endif
-</x-card>
+                </div>
+            @endif
+        
+                <!-- Comments -->
+                @include('partials.comments', [
+                    'comments' => $answer->paginatedComments ?? $answer->comments,
+                    'storeRoute' => route('comments.answer.store', $answer->id)
+                ])
+            </x-card>
+            

@@ -63,4 +63,9 @@ class Question extends Model
     {
         return $this->belongsToMany(User::class, 'question_follow', 'question_id', 'user_id');
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

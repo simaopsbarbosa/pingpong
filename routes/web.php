@@ -6,6 +6,7 @@ use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
@@ -92,6 +93,14 @@ Route::put('/answers/{id}', [AnswerController::class, 'update'])
 Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
+
+Route::post('/questions/{question}/comments', [CommentController::class, 'storeQuestionComment'])
+    ->middleware('auth')
+    ->name('comments.question.store');
+
+Route::post('/answers/{answer}/comments', [CommentController::class, 'storeAnswerComment'])
+    ->middleware('auth')
+    ->name('comments.answer.store');
 
 Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
     ->middleware('auth')
