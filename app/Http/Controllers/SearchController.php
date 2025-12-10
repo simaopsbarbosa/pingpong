@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Tag;
 use App\Services\SearchService;
 use Illuminate\Http\Request;
 
@@ -20,14 +21,30 @@ class SearchController extends Controller
     public function index(Request $request)
     {
         $query = $request->input('q', '');
+        $orderBy = $request->input('order_by', 'relevance');
+        $tagIds = $request->input('tags', []);
 
-        $searchData = $this->searchService->search($query);
+        // Ensure tagIds is an array
+        if (!is_array($tagIds)) {
+            $tagIds = $tagIds ? explode(',', $tagIds) : [];
+        }
+
+        // Filter out empty values and convert to integers
+        $tagIds = array_filter(array_map('intval', $tagIds));
+
+        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds);
+
+        // Get all tags for the filter dropdown
+        $allTags = Tag::orderBy('name')->get();
 
         return view('pages.search', [
             'query' => $query,
             'results' => $searchData['results'],
             'totalResults' => $searchData['totalResults'],
             'isExact' => $searchData['isExact'],
+            'orderBy' => $orderBy,
+            'selectedTags' => $tagIds,
+            'allTags' => $allTags,
         ]);
     }
 
@@ -37,8 +54,18 @@ class SearchController extends Controller
     public function api(Request $request)
     {
         $query = $request->input('q', '');
+        $orderBy = $request->input('order_by', 'relevance');
+        $tagIds = $request->input('tags', []);
 
-        $searchData = $this->searchService->search($query);
+        // Ensure tagIds is an array
+        if (!is_array($tagIds)) {
+            $tagIds = $tagIds ? explode(',', $tagIds) : [];
+        }
+
+        // Filter out empty values and convert to integers
+        $tagIds = array_filter(array_map('intval', $tagIds));
+
+        $searchData = $this->searchService->search($query, 50, $orderBy, $tagIds);
         $results = $searchData['results'];
 
         // Format for API
@@ -51,6 +78,7 @@ class SearchController extends Controller
                     'author' => $item->author->display_name ?? $item->author->username,
                     'url' => route('questions.show', $item->id),
                     'relevance' => $item->relevance ?? 0,
+                    'votes' => $item->vote_score ?? 0,
                 ];
             } else {
                 return [
@@ -60,6 +88,7 @@ class SearchController extends Controller
                     'author' => $item->author->display_name ?? $item->author->username,
                     'url' => route('questions.show', $item->question_id).'#answer-'.$item->id,
                     'relevance' => $item->relevance ?? 0,
+                    'votes' => $item->vote_score ?? 0,
                 ];
             }
         });
