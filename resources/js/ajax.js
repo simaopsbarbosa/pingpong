@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         const temp = document.createElement('div');
                         temp.innerHTML = data.html;
                         const newComment = temp.firstElementChild;
-                        list.appendChild(newComment);
+                        list.prepend(newComment);
                         
                         // Attach listeners to the new comment
                         attachCommentListeners(newComment);
