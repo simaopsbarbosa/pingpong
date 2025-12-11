@@ -296,9 +296,145 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Initial attachment for existing answers
+    // Handle Post Comment
+    document.querySelectorAll('.ajax-post-comment').forEach(form => {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const textarea = form.querySelector('textarea');
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ body: textarea.value })
+                });
+
+                const data = await handleFetchResponse(response);
+                if (data && data.success) {
+                    showMessage(data.message);
+                    textarea.value = ''; 
+                    
+                    const containerDiv = form.closest('.mt-6');
+                    const list = containerDiv.querySelector('ul');
+                    
+                    if (list) {
+                        // Append new comment HTML
+                        const temp = document.createElement('div');
+                        temp.innerHTML = data.html;
+                        const newComment = temp.firstElementChild;
+                        list.appendChild(newComment);
+                        
+                        // Attach listeners to the new comment
+                        attachCommentListeners(newComment);
+                    } else {
+                        
+                        window.location.reload(); //No comments exist
+                    }
+                }
+            } catch (error) { 
+                console.error('Error:', error);
+                showMessage('Error posting comment', 'error'); 
+            } finally { 
+                button.disabled = false; 
+            }
+        });
+    });
+
+    //  Function to attach listeners to comment elements (update/delete)
+    function attachCommentListeners(container = document) {
+        //Update Comment
+        container.querySelectorAll('.ajax-update-comment').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const button = form.querySelector('button[type="submit"]');
+                const textarea = form.querySelector('textarea');
+                const commentId = form.dataset.commentId;
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            _method: 'PUT', 
+                            body: textarea.value 
+                        })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (data && data.success) {
+                        showMessage(data.message);
+                        // Update the display div
+                        const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
+                        if(textContainer) textContainer.innerHTML = data.body;
+                        const timeSpan = document.querySelector(`#comment-display-${commentId} .text-text-tertiary`);
+                        
+                        if (timeSpan && data.edited_at_html) {
+                            // Update the text to show the new time and "Edited" status
+                            timeSpan.innerHTML = data.edited_at_html;
+                        }
+                        window.toggleCommentEdit(commentId);
+                        
+                    }
+                } catch (error) { 
+                    console.error('Error:', error);
+                    showMessage('Error updating comment', 'error'); 
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        // Delete Comment
+        container.querySelectorAll('.ajax-delete-comment').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (!confirm('Delete this comment?')) return;
+                
+                const commentId = form.dataset.commentId;
+                const listItem = document.getElementById('comment-' + commentId);
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ _method: 'DELETE' })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (data && data.success) {
+                        showMessage(data.message);
+                        if (listItem) listItem.remove();
+                    }
+                } catch (error) { 
+                    console.error('Error:', error);
+                    showMessage('Error deleting comment', 'error'); 
+                }
+            });
+        });
+    }
+
+    // Initial attachment
+    attachCommentListeners();
+
+     // Initial attachment for existing answers
     const answersList = document.getElementById('answers-list');
     if (answersList) {
         attachAnswerListeners(answersList);
     }
+
 });

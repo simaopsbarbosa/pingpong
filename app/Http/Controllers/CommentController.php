@@ -21,6 +21,16 @@ class CommentController extends Controller
         $comment->question_id = $question->id;
         $comment->save();
 
+        if ($request->wantsJson()) {
+
+            $html = view('partials.comment-item', ['comment' => $comment])->render();
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully.',
+                'html' => $html
+            ]);
+        }
+
         return back()->with('success', 'Comment added successfully.');
     }
 
@@ -33,6 +43,16 @@ class CommentController extends Controller
         $comment->author_id = Auth::id();
         $comment->answer_id = $answer->id;
         $comment->save();
+
+        if ($request->wantsJson()) {
+
+            $html = view('partials.comment-item', ['comment' => $comment])->render();
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully.',
+                'html' => $html
+            ]);
+        }
 
         return back()->with('success', 'Comment added successfully.');
     }
@@ -59,7 +79,16 @@ class CommentController extends Controller
         $comment->body = $validated['body'];
         $comment->save();
 
-        return redirect()->route('questions.show', $comment->question_id)->with('success', 'Comment updated successfully!');
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Answer updated successfully!',
+                'body' => $comment->body,
+                'edited_at_html' => 'Edited ' . $comment->edited_at->diffForHumans()
+            ]);
+        }
+
+        return back()->with('success', 'Comment updated successfully!');
     }
 
     public function destroy($id)
@@ -69,6 +98,13 @@ class CommentController extends Controller
         Gate::authorize('delete', $comment);
 
         $comment->delete();
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment deleted.'
+            ]);
+        }
 
         return back()->with('success', 'Comment deleted successfully.');
     }
