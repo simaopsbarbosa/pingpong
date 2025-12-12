@@ -48,15 +48,6 @@
                 Feed
             </a>
             @endauth
-            <a href="{{ route('top') }}"
-                class="{{ request()->routeIs('top') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
-                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('top') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-                Top Questions
-            </a>
             <a href="{{ route('recent') }}"
                 class="{{ request()->routeIs('recent') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('recent') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
@@ -65,6 +56,16 @@
                           d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Recent
+            </a>
+            
+            <a href="{{ route('top') }}"
+                class="{{ request()->routeIs('top') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('top') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                Top Questions
             </a>
             <a href="{{ route('tags.index') }}"
                 class="{{ request()->routeIs('tags.*') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
