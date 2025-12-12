@@ -88,7 +88,7 @@
                     name="role" 
                     id="role"
                     required
-                    class="flex h-10 w-full bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent rounded-none disabled:opacity-50 disabled:cursor-not-allowed @error('role') border-red-500 @enderror"
+                    class="flex h-10 w-full bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all hover:border-zinc-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed @error('role') border-red-500 @enderror"
                     @if(Auth::id() === $user->id) disabled @endif
                 >
                     <option value="Member" {{ old('role', $user->role) === 'Member' ? 'selected' : '' }}>Member</option>

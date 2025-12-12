@@ -156,6 +156,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
 
     // User Management
     Route::resource('users', AdminUserController::class);
+    
+    // Admin Permissions Management
+    Route::get('permissions', [AdminUserController::class, 'permissions'])->name('users.permissions');
+    Route::post('users/{user}/promote', [AdminUserController::class, 'promote'])->name('users.promote');
+    Route::post('users/{user}/demote', [AdminUserController::class, 'demote'])->name('users.demote');
 
     // Tag Management
     Route::resource('tags', AdminTagController::class);

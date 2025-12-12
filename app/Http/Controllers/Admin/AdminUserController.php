@@ -179,4 +179,57 @@ class AdminUserController extends Controller
             ->route('admin.users.index')
             ->with('success', "User '{$username}' has been deleted.");
     }
+
+    /**
+     * Show the admin permissions management page.
+     * Lists all admins and moderators with management controls.
+     * Access: ADM
+     */
+    public function permissions()
+    {
+        $this->authorize('viewAny', User::class);
+
+        $admins = User::where('role', 'Admin')->orderBy('username')->get();
+        $moderators = User::where('role', 'Moderator')->orderBy('username')->get();
+
+        return view('pages.admin.users.permissions', compact('admins', 'moderators'));
+    }
+
+    /**
+     * Promote a user to a specific role.
+     * Access: ADM
+     */
+    public function promote(Request $request, User $user)
+    {
+        $this->authorize('updateRole', $user);
+
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['Moderator', 'Admin'])],
+        ]);
+
+        $oldRole = $user->role;
+        $user->role = $validated['role'];
+        $user->save();
+
+        return redirect()
+            ->back()
+            ->with('success', "User '{$user->username}' has been promoted from {$oldRole} to {$validated['role']}.");
+    }
+
+    /**
+     * Demote a user to Member role.
+     * Access: ADM
+     */
+    public function demote(User $user)
+    {
+        $this->authorize('updateRole', $user);
+
+        $oldRole = $user->role;
+        $user->role = 'Member';
+        $user->save();
+
+        return redirect()
+            ->back()
+            ->with('success', "User '{$user->username}' has been demoted from {$oldRole} to Member.");
+    }
 }

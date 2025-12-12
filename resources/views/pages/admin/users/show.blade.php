@@ -77,13 +77,52 @@
             <div class="space-y-4">
                 <div>
                     <h3 class="text-sm font-medium text-text-secondary">Role</h3>
-                    <span class="inline-block mt-1 px-3 py-1 text-sm font-semibold rounded-full
-                        @if($user->role === 'Admin') bg-red-900/30 text-red-400
-                        @elseif($user->role === 'Moderator') bg-yellow-900/30 text-yellow-400
-                        @else bg-green-900/30 text-green-400
-                        @endif">
-                        {{ $user->role }}
-                    </span>
+                    <div class="mt-1 flex items-center gap-2">
+                        <span class="inline-block px-3 py-1 text-sm font-semibold rounded-full
+                            @if($user->role === 'Admin') bg-red-900/30 text-red-400
+                            @elseif($user->role === 'Moderator') bg-yellow-900/30 text-yellow-400
+                            @else bg-green-900/30 text-green-400
+                            @endif">
+                            {{ $user->role }}
+                        </span>
+                        @if(Auth::id() !== $user->id)
+                            @if($user->role === 'Member')
+                                <form method="POST" action="{{ route('admin.users.promote', $user) }}" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="role" value="Moderator">
+                                    <button type="submit" 
+                                            class="text-xs bg-yellow-900/30 hover:bg-yellow-900/50 text-yellow-400 px-2 py-1 rounded transition-colors">
+                                        Promote to Moderator
+                                    </button>
+                                </form>
+                            @elseif($user->role === 'Moderator')
+                                <form method="POST" action="{{ route('admin.users.promote', $user) }}" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="role" value="Admin">
+                                    <button type="submit" 
+                                            class="text-xs bg-red-900/30 hover:bg-red-900/50 text-red-400 px-2 py-1 rounded transition-colors">
+                                        Promote to Admin
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.users.demote', $user) }}" class="inline">
+                                    @csrf
+                                    <button type="submit" 
+                                            class="text-xs bg-surface-highlight hover:bg-zinc-700 text-text-secondary px-2 py-1 rounded transition-colors">
+                                        Demote to Member
+                                    </button>
+                                </form>
+                            @elseif($user->role === 'Admin')
+                                <form method="POST" action="{{ route('admin.users.demote', $user) }}" class="inline">
+                                    @csrf
+                                    <button type="submit" 
+                                            onclick="return confirm('Demote this administrator to Member?');"
+                                            class="text-xs bg-surface-highlight hover:bg-zinc-700 text-text-secondary px-2 py-1 rounded transition-colors">
+                                        Demote to Member
+                                    </button>
+                                </form>
+                            @endif
+                        @endif
+                    </div>
                 </div>
 
                 <div>

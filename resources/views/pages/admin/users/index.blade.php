@@ -10,10 +10,16 @@
             <h2 class="text-3xl font-bold text-text-primary">User Management</h2>
             <p class="text-text-secondary mt-1">Search, view, and manage user accounts</p>
         </div>
-        <a href="{{ route('admin.users.create') }}" 
-           class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-4 rounded transition-colors">
-            + Create New User
-        </a>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.users.permissions') }}" 
+               class="bg-purple-900/30 hover:bg-purple-900/50 text-purple-400 font-semibold py-2 px-4 rounded transition-colors">
+                🛡️ Manage Permissions
+            </a>
+            <a href="{{ route('admin.users.create') }}" 
+               class="bg-accent hover:bg-accent-hover text-white font-semibold py-2 px-4 rounded transition-colors">
+                + Create New User
+            </a>
+        </div>
     </div>
 
     <!-- Search and Filter Form -->
@@ -43,7 +49,7 @@
                     <select 
                         name="role" 
                         id="role"
-                        class="w-full px-4 py-2 border border-surface-highlight bg-background text-text-primary rounded-lg focus:ring-1 focus:ring-accent focus:border-accent"
+                        class="w-full px-4 py-2 border border-zinc-800 bg-zinc-950 text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all hover:border-zinc-700 cursor-pointer"
                     >
                         <option value="">All Roles</option>
                         <option value="member" {{ request('role') === 'member' ? 'selected' : '' }}>Member</option>
@@ -132,27 +138,76 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->reputation }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <a href="{{ route('admin.users.show', $user) }}" 
-                               class="text-accent hover:text-accent-hover hover:underline">
-                                View
-                            </a>
-                            <a href="{{ route('admin.users.edit', $user) }}" 
-                               class="text-purple-400 hover:text-purple-300 hover:underline">
-                                Edit
-                            </a>
-                            @if(Auth::id() !== $user->id)
-                                <form method="POST" 
-                                      action="{{ route('admin.users.destroy', $user) }}" 
-                                      class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-400 hover:text-red-300 hover:underline">
-                                        Delete
-                                    </button>
-                                </form>
-                            @endif
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('admin.users.show', $user) }}" 
+                                   class="text-accent hover:text-accent-hover hover:underline">
+                                    View
+                                </a>
+                                <a href="{{ route('admin.users.edit', $user) }}" 
+                                   class="text-purple-400 hover:text-purple-300 hover:underline">
+                                    Edit
+                                </a>
+                                @if(Auth::id() !== $user->id)
+                                    @if($user->role === 'Member')
+                                        <form method="POST" 
+                                              action="{{ route('admin.users.promote', $user) }}" 
+                                              class="inline">
+                                            @csrf
+                                            <input type="hidden" name="role" value="Moderator">
+                                            <button type="submit" 
+                                                    class="text-yellow-400 hover:text-yellow-300 hover:underline"
+                                                    title="Promote to Moderator">
+                                                ↑ Mod
+                                            </button>
+                                        </form>
+                                    @elseif($user->role === 'Moderator')
+                                        <form method="POST" 
+                                              action="{{ route('admin.users.promote', $user) }}" 
+                                              class="inline">
+                                            @csrf
+                                            <input type="hidden" name="role" value="Admin">
+                                            <button type="submit" 
+                                                    class="text-red-400 hover:text-red-300 hover:underline"
+                                                    title="Promote to Admin">
+                                                ↑ Admin
+                                            </button>
+                                        </form>
+                                        <form method="POST" 
+                                              action="{{ route('admin.users.demote', $user) }}" 
+                                              class="inline">
+                                            @csrf
+                                            <button type="submit" 
+                                                    class="text-zinc-400 hover:text-zinc-300 hover:underline"
+                                                    title="Demote to Member">
+                                                ↓ Member
+                                            </button>
+                                        </form>
+                                    @elseif($user->role === 'Admin')
+                                        <form method="POST" 
+                                              action="{{ route('admin.users.demote', $user) }}" 
+                                              class="inline">
+                                            @csrf
+                                            <button type="submit" 
+                                                    class="text-zinc-400 hover:text-zinc-300 hover:underline"
+                                                    onclick="return confirm('Demote this admin to Member?');"
+                                                    title="Demote to Member">
+                                                ↓ Demote
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <form method="POST" 
+                                          action="{{ route('admin.users.destroy', $user) }}" 
+                                          class="inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-400 hover:text-red-300 hover:underline">
+                                            Delete
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

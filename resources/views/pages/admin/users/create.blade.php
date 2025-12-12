@@ -101,7 +101,7 @@
                     name="role" 
                     id="role"
                     required
-                    class="flex h-10 w-full bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent rounded-none @error('role') border-red-500 @enderror"
+                    class="flex h-10 w-full bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all hover:border-zinc-700 cursor-pointer @error('role') border-red-500 @enderror"
                 >
                     <option value="Member" {{ old('role') === 'Member' ? 'selected' : '' }}>Member</option>
                     <option value="Moderator" {{ old('role') === 'Moderator' ? 'selected' : '' }}>Moderator</option>

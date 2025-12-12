@@ -80,6 +80,10 @@
                         class="block text-accent hover:text-accent-hover font-medium">
                         → View All Users
                     </a>
+                    <a href="{{ route('admin.users.permissions') }}"
+                        class="block text-accent hover:text-accent-hover font-medium">
+                        → Manage Administrators & Moderators
+                    </a>
                     <a href="{{ route('admin.users.create') }}"
                         class="block text-accent hover:text-accent-hover font-medium">
                         → Create New User
