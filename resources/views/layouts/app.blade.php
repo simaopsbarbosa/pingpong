@@ -67,7 +67,7 @@
                 Tags
             </a>
             <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-                Platform Info
+                Info
             </div>
             <a href="{{ route('pages.about') }}" 
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
