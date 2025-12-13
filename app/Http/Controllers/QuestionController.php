@@ -24,6 +24,14 @@ class QuestionController extends Controller
      */
     public function home()
     {
+        $feedQuestions = null;
+
+        if (Auth::check()) {
+            $feedQuestions = $this->getFeedQuery()
+                ->take(5)
+                ->get();
+        }
+
         $topQuestions = Question::with(['author', 'tags'])
             ->withCount(['answers', 'attachments'])
             ->orderBy('answers_count', 'desc')
@@ -42,13 +50,24 @@ class QuestionController extends Controller
             ->take(10)
             ->get();
 
-        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags'));
+        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions'));
     }
 
     /**
      * Display the personalized feed.
      */
     public function index()
+    {
+        $questions = $this->getFeedQuery()
+            ->paginate(10);
+
+        return view('pages.feed', compact('questions'));
+    }
+
+    /**
+     * Get the query builder for the personalized feed.
+     */
+    private function getFeedQuery()
     {
         $user = Auth::user();
 
@@ -71,10 +90,7 @@ class QuestionController extends Controller
             });
         }
 
-        $questions = $query->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return view('pages.feed', compact('questions'));
+        return $query->orderBy('created_at', 'desc');
     }
 
     /**

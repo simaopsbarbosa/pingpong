@@ -13,12 +13,31 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {{-- Main Content Column (Left 2/3) --}}
             <div class="lg:col-span-2 space-y-10">
-                
+
+                {{-- Feed Section (Authenticated) --}}
+                @if(isset($feedQuestions) && $feedQuestions->isNotEmpty())
+                    <section>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold text-text-primary tracking-tight">Your Feed</h2>
+                            <a href="{{ route('feed') }}"
+                                class="text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View
+                                All</a>
+                        </div>
+                        <div class="space-y-4">
+                            @foreach($feedQuestions as $question)
+                                @include('partials.question-card', ['question' => $question, 'showAnswerCount' => true])
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 {{-- Top Questions Section --}}
                 <section>
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="text-xl font-bold text-text-primary tracking-tight">Top Questions</h2>
-                        <a href="{{ route('top') }}" class="text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View All</a>
+                        <a href="{{ route('top') }}"
+                            class="text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View
+                            All</a>
                     </div>
                     <div class="space-y-4">
                         @forelse($topQuestions as $question)
@@ -33,9 +52,11 @@
 
                 {{-- Recent Questions Section --}}
                 <section>
-                     <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-4">
                         <h2 class="text-xl font-bold text-text-primary tracking-tight">Recent Questions</h2>
-                        <a href="{{ route('recent') }}" class="text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View All</a>
+                        <a href="{{ route('recent') }}"
+                            class="text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View
+                            All</a>
                     </div>
                     <div class="space-y-4">
                         @forelse($recentQuestions as $question)
@@ -51,12 +72,14 @@
 
             {{-- Sidebar Column (Right 1/3) --}}
             <div class="space-y-8">
-                
+
                 {{-- Popular Tags Section --}}
                 <section>
-                     <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-4">
                         <h2 class="text-lg font-bold text-text-primary tracking-tight">Popular Tags</h2>
-                        <a href="{{ route('tags.index') }}" class="text-xs text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View All</a>
+                        <a href="{{ route('tags.index') }}"
+                            class="text-xs text-accent hover:text-accent-hover uppercase tracking-wide font-medium">View
+                            All</a>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @forelse($popularTags as $tag)
@@ -64,13 +87,13 @@
                                 {{ $tag->name }} ({{ $tag->questions_count }})
                             </x-tag>
                         @empty
-                             <p class="text-text-secondary text-sm">No tags found.</p>
+                            <p class="text-text-secondary text-sm">No tags found.</p>
                         @endforelse
                     </div>
                 </section>
 
-                 {{-- CTA --}}
-                 <div class="bg-surface-highlight/30 p-6 border border-surface-highlight rounded-lg">
+                {{-- CTA --}}
+                <div class="bg-surface-highlight/30 p-6 border border-surface-highlight rounded-lg">
                     <h3 class="font-bold text-text-primary mb-2">Start Contributing</h3>
                     <p class="text-sm text-text-secondary mb-4">
                         Join the community to ask questions, answer others, and gain reputation.
@@ -78,7 +101,7 @@
                     <x-button href="{{ route('questions.create') }}" variant="primary" class="w-full justify-center">
                         Ask a Question
                     </x-button>
-                 </div>
+                </div>
             </div>
         </div>
     </div>
