@@ -11,6 +11,7 @@ use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,20 @@ Route::redirect('/', '/top');
 Route::get('/me/feed', [QuestionController::class, 'index'])
     ->middleware('auth')
     ->name('feed');
+
+// Static Pages
+
+Route::get('/about', [PageController::class, 'about'])
+    ->name('pages.about');
+
+Route::get('/features', [PageController::class, 'features'])
+    ->name('pages.features');
+
+Route::get('/contact', [PageController::class, 'contact'])
+    ->name('pages.contact');
+
+Route::get('/faq', [PageController::class, 'faq'])
+    ->name('pages.faq');
 
 // Search
 Route::get('/search', [SearchController::class, 'index'])
@@ -76,6 +91,10 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
     ->name('questions.update');
 
 Route::get('/top', [QuestionController::class, 'top'])->name('top');
+
+
+Route::get('/recent', [QuestionController::class, 'recent'])->name('recent');
+
 
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
