@@ -1,14 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.info')
 
 @section('title', 'Frequently Asked Questions')
 
-@section('content')
-<div class="max-w-4xl mx-auto space-y-10">
-    <div class="text-center mb-10">
-        <h1 class="text-3xl font-bold text-text-primary mb-2">Frequently Asked Questions</h1>
-        <p class="text-text-secondary">Common questions about platform rules and features.</p>
-    </div>
+@section('info-title', 'Frequently Asked Questions')
+@section('info-subtitle', 'Common questions about platform rules and features.')
 
+@section('info-content')
     <div class="space-y-6">
         <div class="bg-surface border border-surface-highlight rounded-lg p-6">
             <h3 class="text-lg font-bold text-text-primary mb-4 flex items-center gap-2">
@@ -21,13 +18,6 @@
                     <p class="text-sm text-text-secondary leading-relaxed">
                         We respect your right to be forgotten. If you delete your account, your personal data (email, password, profile info) is permanently removed. 
                         However, to preserve the knowledge base for the community, your questions and answers are anonymized (attributed to "Unknown User") rather than deleted.
-                    </p>
-                </div>
-                <div>
-                    <h4 class="text-base font-medium text-text-primary mb-1">Can I link my Gmail account?</h4>
-                    <p class="text-sm text-text-secondary leading-relaxed">
-                        Yes. You can link your Google accounts during registration or from your profile settings for faster login.
-                    </p>
                 </div>
             </div>
         </div>
@@ -66,7 +56,7 @@
                     </p>
                 </div>
                 <div>
-                    <h4 class="text-base font-medium text-text-primary mb-1">Can I edit my posts?</h4>
+                     <h4 class="text-base font-medium text-text-primary mb-1">Can I edit my posts?</h4>
                     <p class="text-sm text-text-secondary leading-relaxed">
                         Yes, you can edit your own questions and answers at any time to correct mistakes or add clarity.
                     </p>
@@ -74,5 +64,4 @@
             </div>
         </div>
     </div>
-</div>
 @endsection

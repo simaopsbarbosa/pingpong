@@ -66,6 +66,9 @@
                 </svg>
                 Tags
             </a>
+            <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                Platform Info
+            </div>
             <a href="{{ route('pages.about') }}" 
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.about') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
