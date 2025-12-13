@@ -20,6 +20,32 @@ class QuestionController extends Controller
     */
 
     /**
+     * Display the home / landing page with highlights.
+     */
+    public function home()
+    {
+        $topQuestions = Question::with(['author', 'tags'])
+            ->withCount(['answers', 'attachments'])
+            ->orderBy('answers_count', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $recentQuestions = Question::with(['author', 'tags'])
+            ->withCount(['answers', 'attachments'])
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $popularTags = Tag::withCount('questions')
+            ->orderBy('questions_count', 'desc')
+            ->take(10)
+            ->get();
+
+        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags'));
+    }
+
+    /**
      * Display the personalized feed.
      */
     public function index()

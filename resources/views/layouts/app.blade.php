@@ -32,7 +32,7 @@
     <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
         <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
             <h1 class="text-xl font-bold tracking-tight text-accent">
-                <a href="{{ Auth::check() ? route('feed') : route('top') }}">PingPong Q&A</a>
+                <a href="{{ Auth::check() ? route('feed') : route('home') }}">PingPong Q&A</a>
             </h1>
         </div>
 
