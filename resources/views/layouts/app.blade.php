@@ -58,7 +58,7 @@
                 </svg>
                 Recent
             </a>
-            
+
             <a href="{{ route('top') }}"
                 class="{{ request()->routeIs('top') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('top') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
@@ -208,79 +208,77 @@
 
         <!-- Top Header (Search + Mobile Menu) -->
         <header class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
-    
-    <div class="flex items-center gap-4 flex-1">
-        <button class="md:hidden text-text-secondary hover:text-text-primary">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-        </button>
-
-        <form action="{{ route('search') }}" method="GET" class="w-full max-w-xl">
-            <div class="relative group">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            
+            <div class="flex items-center gap-4 flex-1">
+                <button class="md:hidden text-text-secondary hover:text-text-primary">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
-                </div>
-                <input type="text" name="q"
-                    class="block w-full pl-10 pr-3 py-2 border border-zinc-800 bg-surface text-text-primary placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent text-sm transition-colors h-10 rounded-md"
-                    placeholder="Search questions...">
-            </div>
-        </form>
-    </div>
+                </button>
 
-    <div class="flex items-center gap-4">
-        
-        @auth
-        <div class="relative">
-            <button id="notification-btn" class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                </svg>
-                
-                @if(isset($unreadCount) && $unreadCount > 0)
-                    <span class="absolute top-1 right-1 flex h-2.5 w-2.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                    </span>
-                @endif
-            </button>
-
-            <div id="notification-dropdown" 
-                 class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
-                
-                <div class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
-                    <span class="font-bold text-text-primary text-sm">Notifications</span>
-                    @if(isset($unreadCount) && $unreadCount > 0)
-                        <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
-                    @endif
-                </div>
-
-                <div class="max-h-64 overflow-y-auto custom-scrollbar">
-                    @if(isset($globalNotifications) && $globalNotifications->count() > 0)
-                        @foreach($globalNotifications as $notif)
-                            <a href="{{ $notif->link }}" 
-                               class="block px-4 py-3 border-b border-surface-highlight hover:bg-surface-highlight transition-colors {{ $notif->is_read ? 'opacity-50' : 'bg-surface-highlight/10' }}">
-                                <p class="text-xs text-text-primary font-medium">{{ $notif->content }}</p>
-                                <p class="text-[10px] text-text-tertiary mt-1">{{ $notif->created_at->diffForHumans() }}</p>
-                            </a>
-                        @endforeach
-                    @else
-                        <div class="p-6 text-center text-xs text-text-tertiary">
-                            No notifications yet.
+                <form action="{{ route('search') }}" method="GET" class="w-full max-w-xl">
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
                         </div>
-                    @endif
+                        <input type="text" name="q"
+                            class="block w-full pl-10 pr-3 py-2 border border-zinc-800 bg-surface text-text-primary placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent text-sm transition-colors h-10 rounded-md"
+                            placeholder="Search questions...">
+                    </div>
+                </form>
+            </div>
+
+            <div class="flex items-center gap-4">
+                
+                @auth
+                <div class="relative">
+                    <button id="notification-btn" class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        
+                        @if(isset($unreadCount) && $unreadCount > 0)
+                                <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background">
+                                    {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                                </span>
+                        @endif
+                    </button>
+
+                    <div id="notification-dropdown" 
+                        class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
+                        
+                        <div class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
+                            <span class="font-bold text-text-primary text-sm">Notifications</span>
+                            @if(isset($unreadCount) && $unreadCount > 0)
+                                <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
+                            @endif
+                        </div>
+
+                        <div class="max-h-64 overflow-y-auto custom-scrollbar">
+                            @if(isset($globalNotifications) && $globalNotifications->count() > 0)
+                                @foreach($globalNotifications as $notif)
+                                    <a href="{{ route('notifications.read', $notif->id) }}" class="block px-4 py-3 border-b border-surface-highlight hover:bg-surface-highlight transition-colors {{ $notif->is_read ? 'opacity-50' : 'bg-surface-highlight/10' }}">
+                                        <p class="text-xs text-text-primary font-medium">{{ $notif->content }}</p>
+                                        <p class="text-[10px] text-text-tertiary mt-1">{{ $notif->created_at->diffForHumans() }}</p>
+                                    </a>
+                                @endforeach
+                            @else
+                                <div class="p-6 text-center text-xs text-text-tertiary">
+                                    No notifications yet.
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                @endauth
+
+                <div class="md:hidden flex items-center">
+                    <span class="text-accent font-bold">PingPong</span>
                 </div>
             </div>
-        </div>
-        @endauth
-
-        <div class="md:hidden flex items-center">
-            <span class="text-accent font-bold">PingPong</span>
-        </div>
-    </div>
-</header>
+        </header>
 
         <!-- Content Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">

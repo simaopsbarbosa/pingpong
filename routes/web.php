@@ -135,6 +135,12 @@ Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
     ->middleware('auth')
     ->name('comments.destroy');
 
+// Notifications 
+
+Route::get('/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'read'])
+    ->middleware('auth')
+    ->name('notifications.read');
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
