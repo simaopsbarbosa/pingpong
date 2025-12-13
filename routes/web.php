@@ -125,6 +125,16 @@ Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
     ->middleware('auth')
     ->name('answers.mine');
 
+// Comments
+
+Route::put('/comments/{id}', [CommentController::class, 'update'])
+    ->middleware('auth')
+    ->name('comments.update');
+
+Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('comments.destroy');
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
