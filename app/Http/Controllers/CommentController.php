@@ -82,8 +82,8 @@ class CommentController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer updated successfully!',
-                'body' => $comment->body,
+                'message' => 'Comment updated successfully!',
+                'body' => nl2br(e($comment->body)),
                 'edited_at_html' => 'Edited ' . $comment->edited_at->diffForHumans()
             ]);
         }
