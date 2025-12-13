@@ -1,7 +1,7 @@
 <li id="comment-{{ $comment->id }}" class="text-sm group border-b border-surface-highlight/50 pb-2 last:border-0 last:pb-0">
         <div id="comment-display-{{ $comment->id }}" class="flex justify-between items-start">
-                <div class="text-text-primary">
-                        {!! nl2br(e($comment->body)) !!}
+                <div class="text-text-primary"> 
+                        <span class="comment-content">{!! nl2br(e($comment->body)) !!}</span>
                         <span class="text-text-secondary mx-1">–</span>
                         <a href="{{ route('users.show', $comment->author->id) }}" class="text-accent hover:underline font-medium">
                             {{ $comment->author->display_name }}
