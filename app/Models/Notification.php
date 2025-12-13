@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
-    // Specify the table name (without 's')
+    
     protected $table = 'notification';
 
     // Disable default created_at and updated_at timestamps.
@@ -24,6 +24,8 @@ class Notification extends Model
         'content',
         'type',
         'is_read',
+        'link',
+        'created_at'
     ];
 
     /**

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
+use App\Models\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +27,19 @@ class AnswerController extends Controller
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
         $answer->save();
+
+        $owner = $question->author;
+
+        if ($owner && $owner->id !== Auth::id()) {
+            Notification::create([
+                'user_id' => $owner->id,
+                'content' => Auth::user()->display_name . ' answered to: "' . Str::limit($question->title, 30) . '"',
+                'type' => 'Answer Posted', 
+                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'is_read' => false,
+                'created_at' => now(),
+             ]);
+        }
 
         if ($request->wantsJson()) {
             $answer->load('author');

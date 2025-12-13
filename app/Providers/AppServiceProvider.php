@@ -4,9 +4,12 @@ namespace App\Providers;
 
 use App\Models\Question;
 use App\Models\User;
+use App\Models\Notification;
 use App\Policies\QuestionPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,11 +26,28 @@ class AppServiceProvider extends ServiceProvider
      * Bootstrap any application services.
      */
     public function boot(): void
-    {
+    {   
         // Register User Policy
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Question::class, QuestionPolicy::class);
         Gate::policy(\App\Models\Tag::class, \App\Policies\TagPolicy::class);
         Gate::policy(\App\Models\Answer::class, \App\Policies\AnswerPolicy::class);
+
+        View::composer('layouts.app', function ($view) {
+        if (Auth::check()) {
+    
+            $notifications = Notification::where('user_id', Auth::id())
+                ->orderBy('created_at', 'desc')
+                ->limit(10)
+                ->get();
+
+            $unreadCount = Notification::where('user_id', Auth::id())
+                ->where('is_read', false)
+                ->count();
+
+            $view->with('globalNotifications', $notifications)
+                 ->with('unreadCount', $unreadCount);
+        }
+    });
     }
 }

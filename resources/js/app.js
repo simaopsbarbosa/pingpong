@@ -1,6 +1,26 @@
 import './bootstrap';
 import './ajax';
 
+document.addEventListener('DOMContentLoaded', function() {
+    const notifBtn = document.getElementById('notification-btn');
+    const notifDropdown = document.getElementById('notification-dropdown');
+
+    if (notifBtn && notifDropdown) {
+        
+        notifBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); 
+            notifDropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
+        });
+    }
+});
+
+
 //Answer Edit
 window.toggleAnswerEdit = function (answerId) {
     const displayDiv = document.getElementById('answer-display' + answerId);
