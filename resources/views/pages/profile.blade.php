@@ -27,7 +27,36 @@
         </div>
 
         <!-- Profile Card -->
-        <x-card class="!p-8">
+        <x-card class="!p-8 relative">
+            <!-- Badges Display (Top Right) -->
+            @if($user->badges->count() > 0)
+                <div class="absolute top-6 right-6 flex flex-col items-end gap-2">
+                    <div class="flex -space-x-2">
+                        @foreach($user->badges->take(5) as $badge)
+                            <div class="group relative">
+                                <div class="w-10 h-10 rounded-full bg-accent/20 border-2 border-surface flex items-center justify-center hover:bg-accent/30 transition-all hover:scale-110 hover:z-10 cursor-pointer">
+                                    <svg class="w-5 h-5 text-accent" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                </div>
+                                <!-- Tooltip -->
+                                <div class="absolute bottom-full right-0 mb-2 hidden group-hover:block z-20">
+                                    <div class="bg-zinc-900 border border-surface-highlight rounded-lg p-3 shadow-xl min-w-[200px] max-w-[250px]">
+                                        <div class="text-sm font-semibold text-text-primary mb-1">{{ $badge->name }}</div>
+                                        <div class="text-xs text-text-secondary mb-2">{{ $badge->description }}</div>
+                                        <div class="text-xs text-text-tertiary">Earned {{ \Carbon\Carbon::parse($badge->pivot->awarded_at)->format('M d, Y') }}</div>
+                                    </div>
+                                    <div class="w-3 h-3 bg-zinc-900 border-r border-b border-surface-highlight transform rotate-45 absolute -bottom-1 right-4"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <a href="{{ route('users.badges', $user->id) }}" class="text-xs font-medium text-accent hover:text-accent-hover uppercase tracking-wide transition-colors whitespace-nowrap">
+                        All Badges ({{ $user->badges->count() }})
+                    </a>
+                </div>
+            @endif
+
             <div class="flex flex-col md:flex-row items-start gap-8">
                 <!-- Avatar -->
                 <div class="shrink-0">

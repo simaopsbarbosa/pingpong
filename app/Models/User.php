@@ -158,6 +158,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Relationship: Badges that the user has earned.
+     */
+    public function badges()
+    {
+        return $this->belongsToMany(Badge::class, 'user_badge', 'user_id', 'badge_id')
+            ->withPivot('awarded_at')
+            ->orderByPivot('awarded_at', 'desc');
+    }
+
+    /**
      * Get recent questions followed by the user.
      *
      * @return \Illuminate\Database\Eloquent\Collection

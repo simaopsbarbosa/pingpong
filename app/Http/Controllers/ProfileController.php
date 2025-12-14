@@ -24,6 +24,11 @@ class ProfileController extends Controller
             $user = Auth::user();
         }
 
+        // Eager load badges with pivot data
+        $user->load(['badges' => function ($query) {
+            $query->orderByPivot('awarded_at', 'desc');
+        }]);
+
         $answerCount = $user->answers()->count();
         $questionCount = $user->questions()->count();
 
@@ -96,5 +101,25 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')
             ->with('success', 'Profile updated successfully!');
+    }
+
+    /**
+     * Show all badges for a user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\View\View
+     */
+    public function showBadges($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Eager load badges with pivot data
+        $user->load(['badges' => function ($query) {
+            $query->orderByPivot('awarded_at', 'desc');
+        }]);
+
+        return view('pages.badges', [
+            'user' => $user,
+        ]);
     }
 }
