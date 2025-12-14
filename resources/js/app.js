@@ -18,6 +18,42 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    const userId = document.querySelector('meta[name="user-id"]')?.content;
+
+    if (userId) {
+        window.Echo.private(`users.${userId}`)
+            .listen('.notification.created', (e) => {
+                console.log("Notification received:", e);
+
+                // 1. Update Badge Count
+                const bellBtn = document.getElementById('notification-btn');
+                let badge = bellBtn.querySelector('span');
+
+                if (badge) {
+                    // Increment existing badge
+                    let count = parseInt(badge.innerText);
+                    if (isNaN(count)) count = 0; // Handle '99+' case loosely if needed
+                    badge.innerText = count + 1;
+                } else {
+                    // Create new badge if it didn't exist
+                    const newBadge = document.createElement('span');
+                    newBadge.className = "absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background";
+                    newBadge.innerText = "1";
+                    bellBtn.appendChild(newBadge);
+                }
+
+                // 2. Add Item to Dropdown
+                const listContainer = document.querySelector('#notification-dropdown .max-h-64');
+                
+                // Remove "No notifications" text if it exists
+                const emptyMsg = listContainer.querySelector('.text-center');
+                if (emptyMsg) emptyMsg.remove();
+
+                // Prepend the new notification HTML
+                listContainer.insertAdjacentHTML('afterbegin', e.html);
+            });
+    }
 });
 
 

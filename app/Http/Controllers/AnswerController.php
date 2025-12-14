@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\Notification;
+use App\Events\NotificationSend;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,7 @@ class AnswerController extends Controller
         $owner = $question->author;
 
         if ($owner && $owner->id !== Auth::id()) {
-            Notification::create([
+            $notification= Notification::create([
                 'user_id' => $owner->id,
                 'content' => Auth::user()->display_name . ' answered to: "' . Str::limit($question->title, 30) . '"',
                 'type' => 'Answer Posted', 
@@ -39,7 +40,11 @@ class AnswerController extends Controller
                 'is_read' => false,
                 'created_at' => now(),
              ]);
+
+              event(new NotificationSend($notification)); //pusher
         }
+
+
 
         if ($request->wantsJson()) {
             $answer->load('author');

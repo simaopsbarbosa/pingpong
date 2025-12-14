@@ -8,6 +8,10 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
+    @auth
+        <meta name="user-id" content="{{ Auth::id() }}">
+    @endauth
+    
     @if(config('app.env') !== 'testing')
         @if(file_exists(public_path('hot')))
             {{-- Development mode: Vite dev server running --}}
