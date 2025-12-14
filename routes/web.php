@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\VoteController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,15 @@ Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
 Route::post('/questions/{id}/follow', [FollowController::class, 'toggleQuestionFollow'])
     ->middleware('auth')
     ->name('questions.follow');
+
+// Voting
+Route::post('/questions/{id}/vote', [VoteController::class, 'voteQuestion'])
+    ->middleware('auth')
+    ->name('questions.vote');
+
+Route::post('/answers/{id}/vote', [VoteController::class, 'voteAnswer'])
+    ->middleware('auth')
+    ->name('answers.vote');
 
 // Questions
 Route::get('/me/questions', [QuestionController::class, 'myQuestions'])
