@@ -25,7 +25,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect('/me/feed');
+        $response->assertRedirect(route('home'));
 
         $this->assertDatabaseHas('users', [
             'username' => 'testuser',

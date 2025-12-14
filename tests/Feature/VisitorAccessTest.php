@@ -9,10 +9,11 @@ use Tests\TestCase;
 
 class VisitorAccessTest extends TestCase
 {
-    public function test_visitor_is_redirected_to_top_from_root()
+    public function test_visitor_can_view_home_page()
     {
         $response = $this->get('/');
-        $response->assertRedirect(route('top'));
+        $response->assertStatus(200);
+        $response->assertSee('Welcome to PingPong Q&A');
     }
 
     public function test_visitor_cannot_view_feed()

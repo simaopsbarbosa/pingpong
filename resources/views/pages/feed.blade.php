@@ -65,12 +65,7 @@
             @forelse($questions as $question)
                 @include('partials.question-card', ['question' => $question, 'showAnswerCount' => true])
             @empty
-                <div class="border border-dashed border-zinc-800 p-12 text-center">
-                    <p class="text-text-secondary mb-4">No results.</p>
-                    <x-button href="{{ route('questions.create') }}" variant="primary">
-                        Ask a Question
-                    </x-button>
-                </div>
+                <p class="text-text-secondary text-center">No questions to show.</p>
             @endforelse
         </div>
 
