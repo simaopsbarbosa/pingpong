@@ -57,10 +57,10 @@
 
                     <!-- Stats -->
                     <div class="flex gap-8 border-t border-surface-highlight pt-6">
-                        <div class="text-center">
-                            <div class="text-3xl font-bold text-accent">{{ $user->reputation }}</div>
-                            <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1">Reputation</div>
-                        </div>
+                        <a href="{{ route('users.reputation', $user->id) }}" class="text-center group">
+                            <div class="text-3xl font-bold text-accent group-hover:scale-110 transition-transform">{{ $user->reputation }}</div>
+                            <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Reputation</div>
+                        </a>
                         
                         @if(Auth::id() === $user->id)
                             <a href="{{ route('questions.mine') }}" class="text-center group">
