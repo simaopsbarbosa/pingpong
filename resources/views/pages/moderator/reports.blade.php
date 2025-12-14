@@ -49,14 +49,6 @@
         </form>
     </div>
 
-    @if(session('success'))
-        <x-alert type="success" :message="session('success')" />
-    @endif
-
-    @if(session('error'))
-        <x-alert type="error" :message="session('error')" />
-    @endif
-
     <div class="space-y-4">
         @forelse($cases as $case)
             <div class="bg-surface border border-surface-highlight rounded-lg hover:border-accent/30 transition-colors p-4">
