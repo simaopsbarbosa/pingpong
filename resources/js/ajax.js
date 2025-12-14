@@ -377,7 +377,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         // Update the display div
                         const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
                         if(textContainer) textContainer.innerHTML = data.body;
-                        const timeSpan = document.querySelector(`#comment-display-${commentId} .text-text-tertiary`);
+                        
+                        const timeSpan = document.querySelector(`#comment-display-${commentId} .comment-timestamp`);
                         
                         if (timeSpan && data.edited_at_html) {
                             // Update the text to show the new time and "Edited" status
