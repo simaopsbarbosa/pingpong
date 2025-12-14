@@ -61,6 +61,12 @@ class VoteController extends Controller
             return response()->json(['error' => $errorMessage], 403);
         }
 
+        // Check if user has enough reputation to downvote
+        $user = Auth::user();
+        if (!$request->is_positive && $user->reputation < 50) {
+            return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
+        }
+        
         $NotifyReceiver=false;
 
         try {
@@ -77,7 +83,12 @@ class VoteController extends Controller
                         ->where($foreignKey, $id)
                         ->delete();
                 } else {
-                    // If clicking opposite vote type, update the vote
+                    // If clicking opposite vote type, check reputation for downvote
+                    if (!$request->is_positive && $user->reputation < 50) {
+                        DB::rollBack();
+                        return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
+                    }
+                    // Update the vote
                     $voteClass::where('user_id', $userId)
                         ->where($foreignKey, $id)
                         ->update(['is_positive' => $request->is_positive]);

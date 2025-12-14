@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Helper to show toast/notification messages
     function showMessage(message, type = 'success') {
         const toast = document.createElement('div');
-        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500`;
+        toast.className = `fixed top-20 left-1/2 -translate-x-1/2 px-6 py-3 shadow-lg text-white z-50 ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500 max-w-md text-center`;
         toast.textContent = message;
         document.body.appendChild(toast);
         setTimeout(() => {
