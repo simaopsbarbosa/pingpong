@@ -35,14 +35,14 @@
                         </div>
                     </div>
                     <div class="bg-surface-highlight/20 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-surface-highlight">
-                        <button type="submit"
-                            class="inline-flex w-full justify-center bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto uppercase tracking-wide transition-colors">
+                        <x-button type="submit" variant="danger"
+                            class="w-full sm:ml-3 sm:w-auto">
                             Submit Report
-                        </button>
-                        <button type="button" onclick="closeReportModal()"
-                            class="mt-3 inline-flex w-full justify-center bg-transparent px-3 py-2 text-sm font-semibold text-text-primary shadow-sm ring-1 ring-inset ring-surface-highlight hover:bg-surface-highlight sm:mt-0 sm:w-auto uppercase tracking-wide transition-colors">
+                        </x-button>
+                        <x-button type="button" onclick="closeReportModal()" variant="secondary"
+                            class="mt-3 w-full sm:mt-0 sm:w-auto">
                             Cancel
-                        </button>
+                        </x-button>
                     </div>
                 </form>
             </div>
