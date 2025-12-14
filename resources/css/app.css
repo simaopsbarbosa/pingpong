@@ -26,6 +26,11 @@
     border-radius: 0 !important;
 }
 
+/* Exception for rounded elements */
+.rounded-full {
+    border-radius: 9999px !important;
+}
+
 body {
     @apply bg-background text-text-primary font-sans antialiased;
 }
