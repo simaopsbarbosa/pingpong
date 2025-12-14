@@ -68,4 +68,38 @@ class Question extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    /**
+     * Relationship: Question has many votes.
+     */
+    public function votes()
+    {
+        return $this->hasMany(QuestionVote::class);
+    }
+
+    /**
+     * Get the vote score (upvotes - downvotes).
+     */
+    public function getVoteScoreAttribute()
+    {
+        $upvotes = $this->votes()->where('is_positive', true)->count();
+        $downvotes = $this->votes()->where('is_positive', false)->count();
+        return $upvotes - $downvotes;
+    }
+
+    /**
+     * Get the total number of votes.
+     */
+    public function getTotalVotesAttribute()
+    {
+        return $this->votes()->count();
+    }
+
+    /**
+     * Check if a user has voted on this question.
+     */
+    public function userVote($userId)
+    {
+        return $this->votes()->where('user_id', $userId)->first();
+    }
 }

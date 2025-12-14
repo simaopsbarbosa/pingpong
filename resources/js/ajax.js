@@ -377,7 +377,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         // Update the display div
                         const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
                         if(textContainer) textContainer.innerHTML = data.body;
-                        const timeSpan = document.querySelector(`#comment-display-${commentId} .text-text-tertiary`);
+                        
+                        const timeSpan = document.querySelector(`#comment-display-${commentId} .comment-timestamp`);
                         
                         if (timeSpan && data.edited_at_html) {
                             // Update the text to show the new time and "Edited" status
@@ -437,4 +438,104 @@ document.addEventListener('DOMContentLoaded', function () {
         attachAnswerListeners(answersList);
     }
 
+    // Handle Voting
+    document.querySelectorAll('[data-vote-type]').forEach(voteContainer => {
+        const voteType = voteContainer.dataset.voteType;
+        const voteId = voteContainer.dataset.voteId;
+        const voteButtons = voteContainer.querySelectorAll('.vote-btn');
+        const voteScoreElement = voteContainer.querySelector('.vote-score');
+
+        voteButtons.forEach(button => {
+            button.addEventListener('click', async function (e) {
+                e.preventDefault();
+                
+                // Add click animation
+                button.style.transform = 'scale(0.85)';
+                setTimeout(() => {
+                    button.style.transform = 'scale(1)';
+                }, 150);
+                
+                // Check if user is logged in
+                if (!document.querySelector('meta[name="csrf-token"]')) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const isPositive = button.dataset.votePositive === 'true';
+                const url = `/${voteType}s/${voteId}/vote`;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ is_positive: isPositive })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
+
+                    if (data.error) {
+                        showMessage(data.error, 'error');
+                        return;
+                    }
+
+                    if (data.success) {
+                        // Update vote score
+                        voteScoreElement.textContent = data.vote_score;
+                        
+                        // Update total votes
+                        const voteTotalElement = voteContainer.querySelector('.vote-total');
+                        if (voteTotalElement) {
+                            voteTotalElement.textContent = `${data.total_votes} votes`;
+                        }
+
+                        // Update button states
+                        const upvoteBtn = voteContainer.querySelector('.upvote');
+                        const downvoteBtn = voteContainer.querySelector('.downvote');
+
+                        // Add no-hover to prevent blue color while still hovering
+                        button.classList.add('no-hover');
+
+                        // Set up one-time mouseleave event to remove no-hover
+                        const handleMouseLeave = () => {
+                            const handleMouseEnter = () => {
+                                button.classList.remove('no-hover');
+                                button.removeEventListener('mouseenter', handleMouseEnter);
+                            };
+                            button.addEventListener('mouseenter', handleMouseEnter, { once: true });
+                            button.removeEventListener('mouseleave', handleMouseLeave);
+                        };
+                        button.addEventListener('mouseleave', handleMouseLeave, { once: true });
+
+                        if (data.user_vote) {
+                            if (data.user_vote.is_positive) {
+                                upvoteBtn.classList.remove('text-text-secondary', 'text-red-500', 'text-blue-500');
+                                upvoteBtn.classList.add('text-green-500');
+                                downvoteBtn.classList.remove('text-red-500', 'text-green-500', 'text-blue-500');
+                                downvoteBtn.classList.add('text-text-secondary');
+                            } else {
+                                downvoteBtn.classList.remove('text-text-secondary', 'text-green-500', 'text-blue-500');
+                                downvoteBtn.classList.add('text-red-500');
+                                upvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                                upvoteBtn.classList.add('text-text-secondary');
+                            }
+                        } else {
+                            // No vote - reset both
+                            upvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                            upvoteBtn.classList.add('text-text-secondary');
+                            downvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                            downvoteBtn.classList.add('text-text-secondary');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('An error occurred', 'error');
+                }
+            });
+        });
+    });
 });

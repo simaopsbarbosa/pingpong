@@ -97,4 +97,29 @@ class ProfileController extends Controller
         return redirect()->route('profile')
             ->with('success', 'Profile updated successfully!');
     }
+
+    /**
+     * Delete the user's account.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function destroy(Request $request)
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        // Logout first
+        Auth::logout();
+
+        // Delete user (cascade set null in DB will handle content)
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/')->with('success', 'Your account has been deleted.');
+    }
 }

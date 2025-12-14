@@ -14,18 +14,36 @@
         <x-card>
             <!-- Header -->
             <div class="flex items-start gap-4 mb-8">
-                <div class="shrink-0">
-                    @if($question->author && $question->author->avatar_url)
-                        <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
-                            class="w-12 h-12 border border-surface-highlight object-cover">
-                    @else
-                        <div
-                            class="w-12 h-12 bg-surface-highlight flex items-center justify-center text-accent font-bold text-lg border border-surface-highlight">
-                            {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
-                        </div>
-                    @endif
+                <div class="flex flex-col">
+                    <div class="shrink-0">
+                        @if($question->author && $question->author->avatar_url)
+                            <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
+                                class="w-12 h-12 border border-surface-highlight object-cover">
+                        @else
+                            <div
+                                class="w-12 h-12 bg-surface-highlight flex items-center justify-center text-accent font-bold text-lg border border-surface-highlight">
+                                {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
+                            </div>
+                        @endif
+                    </div>
+                    @php
+                        $userVote = Auth::check() ? $question->userVote(Auth::id()) : null;
+                    @endphp
+                    <div class="flex flex-col items-center mt-2 w-12" data-vote-type="question" data-vote-id="{{ $question->id }}">
+                        <button class="vote-btn upvote {{ $userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                            </svg>
+                        </button>
+                        <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
+                        <button class="vote-btn downvote {{ $userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        <span class="text-xs text-text-tertiary vote-total">{{ $question->total_votes }} votes</span>
+                    </div>
                 </div>
-
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2">
                         <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
