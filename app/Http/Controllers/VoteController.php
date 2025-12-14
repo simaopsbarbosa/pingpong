@@ -17,64 +17,7 @@ class VoteController extends Controller
      */
     public function voteQuestion(Request $request, $id)
     {
-        $request->validate([
-            'is_positive' => 'required|boolean',
-        ]);
-
-        $question = Question::findOrFail($id);
-        $userId = Auth::id();
-
-        // Check if user is trying to vote on their own question
-        if ($question->author_id === $userId) {
-            return response()->json(['error' => 'You cannot vote on your own question'], 403);
-        }
-
-        try {
-            DB::beginTransaction();
-
-            $existingVote = QuestionVote::where('user_id', $userId)
-                ->where('question_id', $id)
-                ->first();
-
-            if ($existingVote) {
-                // If clicking the same vote type, remove the vote
-                if ((bool)$existingVote->is_positive === (bool)$request->is_positive) {
-                    QuestionVote::where('user_id', $userId)
-                        ->where('question_id', $id)
-                        ->delete();
-                } else {
-                    // If clicking opposite vote type, update the vote
-                    QuestionVote::where('user_id', $userId)
-                        ->where('question_id', $id)
-                        ->update(['is_positive' => $request->is_positive]);
-                }
-            } else {
-                // Create new vote
-                QuestionVote::create([
-                    'user_id' => $userId,
-                    'question_id' => $id,
-                    'is_positive' => $request->is_positive,
-                ]);
-            }
-
-            DB::commit();
-
-            // Calculate new vote score and total votes
-            $freshQuestion = $question->fresh();
-            $voteScore = $freshQuestion->vote_score;
-            $totalVotes = $freshQuestion->total_votes;
-
-            return response()->json([
-                'success' => true,
-                'vote_score' => $voteScore,
-                'total_votes' => $totalVotes,
-                'user_vote' => $freshQuestion->userVote($userId),
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+        return $this->handleVote($request, $id, 'question');
     }
 
     /**
@@ -82,42 +25,64 @@ class VoteController extends Controller
      */
     public function voteAnswer(Request $request, $id)
     {
+        return $this->handleVote($request, $id, 'answer');
+    }
+
+    /**
+     * Handle voting logic for both questions and answers.
+     */
+    private function handleVote(Request $request, $id, string $type)
+    {
         $request->validate([
             'is_positive' => 'required|boolean',
         ]);
 
-        $answer = Answer::findOrFail($id);
         $userId = Auth::id();
 
-        // Check if user is trying to vote on their own answer
-        if ($answer->author_id === $userId) {
-            return response()->json(['error' => 'You cannot vote on your own answer'], 403);
+        // Get the model and vote class based on type
+        if ($type === 'question') {
+            $model = Question::findOrFail($id);
+            $voteClass = QuestionVote::class;
+            $foreignKey = 'question_id';
+            $authorKey = 'author_id';
+            $errorMessage = 'You cannot vote on your own question';
+        } else {
+            $model = Answer::findOrFail($id);
+            $voteClass = AnswerVote::class;
+            $foreignKey = 'answer_id';
+            $authorKey = 'author_id';
+            $errorMessage = 'You cannot vote on your own answer';
+        }
+
+        // Check if user is trying to vote on their own content
+        if ($model->$authorKey === $userId) {
+            return response()->json(['error' => $errorMessage], 403);
         }
 
         try {
             DB::beginTransaction();
 
-            $existingVote = AnswerVote::where('user_id', $userId)
-                ->where('answer_id', $id)
+            $existingVote = $voteClass::where('user_id', $userId)
+                ->where($foreignKey, $id)
                 ->first();
 
             if ($existingVote) {
                 // If clicking the same vote type, remove the vote
                 if ((bool)$existingVote->is_positive === (bool)$request->is_positive) {
-                    AnswerVote::where('user_id', $userId)
-                        ->where('answer_id', $id)
+                    $voteClass::where('user_id', $userId)
+                        ->where($foreignKey, $id)
                         ->delete();
                 } else {
                     // If clicking opposite vote type, update the vote
-                    AnswerVote::where('user_id', $userId)
-                        ->where('answer_id', $id)
+                    $voteClass::where('user_id', $userId)
+                        ->where($foreignKey, $id)
                         ->update(['is_positive' => $request->is_positive]);
                 }
             } else {
                 // Create new vote
-                AnswerVote::create([
+                $voteClass::create([
                     'user_id' => $userId,
-                    'answer_id' => $id,
+                    $foreignKey => $id,
                     'is_positive' => $request->is_positive,
                 ]);
             }
@@ -125,15 +90,15 @@ class VoteController extends Controller
             DB::commit();
 
             // Calculate new vote score and total votes
-            $freshAnswer = $answer->fresh();
-            $voteScore = $freshAnswer->vote_score;
-            $totalVotes = $freshAnswer->total_votes;
+            $freshModel = $model->fresh();
+            $voteScore = $freshModel->vote_score;
+            $totalVotes = $freshModel->total_votes;
 
             return response()->json([
                 'success' => true,
                 'vote_score' => $voteScore,
                 'total_votes' => $totalVotes,
-                'user_vote' => $freshAnswer->userVote($userId),
+                'user_vote' => $freshModel->userVote($userId),
             ]);
 
         } catch (\Exception $e) {
