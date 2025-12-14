@@ -84,7 +84,11 @@
                                     <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
                                         <span>Asked by 
                                             <span class="font-medium text-text-primary">
-                                                {{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}
+                                                @if($result->author)
+                                                    {{ $result->author->display_name ?? $result->author->username }}
+                                                @else
+                                                    <span class="text-text-tertiary">[deleted]</span>
+                                                @endif
                                             </span>
                                         </span>
                                         <span class="mx-2">•</span>
@@ -131,7 +135,11 @@
                                     <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
                                         <span>Answered by 
                                             <span class="font-medium text-text-primary">
-                                                {{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}
+                                                @if($result->author)
+                                                    {{ $result->author->display_name ?? $result->author->username }}
+                                                @else
+                                                    <span class="text-text-tertiary">[deleted]</span>
+                                                @endif
                                             </span>
                                         </span>
                                         <span class="mx-2">•</span>

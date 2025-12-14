@@ -126,8 +126,13 @@
                             <div class="flex justify-between md:block">
                                 <span class="text-xs text-text-tertiary block uppercase tracking-wider">Reported User</span>
                                 <div class="flex items-center gap-2">
-                                    <span
-                                        class="font-medium text-red-400">{{ $case->reported_user->username ?? 'Unknown' }}</span>
+                                    <span class="font-medium text-red-400">
+                                        @if($case->reported_user)
+                                            {{ $case->reported_user->username }}
+                                        @else
+                                            [deleted]
+                                        @endif
+                                    </span>
                                     @if($case->reported_user)
                                         <span class="bg-surface-highlight text-text-secondary text-xs px-1.5 py-0.5 rounded"
                                             title="Reputation Score">{{ $case->reported_user->reputation }} Rep</span>

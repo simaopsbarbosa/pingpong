@@ -151,6 +151,10 @@ Route::put('/me/profile', [ProfileController::class, 'update'])
     ->middleware('auth')
     ->name('profile.update');
 
+Route::delete('/me/profile', [ProfileController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('profile.destroy');
+
 // Authentication
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');

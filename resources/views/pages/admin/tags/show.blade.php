@@ -126,7 +126,7 @@
                             {{ $question->title }}
                         </a>
                         <div class="text-sm text-text-tertiary mt-1">
-                            by {{ $question->author->username ?? 'Unknown' }} 
+                            by {{ $question->author?->username ?? '[deleted]' }} 
                             • {{ $question->created_at->diffForHumans() }}
                         </div>
                     </div>
