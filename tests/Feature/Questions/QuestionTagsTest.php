@@ -285,6 +285,9 @@ class QuestionTagsTest extends TestCase
         $tag = Tag::first();
         $question->tags()->attach($tag->id);
 
+        // Ensure user follows the tag so it appears in the feed
+        $this->user->followedTags()->syncWithoutDetaching([$tag->id]);
+
         $response = $this->actingAs($this->user)->get(route('feed'));
 
         $response->assertStatus(200);

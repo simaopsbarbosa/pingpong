@@ -16,6 +16,9 @@ class QuestionTest extends TestCase
         $user = User::factory()->create();
         $question = Question::factory()->create();
 
+        // User must follow the question or a tag to see it in feed
+        $user->followedQuestions()->attach($question->id);
+
         $response = $this->actingAs($user)->get(route('feed'));
 
         $response->assertStatus(200);
@@ -26,6 +29,9 @@ class QuestionTest extends TestCase
     {
         $user = User::factory()->create();
         $question = Question::factory()->create();
+
+        // User must follow the question to see it in feed
+        $user->followedQuestions()->attach($question->id);
 
         // Create an attachment for the question
         $attachment = new Attachment;

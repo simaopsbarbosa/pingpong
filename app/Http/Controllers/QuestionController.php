@@ -82,8 +82,9 @@ class QuestionController extends Controller
                 $followedTagIds = $user->followedTags()->pluck('tag.id');
                 $followedQuestionIds = $user->followedQuestions()->pluck('question.id');
 
-                // If user follows nothing, show all (no filter applied)
+                // If user follows nothing, show nothing (feed should be empty)
                 if ($followedTagIds->isEmpty() && $followedQuestionIds->isEmpty()) {
+                    $q->whereRaw('1 = 0');
                     return;
                 }
 
