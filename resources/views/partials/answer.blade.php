@@ -40,25 +40,35 @@
             {!! nl2br(e($answer->body)) !!}
         </div>
 
-            @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
+        @auth
             <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
-                <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
-                    class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
-                    Edit
-                </button>
-
-                <form action="{{ route('answers.destroy', $answer->id) }}" method="POST"
-                    class="ajax-delete-answer inline-flex" data-answer-id="{{ $answer->id }}"
-                    onsubmit="return confirm('Delete this answer permanently?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit"
-                        class="text-xs font-medium text-red-500 hover:text-red-400 transition-colors uppercase tracking-wide">
-                        Delete
+                @if(Auth::id() !== $answer->author_id)
+                    <button type="button" 
+                        onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
+                        class="text-xs font-medium text-text-secondary hover:text-red-500 transition-colors uppercase tracking-wide">
+                        Report
                     </button>
-                </form>
+                @endif
+
+                @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
+                    <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
+                        class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
+                        Edit
+                    </button>
+
+                    <form action="{{ route('answers.destroy', $answer->id) }}" method="POST"
+                        class="ajax-delete-answer inline-flex" data-answer-id="{{ $answer->id }}"
+                        onsubmit="return confirm('Delete this answer permanently?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            class="text-xs font-medium text-red-500 hover:text-red-400 transition-colors uppercase tracking-wide">
+                            Delete
+                        </button>
+                    </form>
+                @endif
             </div>
-        @endif
+        @endauth
     </div>
 
         @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())

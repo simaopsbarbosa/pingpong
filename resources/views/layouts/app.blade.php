@@ -251,6 +251,10 @@
 
     </div>
 
+    @auth
+        <x-report-modal />
+    @endauth
+
 </body>
 
 </html>
