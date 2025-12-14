@@ -7,7 +7,7 @@
         {{-- Main Content Column --}}
         <div class="flex-1 space-y-8">
             {{-- Welcome / Hero --}}
-            <div class="border-b border-surface-highlight pb-6 pt-4 md:pt-8">
+            <div class="border-b border-surface-highlight pb-6">
                 @php
                     $hour = date('H');
                     $greeting = $hour < 12 ? 'Good Morning' : ($hour < 18 ? 'Good Afternoon' : 'Good Evening');

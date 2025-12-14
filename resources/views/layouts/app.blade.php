@@ -250,7 +250,7 @@
         </header>
 
         <!-- Content Scrollable Area -->
-        <main class="flex-1 overflow-y-auto px-4 md:px-8 pb-4 md:pb-8 custom-scrollbar">
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
                 @yield('content')
             </div>
