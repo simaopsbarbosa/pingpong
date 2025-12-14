@@ -14,11 +14,12 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\VoteController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::redirect('/', '/top');
+Route::get('/', [QuestionController::class, 'home'])->name('home');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
@@ -58,6 +59,15 @@ Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
 Route::post('/questions/{id}/follow', [FollowController::class, 'toggleQuestionFollow'])
     ->middleware('auth')
     ->name('questions.follow');
+
+// Voting
+Route::post('/questions/{id}/vote', [VoteController::class, 'voteQuestion'])
+    ->middleware('auth')
+    ->name('questions.vote');
+
+Route::post('/answers/{id}/vote', [VoteController::class, 'voteAnswer'])
+    ->middleware('auth')
+    ->name('answers.vote');
 
 // Questions
 Route::get('/me/questions', [QuestionController::class, 'myQuestions'])
@@ -158,6 +168,10 @@ Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
 Route::put('/me/profile', [ProfileController::class, 'update'])
     ->middleware('auth')
     ->name('profile.update');
+
+Route::delete('/me/profile', [ProfileController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('profile.destroy');
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {

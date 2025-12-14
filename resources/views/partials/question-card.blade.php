@@ -2,15 +2,23 @@
     <div class="flex items-start gap-4">
         <!-- Author Avatar -->
         <div class="shrink-0">
+            <div class="flex flex-col items-center gap-2">
             @if($question->author && $question->author->avatar_url)
                 <img src="{{ $question->author->avatar_url }}" alt="{{ $question->author->username }}"
-                    class="w-10 h-10 border border-surface-highlight object-cover">
+                class="w-10 h-10 border border-surface-highlight object-cover">
             @else
                 <div
-                    class="w-10 h-10 bg-surface-highlight flex items-center justify-center text-accent font-bold text-sm border border-surface-highlight">
-                    {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
+                class="w-10 h-10 bg-surface-highlight flex items-center justify-center text-accent font-bold text-sm border border-surface-highlight">
+                {{ $question->author ? strtoupper(substr($question->author->username, 0, 1)) : '?' }}
                 </div>
             @endif
+            
+            <!-- Vote Score and Count -->
+            <div class="flex flex-col items-center">
+                <span class="text-sm font-semibold text-text-primary">{{ $question->vote_score }}</span>
+                <span class="text-[10px] text-text-tertiary">{{ $question->total_votes }} votes</span>
+            </div>
+            </div>
         </div>
 
         <!-- Content -->

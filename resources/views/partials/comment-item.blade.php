@@ -4,13 +4,17 @@
         <div class="text-text-primary">
             <span class="comment-content">{!! nl2br(e($comment->body)) !!}</span>
             <span class="text-text-secondary mx-1">–</span>
-            <a href="{{ route('users.show', $comment->author->id) }}" class="text-accent hover:underline font-medium">
-                {{ $comment->author->display_name }}
-            </a>
-            @if($comment->edited_at && $comment->edited_at->ne($comment->created_at))
-                <span class="text-text-tertiary pl-2">Edited {{ $comment->edited_at->diffForHumans() }}</span>
+            @if($comment->author)
+                <a href="{{ route('users.show', $comment->author->id) }}" class="text-accent hover:underline font-medium">
+                    {{ $comment->author->display_name }}
+                </a>
             @else
-                <span class="text-text-tertiary pl-2">Created {{ $comment->created_at->diffForHumans() }}</span>
+                <span class="text-text-tertiary font-medium italic">[deleted]</span>
+            @endif
+            @if($comment->edited_at && $comment->edited_at->ne($comment->created_at))
+                <span class="text-text-tertiary pl-2 comment-timestamp">Edited {{ $comment->edited_at->diffForHumans() }}</span>
+            @else
+                <span class="text-text-tertiary pl-2 comment-timestamp">Created {{ $comment->created_at->diffForHumans() }}</span>
             @endif
         </div>
         @auth
