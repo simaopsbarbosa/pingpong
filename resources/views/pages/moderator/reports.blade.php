@@ -50,15 +50,11 @@
     </div>
 
     @if(session('success'))
-        <div class="bg-blue-900/20 border border-blue-500/50 text-blue-400 px-4 py-3 rounded relative mb-4" role="alert">
-            <span class="block sm:inline">{{ session('success') }}</span>
-        </div>
+        <x-alert type="success" :message="session('success')" />
     @endif
 
     @if(session('error'))
-        <div class="bg-red-900/20 border border-red-500/50 text-red-400 px-4 py-3 rounded relative mb-4" role="alert">
-            <span class="block sm:inline">{{ session('error') }}</span>
-        </div>
+        <x-alert type="error" :message="session('error')" />
     @endif
 
     <div class="space-y-4">
