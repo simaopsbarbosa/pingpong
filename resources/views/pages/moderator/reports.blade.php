@@ -55,6 +55,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="bg-red-900/20 border border-red-500/50 text-red-400 px-4 py-3 rounded relative mb-4" role="alert">
+            <span class="block sm:inline">{{ session('error') }}</span>
+        </div>
+    @endif
+
     <div class="space-y-4">
         @forelse($cases as $case)
             <div class="bg-surface border border-surface-highlight rounded-lg hover:border-accent/30 transition-colors p-4">
