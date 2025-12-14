@@ -122,6 +122,62 @@
                 </a>
             </div>
         </form>
+
+        <!-- Danger Zone -->
+        <div class="bg-red-900/10 border border-red-900/30 rounded-lg p-6 mt-8">
+            <h3 class="text-xl font-semibold text-red-400 mb-4">Danger Zone</h3>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <p class="font-medium text-text-primary">Delete Account</p>
+                    <p class="text-sm text-text-secondary">Permanently delete your account and all your data. This action cannot be undone.</p>
+                </div>
+                
+                <button type="button" onclick="document.getElementById('delete-account-modal').classList.remove('hidden')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition-colors font-medium">
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div id="delete-account-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 {{ $errors->userDeletion->isNotEmpty() ? '' : 'hidden' }}">
+        <div class="bg-surface border border-surface-highlight rounded-lg p-6 w-full max-w-md mx-4 shadow-xl">
+            <h3 class="text-xl font-bold text-text-primary mb-4">Are you sure you want to delete your account?</h3>
+            <p class="text-text-secondary mb-6">
+                Once your account is deleted, all of your resources and data will be permanently deleted. 
+                Your content (questions, answers, comments) will remain but will be anonymized.
+                Please enter your password to confirm you would like to permanently delete your account.
+            </p>
+
+            <form method="POST" action="{{ route('profile.destroy') }}">
+                @csrf
+                @method('DELETE')
+
+                <div class="mb-6">
+                    <label for="password" class="sr-only">Password</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        class="w-full border-surface-highlight bg-background text-text-primary p-2 border rounded focus:ring-1 focus:ring-accent focus:border-accent"
+                        placeholder="Password"
+                        required
+                    >
+                    @if($errors->userDeletion->has('password'))
+                        <span class="text-red-400 text-sm mt-1 block">{{ $errors->userDeletion->first('password') }}</span>
+                    @endif
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="document.getElementById('delete-account-modal').classList.add('hidden')" class="px-4 py-2 text-text-secondary hover:text-text-primary hover:underline transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition-colors font-medium">
+                        Delete Account
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     @push('scripts')
