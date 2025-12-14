@@ -57,7 +57,7 @@ class QuestionTest extends TestCase
             'body' => 'This is the body of the new question.',
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
         $this->assertDatabaseHas('question', [
             'title' => 'New Question',
             'author_id' => $user->id,
@@ -76,7 +76,7 @@ class QuestionTest extends TestCase
             'attachment' => $file,
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
 
         $question = Question::where('title', 'Question with Image')->first();
         $this->assertNotNull($question);
@@ -135,7 +135,7 @@ class QuestionTest extends TestCase
 
         $response = $this->actingAs($user)->delete(route('questions.destroy', $question->id));
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
         $this->assertDatabaseMissing('question', ['id' => $question->id]);
         $this->assertDatabaseMissing('attachment', ['id' => $attachment->id]);
         $this->assertFalse(Storage::disk('public')->exists($path));

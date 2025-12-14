@@ -175,7 +175,7 @@ class QuestionController extends Controller
             }
         });
 
-        return redirect()->route('feed')->with('success', 'Question posted successfully!');
+        return redirect()->route('home')->with('success', 'Question posted successfully!');
     }
 
     /**
@@ -276,11 +276,11 @@ class QuestionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Question deleted successfully.',
-                'redirect' => route('feed'),
+                'redirect' => route('home'),
             ]);
         }
 
-        return redirect()->route('feed')->with('success', 'Question deleted successfully.');
+        return redirect()->route('home')->with('success', 'Question deleted successfully.');
     }
 
     /*
