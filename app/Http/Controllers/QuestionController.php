@@ -25,11 +25,14 @@ class QuestionController extends Controller
     public function home()
     {
         $feedQuestions = null;
+        $followedTags = null;
 
         if (Auth::check()) {
+            $user = Auth::user();
             $feedQuestions = $this->getFeedQuery()
                 ->take(5)
                 ->get();
+            $followedTags = $user->getFollowedTagsWithStats();
         }
 
         $topQuestions = Question::with(['author', 'tags'])
@@ -50,7 +53,7 @@ class QuestionController extends Controller
             ->take(10)
             ->get();
 
-        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions'));
+        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
     }
 
     /**
