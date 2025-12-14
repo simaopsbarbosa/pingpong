@@ -19,12 +19,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div class="bg-blue-900/20 border-l-4 border-blue-500 p-4">
-        <p class="text-blue-400">{{ session('success') }}</p>
-    </div>
-    @endif
-
     <div class="bg-surface border border-surface-highlight rounded-lg p-6">
         <!-- Search Bar -->
         <div class="mb-6">
