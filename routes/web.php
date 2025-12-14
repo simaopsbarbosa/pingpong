@@ -18,7 +18,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::redirect('/', '/top');
+Route::get('/', [QuestionController::class, 'home'])->name('home');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
