@@ -38,6 +38,7 @@
                     <option value="All" {{ request('type') == 'All' ? 'selected' : '' }}>All Types</option>
                     <option value="Question" {{ request('type') == 'Question' ? 'selected' : '' }}>Question</option>
                     <option value="Answer" {{ request('type') == 'Answer' ? 'selected' : '' }}>Answer</option>
+                    <option value="Comment" {{ request('type') == 'Comment' ? 'selected' : '' }}>Comment</option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-tertiary">
                     <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -89,6 +90,14 @@
                                     <span class="text-text-tertiary text-sm">on question <a
                                             href="{{ route('questions.show', $case->content->question_id) }}"
                                             class="hover:underline hover:text-accent">{{ $case->content->question->title ?? '...' }}</a></span>
+                                @elseif($case->type === 'comment')
+                                    <span
+                                        class="bg-blue-900/30 text-blue-400 py-0.5 px-2 rounded text-xs font-semibold">Comment</span>
+                                    @if($case->content->question_id)
+                                         <span class="text-text-tertiary text-sm">on question <a href="{{ route('questions.show', $case->content->question_id) }}" class="hover:underline hover:text-accent">{{ $case->content->question->title ?? '...' }}</a></span>
+                                    @elseif($case->content->answer_id)
+                                         <span class="text-text-tertiary text-sm">on answer in <a href="{{ route('questions.show', $case->content->answer->question_id) }}" class="hover:underline hover:text-accent">{{ $case->content->answer->question->title ?? '...' }}</a></span>
+                                    @endif
                                 @else
                                     <span class="bg-surface-highlight text-text-tertiary py-0.5 px-2 rounded text-xs font-semibold">Unknown</span>
                                 @endif
@@ -105,6 +114,15 @@
                                 <a href="{{ route('questions.show', $case->content_id) }}"
                                     class="text-xs text-accent hover:underline mt-1 inline-block" target="_blank">View Question
                                     &rarr;</a>
+                            @elseif($case->type === 'comment')
+                                <div class="text-sm text-text-secondary italic border-l-2 border-surface-highlight pl-3 mt-1">
+                                    "{{ \Illuminate\Support\Str::limit($case->content->body ?? '', 150) }}"
+                                </div>
+                                @if($case->content->question_id)
+                                    <a href="{{ route('questions.show', $case->content->question_id) }}#comment-{{ $case->content_id }}" class="text-xs text-accent hover:underline mt-1 inline-block" target="_blank">View Comment &rarr;</a>
+                                @elseif($case->content->answer_id)
+                                     <a href="{{ route('questions.show', $case->content->answer->question_id) }}#comment-{{ $case->content_id }}" class="text-xs text-accent hover:underline mt-1 inline-block" target="_blank">View Comment &rarr;</a>
+                                @endif
                             @endif
                         </div>
 
