@@ -66,6 +66,19 @@ class QuestionController extends Controller
     }
 
     /**
+     * Display the most recent questions.
+     */
+    public function recent()
+    {
+        $questions = Question::with(['author', 'tags'])
+            ->withCount(['attachments', 'answers'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        return view('pages.recent', compact('questions'));
+    }
+
+    /**
      * Display the current user's questions.
      */
     public function myQuestions()
