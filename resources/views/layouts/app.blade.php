@@ -231,7 +231,7 @@
                         </svg>
                         Ask Question
                     </a>
-                    @auth
+                    
                 <div class="relative">
                     <button id="notification-btn" class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -283,6 +283,7 @@
                 <span class="md:hidden text-accent font-bold">PingPong</span>
             </div>
         </header>
+
 
         <!-- Content Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
