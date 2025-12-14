@@ -116,4 +116,30 @@ class ReportContentTest extends TestCase
         // Count should be 1 (seed)
         $this->assertDatabaseCount('report', 1);
     }
+
+    public function test_user_cannot_report_own_content()
+    {
+        $user = User::factory()->create();
+        
+        // Test own question
+        $question = Question::factory()->create(['author_id' => $user->id]);
+        $response = $this->actingAs($user)
+            ->post(route('questions.report', $question->id), ['reason' => 'Self report']);
+        $response->assertSessionHas('error', 'You cannot report your own content.');
+        
+        // Test own answer
+        $answer = Answer::factory()->create(['author_id' => $user->id]);
+        $response = $this->actingAs($user)
+            ->post(route('answers.report', $answer->id), ['reason' => 'Self report']);
+        $response->assertSessionHas('error', 'You cannot report your own content.');
+
+        // Test own comment
+        $comment = Comment::factory()->create(['author_id' => $user->id]);
+        $response = $this->actingAs($user)
+            ->post(route('comments.report', $comment->id), ['reason' => 'Self report']);
+        $response->assertSessionHas('error', 'You cannot report your own content.');
+
+        // Ensure no reports were created (excluding seed)
+        $this->assertDatabaseCount('report', 1); 
+    }
 }

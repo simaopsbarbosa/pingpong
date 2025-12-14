@@ -28,6 +28,10 @@ class ReportController extends Controller
 
     protected function createReport(Request $request, string $column, int $id, ?int $reportedUserId)
     {
+        if ($reportedUserId === Auth::id()) {
+            return back()->with('error', 'You cannot report your own content.');
+        }
+
         $request->validate([
             'reason' => 'required|string|max:1000',
         ]);
