@@ -6,8 +6,11 @@
     <div class="max-w-4xl mx-auto space-y-6">
         <div class="flex items-center justify-between">
             <h2 class="text-3xl font-bold text-text-primary">My Answers</h2>
-            <a href="{{ route('profile') }}" class="text-accent hover:underline">
-                ← Back to Profile
+            <a href="{{ route('profile') }}" class="text-accent hover:text-accent-hover transition-colors flex items-center gap-2" title="Back to Profile">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span class="text-sm font-medium">Back to Profile</span>
             </a>
         </div>
 

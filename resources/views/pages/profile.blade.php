@@ -12,13 +12,24 @@
         @endif
 
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-bold text-text-primary tracking-tight">
-                @if(Auth::id() === $user->id)
-                    My Profile
-                @else
-                    {{ $user->display_name }}'s Profile
+            <div class="flex items-center gap-3">
+                @if(Auth::id() !== $user->id)
+                    <button onclick="window.history.back()" 
+                            class="text-accent hover:text-accent-hover transition-colors"
+                            title="Go back">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                    </button>
                 @endif
-            </h2>
+                <h2 class="text-2xl font-bold text-text-primary tracking-tight">
+                    @if(Auth::id() === $user->id)
+                        My Profile
+                    @else
+                        {{ $user->display_name }}'s Profile
+                    @endif
+                </h2>
+            </div>
             @if(Auth::id() === $user->id)
                 <x-button href="{{ route('profile.edit') }}" variant="primary">
                     Edit Profile

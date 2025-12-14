@@ -6,8 +6,12 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between mb-6">
             <a href="{{ Auth::check() ? route('feed') : route('top') }}"
-                class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
-                <span>←</span> Back
+                class="text-accent hover:text-accent-hover transition-colors flex items-center gap-2"
+                title="Go back">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span class="text-sm font-medium uppercase tracking-wide">Back</span>
             </a>
         </div>
 
