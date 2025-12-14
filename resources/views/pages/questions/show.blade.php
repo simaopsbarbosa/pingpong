@@ -65,6 +65,16 @@
                                     </x-button>
                                 @endif
                             </form>
+                            
+                            @if(Auth::check() && Auth::id() !== $question->author_id)
+                                <x-button type="button" 
+                                    onclick="openReportModal('{{ route('questions.report', $question->id) }}')"
+                                    variant="secondary"
+                                    class="py-1! px-3! text-xs! hover:text-red-500 hover:border-red-500">
+                                    Report
+                                </x-button>
+                            @endif
+
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
                                     class="py-1! px-3! text-xs!">
