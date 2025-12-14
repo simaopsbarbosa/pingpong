@@ -25,6 +25,7 @@ class Notification extends Model
         'type',
         'is_read',
         'link',
+        'snoozed_until',
         'created_at'
     ];
 
@@ -36,6 +37,7 @@ class Notification extends Model
     protected $casts = [
         'is_read' => 'boolean',
         'created_at' => 'datetime',
+        'snoozed_until' => 'datetime',
     ];
 
     /**

@@ -118,6 +118,7 @@ CREATE TABLE "notification" (
   "content" TEXT NOT NULL,
   "type" "NotificationType" NOT NULL,
   "is_read" BOOLEAN NOT NULL DEFAULT FALSE,
+  "snoozed_until" TIMESTAMPTZ,
   "link" TEXT,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

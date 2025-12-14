@@ -37,12 +37,20 @@ class AppServiceProvider extends ServiceProvider
         if (Auth::check()) {
     
             $notifications = Notification::where('user_id', Auth::id())
-                ->orderBy('created_at', 'desc')
+                ->where(function($q) {
+                    $q->whereNull('snoozed_until')
+                    ->orWhere('snoozed_until', '<', now());
+                })
+                ->orderByRaw('COALESCE(snoozed_until, created_at) DESC')
                 ->limit(10)
                 ->get();
 
             $unreadCount = Notification::where('user_id', Auth::id())
                 ->where('is_read', false)
+                ->where(function($q) {
+                    $q->whereNull('snoozed_until')
+                    ->orWhere('snoozed_until', '<', now());
+                })
                 ->count();
 
             $view->with('globalNotifications', $notifications)

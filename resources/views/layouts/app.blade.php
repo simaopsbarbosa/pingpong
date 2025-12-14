@@ -262,11 +262,8 @@
 
                         <div class="max-h-64 overflow-y-auto custom-scrollbar">
                             @if(isset($globalNotifications) && $globalNotifications->count() > 0)
-                                @foreach($globalNotifications as $notif)
-                                    <a href="{{ route('notifications.read', $notif->id) }}" class="block px-4 py-3 border-b border-surface-highlight hover:bg-surface-highlight transition-colors {{ $notif->is_read ? 'opacity-50' : 'bg-surface-highlight/10' }}">
-                                        <p class="text-xs text-text-primary font-medium">{{ $notif->content }}</p>
-                                        <p class="text-[10px] text-text-tertiary mt-1">{{ $notif->created_at->diffForHumans() }}</p>
-                                    </a>
+                                @foreach($globalNotifications as $notification)
+                                    @include('partials.notification-item', ['notif' => $notification])
                                 @endforeach
                             @else
                                 <div class="p-6 text-center text-xs text-text-tertiary">
