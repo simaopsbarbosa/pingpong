@@ -30,6 +30,14 @@
         <x-card class="!p-8 relative">
             @include('partials.badges.profile-display', ['user' => $user])
 
+            @if(Auth::id() === $user->id)
+                <form action="{{ route('logout') }}" method="POST" class="absolute top-4 right-4">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-sm font-medium uppercase tracking-wide transition-colors">
+                        Logout
+                    </button>
+                </form>
+            @endif
             <div class="flex flex-col md:flex-row items-start gap-8">
                 <!-- Avatar -->
                 <div class="shrink-0">

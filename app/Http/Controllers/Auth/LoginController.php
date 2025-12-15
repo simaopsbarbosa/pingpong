@@ -18,7 +18,7 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect('/me/feed');
+            return redirect()->route('home');
         } else {
             return view('pages.auth.login');
         }
@@ -44,8 +44,8 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
-            // Redirect the user to their intended destination (default: /me/feed).
-            return redirect()->intended('/me/feed');
+            // Redirect the user to their intended destination (default: home).
+            return redirect()->intended(route('home'));
         }
 
         // Authentication failed: return back with an error message.

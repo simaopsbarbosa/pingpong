@@ -9,7 +9,7 @@
     $iconSizeClasses = [
         'sm' => 'w-3 h-3',
         'md' => 'w-5 h-5',
-        'lg' => 'w-10 h-10',
+        'lg' => 'w-7 h-7',
     ];
 @endphp
 
