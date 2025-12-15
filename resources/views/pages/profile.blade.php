@@ -4,12 +4,6 @@
 
 @section('content')
     <div class="space-y-8">
-        <!-- Success Message -->
-        @if(session('success'))
-            <div class="bg-blue-900/20 border border-blue-900 p-4 text-blue-400 text-sm">
-                <p>{{ session('success') }}</p>
-            </div>
-        @endif
 
         <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-text-primary tracking-tight">

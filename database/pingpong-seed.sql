@@ -118,6 +118,8 @@ CREATE TABLE "notification" (
   "content" TEXT NOT NULL,
   "type" "NotificationType" NOT NULL,
   "is_read" BOOLEAN NOT NULL DEFAULT FALSE,
+  "snoozed_until" TIMESTAMPTZ,
+  "link" TEXT,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -401,9 +403,9 @@ INSERT INTO report (reporter_id, reported_user_id, answer_id, reason) VALUES
 (4, 5, 1, 'This answer is promoting a paid package and is just spam.');
 
 -- R04: notification
-INSERT INTO notification (user_id, content, type) VALUES
-(3, 'Dinis posted an answer to your question "How to handle CSRF tokens..."', 'Answer Posted'),
-(5, 'Your answer to "How to handle CSRF tokens..." received an upvote.', 'Vote Received');
+INSERT INTO notification (user_id, content, type, link) VALUES
+(3, 'Dinis answered to your question "How to handle CSRF tokens..."', 'Answer Posted', '/questions/1'),
+(5, 'Your answer received an upvote.', 'Vote Received', '/questions/1');
 
 -- R03: user_badge
 INSERT INTO user_badge (user_id, badge_id) VALUES

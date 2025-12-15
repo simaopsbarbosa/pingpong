@@ -7,11 +7,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VoteController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -144,6 +146,25 @@ Route::put('/comments/{id}', [CommentController::class, 'update'])
 Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
     ->middleware('auth')
     ->name('comments.destroy');
+
+// Notifications 
+
+Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
+    ->middleware('auth')
+    ->name('notifications.read');
+
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+    ->name('notifications.markRead');
+
+Route::post('/notifications/{id}/snooze', [NotificationController::class, 'snooze'])
+    ->name('notifications.snooze');
+
+// Reporting
+Route::middleware('auth')->group(function () {
+    Route::post('/questions/{question}/report', [ReportController::class, 'reportQuestion'])->name('questions.report');
+    Route::post('/answers/{answer}/report', [ReportController::class, 'reportAnswer'])->name('answers.report');
+    Route::post('/comments/{comment}/report', [ReportController::class, 'reportComment'])->name('comments.report');
+});
 
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])

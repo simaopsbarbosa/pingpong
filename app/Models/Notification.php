@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
-    // Specify the table name (without 's')
+    use HasFactory;
+
     protected $table = 'notification';
 
     // Disable default created_at and updated_at timestamps.
@@ -24,6 +26,9 @@ class Notification extends Model
         'content',
         'type',
         'is_read',
+        'link',
+        'snoozed_until',
+        'created_at'
     ];
 
     /**
@@ -34,6 +39,7 @@ class Notification extends Model
     protected $casts = [
         'is_read' => 'boolean',
         'created_at' => 'datetime',
+        'snoozed_until' => 'datetime',
     ];
 
     /**
