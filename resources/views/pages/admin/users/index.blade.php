@@ -132,27 +132,65 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->reputation }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <a href="{{ route('admin.users.show', $user) }}" 
-                               class="text-accent hover:text-accent-hover hover:underline">
-                                View
-                            </a>
-                            <a href="{{ route('admin.users.edit', $user) }}" 
-                               class="text-purple-400 hover:text-purple-300 hover:underline">
-                                Edit
-                            </a>
-                            @if(Auth::id() !== $user->id)
-                                <form method="POST" 
-                                      action="{{ route('admin.users.destroy', $user) }}" 
-                                      class="inline"
-                                      onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-400 hover:text-red-300 hover:underline">
-                                        Delete
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-right">
+                            <x-dropdown>
+                                <x-slot name="trigger">
+                                    <button class="text-text-secondary hover:text-text-primary transition-colors p-1 rounded-full hover:bg-surface-highlight/50">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                        </svg>
                                     </button>
-                                </form>
-                            @endif
+                                </x-slot>
+
+                                <x-slot name="content">
+                                    <a href="{{ route('admin.users.show', $user) }}" 
+                                       class="block px-4 py-2 text-sm text-text-secondary hover:bg-zinc-800 hover:text-text-primary text-left w-full">
+                                        View Details
+                                    </a>
+                                    
+                                    @can('update', $user)
+                                        <a href="{{ route('admin.users.edit', $user) }}" 
+                                           class="block px-4 py-2 text-sm text-text-secondary hover:bg-zinc-800 hover:text-text-primary text-left w-full">
+                                            Edit User
+                                        </a>
+                                    @endcan
+
+                                    @if($user->isBlocked())
+                                        @can('unblock', $user)
+                                            <form action="{{ route('admin.users.unblock', $user) }}" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <button type="submit" class="block px-4 py-2 text-sm text-green-400 hover:bg-zinc-800 hover:text-green-300 text-left w-full">
+                                                    Unblock User
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    @else
+                                        @can('block', $user)
+                                            <form action="{{ route('admin.users.block', $user) }}" method="POST"
+                                                  onsubmit="return confirm('Are you sure you want to block this user?');">
+                                                @csrf
+                                                @method('PUT')
+                                                <button type="submit" class="block px-4 py-2 text-sm text-yellow-500 hover:bg-zinc-800 hover:text-yellow-400 text-left w-full">
+                                                    Block User
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    @endif
+
+                                    @can('delete', $user)
+                                        <form method="POST" 
+                                              action="{{ route('admin.users.destroy', $user) }}" 
+                                              onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="block px-4 py-2 text-sm text-red-400 hover:bg-zinc-800 hover:text-red-300 text-left w-full">
+                                                Delete User
+                                            </button>
+                                        </form>
+                                    @endcan
+                                </x-slot>
+                            </x-dropdown>
                         </td>
                     </tr>
                 @empty

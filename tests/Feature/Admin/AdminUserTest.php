@@ -44,6 +44,18 @@ class AdminUserTest extends TestCase
         $this->assertFalse($targetUser->fresh()->isBlocked());
     }
 
+    public function test_admin_can_view_user_list_with_actions()
+    {
+        $admin = User::factory()->create(['role' => 'Admin']);
+        $user = User::factory()->create(['role' => 'Member']);
+
+        $response = $this->actingAs($admin)->get(route('admin.users.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee($user->username);
+        $response->assertSee('Block User'); // Check if dropdown content is present
+    }
+
     public function test_admin_cannot_block_self()
     {
         $admin = User::factory()->create(['role' => 'Admin']);
