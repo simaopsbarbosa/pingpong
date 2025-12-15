@@ -389,8 +389,8 @@ INSERT INTO report (reporter_id, reported_user_id, answer_id, reason) VALUES
 
 -- R04: notification
 INSERT INTO notification (user_id, content, type, link) VALUES
-(3, 'Dinis posted an answer to your question "How to handle CSRF tokens..."', 'Answer Posted', '/questions/1'),
-(5, 'Your answer to "How to handle CSRF tokens..." received an upvote.', 'Vote Received', '/questions/1');
+(3, 'Dinis answered to your question "How to handle CSRF tokens..."', 'Answer Posted', '/questions/1'),
+(5, 'Your answer received an upvote.', 'Vote Received', '/questions/1');
 
 -- R03: user_badge
 INSERT INTO user_badge (user_id, badge_id) VALUES
