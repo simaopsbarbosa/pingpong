@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
@@ -144,6 +145,18 @@ Route::put('/comments/{id}', [CommentController::class, 'update'])
 Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
     ->middleware('auth')
     ->name('comments.destroy');
+
+// Notifications 
+
+Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
+    ->middleware('auth')
+    ->name('notifications.read');
+
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+    ->name('notifications.markRead');
+
+Route::post('/notifications/{id}/snooze', [NotificationController::class, 'snooze'])
+    ->name('notifications.snooze');
 
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])

@@ -6,6 +6,8 @@ use App\Models\Answer;
 use App\Models\AnswerVote;
 use App\Models\Question;
 use App\Models\QuestionVote;
+use App\Models\Notification; 
+use App\Events\NotificationSend;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +66,8 @@ class VoteController extends Controller
         if (!$request->is_positive && $user->reputation < 50) {
             return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
         }
+        
+        $NotifyReceiver=false;
 
         try {
             DB::beginTransaction();
@@ -97,8 +101,41 @@ class VoteController extends Controller
                     'is_positive' => $request->is_positive,
                 ]);
             }
+            
+            if ($request->is_positive) {
+                    $NotifyReceiver = true;
+            }
 
             DB::commit();
+
+            if ($NotifyReceiver) {
+                
+                $link = $type === 'question' 
+                    ? route('questions.show', $id) 
+                    : route('questions.show', $model->question_id) . '#answer-' . $id;
+
+                $existingNotif = Notification::where('user_id', $model->$authorKey)
+                    ->where('link', $link)
+                    ->where('type', 'Vote Received')
+                    ->where('is_read', false)
+                    ->first();
+
+                if ($existingNotif) {
+                    $existingNotif->update(['created_at' => now()]);
+                } else {
+                $notification = Notification::create([
+                    'user_id' => $model->$authorKey,
+                    'content' => "Your $type received an upvote.",
+                    'type' => 'Vote Received',
+                    'link' => $link,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                // Trigger Real-time Event
+                event(new NotificationSend($notification));
+                }
+            }
 
             // Calculate new vote score and total votes
             $freshModel = $model->fresh();

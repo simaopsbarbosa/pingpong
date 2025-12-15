@@ -1,6 +1,117 @@
 import './bootstrap';
 import './ajax';
 
+// Number of Unread Notifications
+function updateBadgeCount(change) {
+    const bellBtn = document.getElementById('notification-btn');
+    if (!bellBtn) return;
+
+    let badge = bellBtn.querySelector('span');
+
+    if (badge) {
+        let current = parseInt(badge.innerText);
+        if (isNaN(current)) current = 0;
+        
+        let newCount = Math.max(0, current + change);
+
+        if (newCount === 0) {
+            badge.remove();
+        } else {
+            badge.innerText = newCount > 99 ? '99+' : newCount;
+        }
+    } else if (change > 0) {
+        
+        const newBadge = document.createElement('span');
+        newBadge.className = "absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background";
+        newBadge.innerText = change;
+        bellBtn.appendChild(newBadge);
+    }
+}
+
+// Mark as Read (Checkmark Button)
+window.markNotificationRead = function(event, id) {
+    event.preventDefault(); 
+    event.stopPropagation(); 
+
+    axios.post(`/notifications/${id}/read`)
+        .then(response => {
+            const item = document.getElementById(`notification-${id}`);
+            if (item) {
+                
+                item.classList.remove('bg-surface-highlight/10');
+                item.classList.add('opacity-50');
+                
+               
+                const btn = event.target.closest('button');
+                if (btn) btn.remove();
+                
+                updateBadgeCount(-1);
+            }
+        })
+        .catch(error => console.error('Error marking read:', error));
+};
+
+// Snooze (Clock Button)
+window.snoozeNotification = function(event, id) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    axios.post(`/notifications/${id}/snooze`, { minutes: 60 })
+        .then(response => {
+            const item = document.getElementById(`notification-${id}`);
+            if (item) {
+                
+                item.remove();
+                updateBadgeCount(-1);
+            }
+        })
+        .catch(error => console.error('Error snoozing:', error));
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const notifBtn = document.getElementById('notification-btn');
+    const notifDropdown = document.getElementById('notification-dropdown');
+
+    if (notifBtn && notifDropdown) {
+        notifBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); 
+            notifDropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
+        });
+    }
+
+    const userId = document.querySelector('meta[name="user-id"]')?.content;
+
+    if (userId) {
+        window.Echo.private(`users.${userId}`)
+            .listen('.notification.created', (e) => {
+                console.log("Notification received:", e);
+
+                // 1. Update Badge Count
+                updateBadgeCount(1);
+
+                // 2. Add Item to Dropdown
+                const listContainer = document.querySelector('#notification-dropdown .max-h-64');
+                if (listContainer) {
+                    
+                    // Remove "No notifications" text if it exists
+                    const emptyMsg = listContainer.querySelector('.text-center');
+                    if (emptyMsg) emptyMsg.remove();
+
+                    // Prepend the new notification HTML
+                    listContainer.insertAdjacentHTML('afterbegin', e.html);
+                }
+            });
+    }
+});
+
+
 //Answer Edit
 window.toggleAnswerEdit = function (answerId) {
     const displayDiv = document.getElementById('answer-display' + answerId);
