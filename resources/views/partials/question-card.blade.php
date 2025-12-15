@@ -18,26 +18,27 @@
                 <span class="text-sm font-semibold text-text-primary">{{ $question->vote_score }}</span>
                 <span class="text-[10px] text-text-tertiary">{{ $question->total_votes }} votes</span>
             </div>
-
-            <!-- Solved Indicator -->
-            @if($question->accepted_answer_id)
-                <div class="text-green-500 mt-2" title="Solved">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
-                    </svg>
-                </div>
-            @endif
             </div>
         </div>
 
         <!-- Content -->
         <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1">
-                <h3
-                    class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate pr-4">
-                    <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
-                </h3>
-                <span class="text-xs text-text-secondary shrink-0">{{ $question->created_at->diffForHumans() }}</span>
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <h3
+                        class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate">
+                        <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
+                    </h3>
+                    @if($question->accepted_answer_id)
+                        <span class="bg-green-900/30 text-green-400 text-xs font-bold px-2 py-0.5 rounded border border-green-500/50 inline-flex items-center gap-1 shrink-0 -mb-0.5">
+                            Solved
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                            </svg>
+                        </span>
+                    @endif
+                </div>
+                <span class="text-xs text-text-secondary shrink-0 ml-2">{{ $question->created_at->diffForHumans() }}</span>
             </div>
 
             <p class="text-xs text-text-secondary mb-3">

@@ -21,6 +21,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
             </button>
+
+            @if($isAccepted && !$isQuestionAuthor)
+                <div class="text-green-500 mt-2 solved-indicator" title="Accepted Answer">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                    </svg>
+                </div>
+            @endif
         </div>
 
         <div class="flex-1">

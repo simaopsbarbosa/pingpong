@@ -598,6 +598,30 @@ document.addEventListener('DOMContentLoaded', function () {
                     const answerContainer = acceptBtn.closest('[id^="answer-container"]');
                     if (answerContainer) {
                         answerContainer.classList.add('border-2', 'border-green-500/50', 'bg-green-900/5');
+                        
+                        // Add solved checkmark below answer votes (for non-question-authors, it's already there)
+                        // For question authors, we don't show it since they have the accept button
+                    }
+
+                    // Add solved badge next to question title if not present
+                    const questionTitleContainer = document.querySelector('h1.text-2xl')?.parentElement;
+                    if (questionTitleContainer && !document.getElementById('solved-badge')) {
+                        const solvedBadge = document.createElement('span');
+                        solvedBadge.id = 'solved-badge';
+                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 flex items-center gap-1.5 shrink-0';
+                        solvedBadge.innerHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                            </svg>
+                            Solved
+                        `;
+                        questionTitleContainer.appendChild(solvedBadge);
+                    }
+                } else {
+                    // Remove solved badge from question title
+                    const solvedBadge = document.getElementById('solved-badge');
+                    if (solvedBadge) {
+                        solvedBadge.remove();
                     }
                 }
             }
