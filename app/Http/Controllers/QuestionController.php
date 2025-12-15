@@ -195,10 +195,17 @@ class QuestionController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'q_page');
 
-        $answers = $question->answers()
-            ->with(['author', 'comments.author'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+
+        $answersQuery = $question->answers()
+            ->with(['author', 'comments.author', 'votes']);
+
+        $acceptedId = $question->accepted_answer_id;
+        $answers = $answersQuery->get();
+
+        $answers = $answers->sortByDesc(function($a) use ($acceptedId) {
+            if ($a->id === $acceptedId) return PHP_INT_MAX;
+            return $a->vote_score;
+        })->values();
 
         $question->setRelation('answers', $answers);
 

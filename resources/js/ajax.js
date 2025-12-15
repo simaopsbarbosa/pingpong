@@ -486,7 +486,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (data.success) {
                         // Update vote score
                         voteScoreElement.textContent = data.vote_score;
-                        
                         // Update total votes
                         const voteTotalElement = voteContainer.querySelector('.vote-total');
                         if (voteTotalElement) {
@@ -529,6 +528,34 @@ document.addEventListener('DOMContentLoaded', function () {
                             upvoteBtn.classList.add('text-text-secondary');
                             downvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
                             downvoteBtn.classList.add('text-text-secondary');
+                        }
+
+                        // --- Move answer in DOM if needed (vote sorting) ---
+                        if (voteType === 'answer') {
+                            const answerContainer = voteContainer.closest('[id^="answer-container"]');
+                            const answersList = document.getElementById('answers-list');
+                            if (answerContainer && answersList && answerContainer.parentElement === answersList) {
+                                // If this is the accepted answer, do nothing (should always be first)
+                                if (!answerContainer.querySelector('.accept-answer-btn[data-accepted="true"]')) {
+                                    // Get all answer containers except the accepted one
+                                    const answerDivs = Array.from(answersList.children).filter(div => div !== answerContainer && !div.querySelector('.accept-answer-btn[data-accepted="true"]'));
+                                    // Get this answer's vote score
+                                    const score = parseInt(answerContainer.querySelector('.vote-score')?.textContent || '0', 10);
+                                    // Find the correct position (descending)
+                                    let inserted = false;
+                                    for (let i = 0; i < answerDivs.length; ++i) {
+                                        const otherScore = parseInt(answerDivs[i].querySelector('.vote-score')?.textContent || '0', 10);
+                                        if (score >= otherScore) {
+                                            answersList.insertBefore(answerContainer, answerDivs[i]);
+                                            inserted = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!inserted) {
+                                        answersList.appendChild(answerContainer);
+                                    }
+                                }
+                            }
                         }
                     }
                 } catch (error) {
@@ -598,9 +625,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     const answerContainer = acceptBtn.closest('[id^="answer-container"]');
                     if (answerContainer) {
                         answerContainer.classList.add('border-2', 'border-green-500/50', 'bg-green-900/5');
-                        
-                        // Add solved checkmark below answer votes (for non-question-authors, it's already there)
-                        // For question authors, we don't show it since they have the accept button
+                        // Move accepted answer to top
+                        const answersList = document.getElementById('answers-list');
+                        if (answersList && answerContainer.parentElement === answersList) {
+                            answersList.insertBefore(answerContainer, answersList.firstElementChild);
+                        }
                     }
 
                     // Add solved badge next to question title if not present
@@ -622,6 +651,28 @@ document.addEventListener('DOMContentLoaded', function () {
                     const solvedBadge = document.getElementById('solved-badge');
                     if (solvedBadge) {
                         solvedBadge.remove();
+                    }
+                    // Move unaccepted answer to its correct position by vote score
+                    const answerContainer = acceptBtn.closest('[id^="answer-container"]');
+                    const answersList = document.getElementById('answers-list');
+                    if (answerContainer && answersList && answerContainer.parentElement === answersList) {
+                        // Get all answer containers except the accepted one
+                        const answerDivs = Array.from(answersList.children).filter(div => div !== answerContainer);
+                        // Get this answer's vote score
+                        const score = parseInt(answerContainer.querySelector('.vote-score')?.textContent || '0', 10);
+                        // Find the correct position (descending)
+                        let inserted = false;
+                        for (let i = 0; i < answerDivs.length; ++i) {
+                            const otherScore = parseInt(answerDivs[i].querySelector('.vote-score')?.textContent || '0', 10);
+                            if (score >= otherScore) {
+                                answersList.insertBefore(answerContainer, answerDivs[i]);
+                                inserted = true;
+                                break;
+                            }
+                        }
+                        if (!inserted) {
+                            answersList.appendChild(answerContainer);
+                        }
                     }
                 }
             }
