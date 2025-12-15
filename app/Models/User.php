@@ -9,10 +9,23 @@ use Illuminate\Notifications\Notifiable;
 // Import Eloquent relationship classes.
 use Illuminate\Support\Facades\Storage;
 
+use App\Notifications\ResetPasswordNotification;
+
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Send the password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
 
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;

@@ -38,9 +38,17 @@
             @enderror
         </div>
 
-        <div class="flex items-center">
-            <input type="checkbox" name="rememberMe" id="rememberMe" value="1" @checked(old('rememberMe')) class="border-gray-300">
-            <label for="rememberMe" class="ml-2 text-sm text-gray-600">Remember me</label>
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <input type="checkbox" name="rememberMe" id="rememberMe" value="1" @checked(old('rememberMe')) class="border-gray-300">
+                <label for="rememberMe" class="ml-2 text-sm text-gray-600">Remember me</label>
+            </div>
+
+            @if (Route::has('password.request'))
+                <a class="text-sm text-blue-600 hover:underline" href="{{ route('password.request') }}">
+                    {{ __('Forgot your password?') }}
+                </a>
+            @endif
         </div>
 
         <div class="flex items-center justify-between mt-6">
