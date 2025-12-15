@@ -13,7 +13,7 @@ class VisitorAccessTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Home');
+        $response->assertSee('Welcome to PingPong Q&A');
     }
 
     public function test_visitor_cannot_view_feed()
