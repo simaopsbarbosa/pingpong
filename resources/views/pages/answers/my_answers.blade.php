@@ -40,10 +40,9 @@
                                   onsubmit="return confirm('Delete this answer permanently?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" 
-                                    class="text-red-400 hover:text-red-300 text-sm font-medium px-3 py-1 border border-red-500/30 rounded hover:bg-red-500/10 transition-colors">
+                                <x-button type="submit" variant="danger" class="py-1! px-3! text-sm! !bg-transparent !text-red-400 !border-red-500/30 hover:!bg-red-500/10" :disabled="Auth::user()->isBlocked()">
                                     Delete
-                                </button>
+                                </x-button>
                             </form>
                         </div>
                     </div>

@@ -11,7 +11,7 @@
         </div>
     @endif
 
-    @auth
+    @if(Auth::check() && !Auth::user()->isBlocked())
         <form action="{{ $storeRoute }}" method="POST" class="mt-2 ajax-post-comment">
             @csrf
             <div class="flex gap-2 items-start">
@@ -23,9 +23,13 @@
                 </button>
             </div>
         </form>
+    @elseif(Auth::check() && Auth::user()->isBlocked())
+        <div class="mt-2 text-xs text-red-400">
+            You are blocked and cannot comment.
+        </div>
     @else
         <div class="mt-2 text-xs text-text-tertiary">
             <a href="{{ route('login') }}" class="text-accent hover:underline">Log in</a> to add a comment.
         </div>
-    @endauth
+    @endif
 </div>

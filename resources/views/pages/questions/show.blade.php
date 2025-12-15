@@ -28,21 +28,30 @@
                     </div>
                     @php
                         $userVote = Auth::check() ? $question->userVote(Auth::id()) : null;
+                        $isBlocked = Auth::check() && Auth::user()->isBlocked();
                     @endphp
-                    <div class="flex flex-col items-center mt-2 w-12" data-vote-type="question" data-vote-id="{{ $question->id }}">
-                        <button class="vote-btn upvote {{ $userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-                            </svg>
-                        </button>
-                        <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
-                        <button class="vote-btn downvote {{ $userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="false">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                            </svg>
-                        </button>
-                        <span class="text-xs text-text-tertiary vote-total">{{ $question->total_votes }} votes</span>
-                    </div>
+                    @if(Auth::check())
+                        <div class="flex flex-col items-center mt-2 w-12" data-vote-type="question" data-vote-id="{{ $question->id }}">
+                            <button class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                                </svg>
+                            </button>
+                            <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
+                            <button class="vote-btn downvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="false" {{ $isBlocked ? 'disabled' : '' }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </button>
+                            <span class="text-xs text-text-tertiary vote-total">{{ $question->total_votes }} votes</span>
+                        </div>
+                    @else
+                        <div class="flex flex-col items-center mt-2 w-12">
+                            <span class="text-sm font-semibold text-text-tertiary mt-4">Log in to vote</span>
+                        </div>
+                    @endif
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2">
@@ -76,8 +85,10 @@
                             @endif
 
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
-                                <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
-                                    class="py-1! px-3! text-xs!">
+                                <x-button :href="route('questions.edit', $question->id)" 
+                                    variant="secondary"
+                                    class="py-1! px-3! text-xs!"
+                                    :disabled="$isBlocked">
                                     Edit
                                 </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -85,10 +96,12 @@
                                     onsubmit="return confirm('Are you sure you want to delete this question?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit"
-                                        class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full">
+                                    <x-button type="submit"
+                                        variant="danger"
+                                        class="py-1! px-3! text-xs! !bg-transparent !text-red-500 !border-red-900/30 hover:!bg-red-900/20"
+                                        :disabled="$isBlocked">
                                         Delete
-                                    </button>
+                                    </x-button>
                                 </form>
                             @endif
                         </div>
@@ -201,23 +214,37 @@
         <div class="mt-8 border-t border-surface-highlight pt-8">
             <h3 class="text-lg font-bold text-text-primary mb-4">Your Answer</h3>
 
-            <form action="{{ route('answers.store', $question->id) }}" method="POST" class="ajax-post-answer">
-                @csrf
-                <div class="mb-4">
-                    <textarea name="body" rows="5" required
-                        class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-4 focus:border-accent focus:ring-0 transition-colors text-sm placeholder-zinc-700"
-                        placeholder="Type your answer here..."></textarea>
-                    @error('body')
-                        <span class="text-red-500 text-xs mt-1 block uppercase tracking-wide">{{ $message }}</span>
-                    @enderror
-                </div>
+            @if(Auth::check() && !Auth::user()->isBlocked())
+                <form action="{{ route('answers.store', $question->id) }}" method="POST" class="ajax-post-answer">
+                    @csrf
+                    <div class="mb-4">
+                        <textarea name="body" rows="5" required
+                            class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-4 focus:border-accent focus:ring-0 transition-colors text-sm placeholder-zinc-700"
+                            placeholder="Type your answer here..."></textarea>
+                        @error('body')
+                            <span class="text-red-500 text-xs mt-1 block uppercase tracking-wide">{{ $message }}</span>
+                        @enderror
+                    </div>
 
-                <div class="flex justify-end">
-                    <x-button type="submit" variant="primary">
-                        Post Answer
-                    </x-button>
+                    <div class="flex justify-end">
+                        <x-button type="submit" variant="primary">
+                            Post Answer
+                        </x-button>
+                    </div>
+                </form>
+            @elseif(Auth::check() && Auth::user()->isBlocked())
+                <div class="bg-red-900/20 border border-red-900 p-4 text-red-400 text-sm">
+                    You are blocked and cannot answer.
                 </div>
-            </form>
+            @else
+                <div class="bg-surface-highlight/20 border border-surface-highlight p-6 text-center">
+                    <p class="text-text-secondary mb-4">You must be logged in to answer this question.</p>
+                    <div class="flex justify-center gap-4">
+                        <x-button href="{{ route('login') }}" variant="primary">Log In</x-button>
+                        <x-button href="{{ route('register') }}" variant="secondary">Sign Up</x-button>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 @endsection

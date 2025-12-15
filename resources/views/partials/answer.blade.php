@@ -2,29 +2,36 @@
     <div class="flex items-start gap-4">
         @php
             $userAnswerVote = Auth::check() ? $answer->userVote(Auth::id()) : null;
+            $isBlocked = Auth::check() && Auth::user()->isBlocked();
         @endphp
-        <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
-            <button
-                class="vote-btn upvote {{ $userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150"
-                data-vote-positive="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" class="w-7 h-7">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-                </svg>
-            </button>
-            <div class="flex flex-col items-center py-1">
-                <span class="text-s font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
-                <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
+        @if(Auth::check())
+            <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
+                <button
+                    class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
+                    data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="w-7 h-7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                    </svg>
+                </button>
+                <div class="flex flex-col items-center py-1">
+                    <span class="text-s font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
+                    <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
+                </div>
+                <button
+                    class="vote-btn downvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
+                    data-vote-positive="false" {{ $isBlocked ? 'disabled' : '' }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="w-7 h-7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
             </div>
-            <button
-                class="vote-btn downvote {{ $userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150"
-                data-vote-positive="false">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" class="w-7 h-7">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                </svg>
-            </button>
-        </div>
+        @else
+            <div class="flex flex-col items-center pt-1">
+                <span class="text-sm font-semibold text-text-tertiary mt-4">Log in to vote</span>
+            </div>
+        @endif
 
         <div class="flex-1">
             <div class="flex items-start gap-3 mb-4">
@@ -73,27 +80,31 @@
             @auth
                 <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
                     @if(Auth::id() !== $answer->author_id)
-                        <button type="button" onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
-                            class="text-xs font-medium text-text-secondary hover:text-red-500 transition-colors uppercase tracking-wide">
+                        <x-button type="button" onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
+                            variant="ghost"
+                            class="!p-0 !text-xs !font-medium !uppercase !tracking-wide !text-text-secondary hover:!text-red-500"
+                            :disabled="$isBlocked">
                             Report
-                        </button>
+                        </x-button>
                     @endif
 
-                    @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
-                        <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
-                            class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
+                    @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
+                        <x-button type="button" onclick="toggleAnswerEdit({{ $answer->id }})" variant="ghost"
+                            class="!p-0 !text-xs !font-medium !uppercase !tracking-wide hover:!text-accent"
+                            :disabled="$isBlocked">
                             Edit
-                        </button>
+                        </x-button>
 
                         <form action="{{ route('answers.destroy', $answer->id) }}" method="POST"
                             class="ajax-delete-answer inline-flex" data-answer-id="{{ $answer->id }}"
                             onsubmit="return confirm('Delete this answer permanently?');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit"
-                                class="text-xs font-medium text-red-500 hover:text-red-400 transition-colors uppercase tracking-wide">
+                            <x-button type="submit" variant="ghost"
+                                class="!p-0 !text-xs !font-medium !uppercase !tracking-wide !text-red-500 hover:!text-red-400"
+                                :disabled="$isBlocked">
                                 Delete
-                            </button>
+                            </x-button>
                         </form>
                     @endif
                 </div>
