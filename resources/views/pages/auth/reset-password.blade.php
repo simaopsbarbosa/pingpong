@@ -1,66 +1,72 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="mx-auto max-w-sm p-4">
-    <h2 class="text-2xl font-bold mb-6 text-center">Reset Password</h2>
+<div class="flex items-center justify-center min-h-[50vh]">
+    <div class="w-full max-w-md">
+        <x-card>
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-text-primary">Reset Password</h2>
+                <p class="mt-2 text-sm text-text-secondary">
+                    {{ __('Enter your new password below.') }}
+                </p>
+            </div>
 
-    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
-        @csrf
+            <form method="POST" action="{{ route('password.update') }}" class="space-y-6">
+                @csrf
 
-        <input type="hidden" name="token" value="{{ $token }}">
+                <input type="hidden" name="token" value="{{ $token }}">
 
-        <div>
-            <label for="email" class="block mb-1 font-medium text-gray-500">Email</label>
-            <input
-                id="email"
-                name="email"
-                type="email"
-                value="{{ old('email', $email) }}"
-                required
-                autofocus
-                autocomplete="email"
-                class="w-full border-gray-300 p-2 border rounded"
-            >
-            @error('email')
-                <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
-            @enderror
-        </div>
+                <div>
+                    <label for="email" class="block mb-2 text-sm font-medium text-text-primary">Email</label>
+                    <x-input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="{{ old('email', $email) }}"
+                        required
+                        autofocus
+                        autocomplete="email"
+                    />
+                    @error('email')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        <div>
-            <label for="password" class="block mb-1 font-medium text-gray-500">Password</label>
-            <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autocomplete="new-password"
-                class="w-full border-gray-300 p-2 border rounded"
-            >
-            @error('password')
-                <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
-            @enderror
-        </div>
-        
-        <div>
-            <label for="password_confirmation" class="block mb-1 font-medium text-gray-500">Confirm Password</label>
-            <input
-                id="password_confirmation"
-                name="password_confirmation"
-                type="password"
-                required
-                autocomplete="new-password"
-                class="w-full border-gray-300 p-2 border rounded"
-            >
-            @error('password_confirmation')
-                <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
-            @enderror
-        </div>
+                <div>
+                    <label for="password" class="block mb-2 text-sm font-medium text-text-primary">Password</label>
+                    <x-input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                        autocomplete="new-password"
+                    />
+                    @error('password')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                
+                <div>
+                    <label for="password_confirmation" class="block mb-2 text-sm font-medium text-text-primary">Confirm Password</label>
+                    <x-input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        required
+                        autocomplete="new-password"
+                    />
+                    @error('password_confirmation')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 hover:bg-blue-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                {{ __('Reset Password') }}
-            </button>
-        </div>
-    </form>
+                <div class="flex items-center justify-end">
+                    <x-button type="submit" class="w-full">
+                        {{ __('Reset Password') }}
+                    </x-button>
+                </div>
+            </form>
+        </x-card>
+    </div>
 </div>
 @endsection
