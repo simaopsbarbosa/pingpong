@@ -18,6 +18,7 @@ class Question extends Model
         'title',
         'body',
         'author_id',
+        'accepted_answer_id',
     ];
 
     /**
@@ -46,6 +47,14 @@ class Question extends Model
     public function answers()
     {
         return $this->hasMany(Answer::class);
+    }
+
+    /**
+     * Relationship: The accepted answer for this question.
+     */
+    public function acceptedAnswer()
+    {
+        return $this->belongsTo(Answer::class, 'accepted_answer_id');
     }
 
     /**

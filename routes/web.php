@@ -124,6 +124,10 @@ Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
 
+Route::post('/answers/{id}/accept', [AnswerController::class, 'acceptAnswer'])
+    ->middleware('auth')
+    ->name('answers.accept');
+
 Route::post('/questions/{question}/comments', [CommentController::class, 'storeQuestionComment'])
     ->middleware('auth')
     ->name('comments.question.store');

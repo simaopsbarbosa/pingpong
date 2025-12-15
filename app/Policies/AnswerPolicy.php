@@ -30,4 +30,13 @@ class AnswerPolicy
     {
         return $user->id === $answer->author_id || $user->canModerate();
     }
+
+    /**
+     * Determine whether the user can mark this answer as accepted.
+     * Only the question author can accept answers.
+     */
+    public function markAsAccepted(User $user, Answer $answer): bool
+    {
+        return $user->id === $answer->question->author_id;
+    }
 }

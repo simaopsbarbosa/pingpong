@@ -1,7 +1,10 @@
-<x-card id="answer-container{{ $answer->id }}">
+<x-card id="answer-container{{ $answer->id }}" class="{{ ($question ?? $answer->question)->accepted_answer_id === $answer->id ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}">
     <div class="flex items-start gap-4">
         @php
+            $questionObj = $question ?? $answer->question;
             $userAnswerVote = Auth::check() ? $answer->userVote(Auth::id()) : null;
+            $isQuestionAuthor = Auth::check() && Auth::id() === $questionObj->author_id;
+            $isAccepted = $questionObj->accepted_answer_id === $answer->id;
         @endphp
         <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
             <button class="vote-btn upvote {{ $userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="true">
@@ -35,30 +38,51 @@
                 </div>
                 <div class="flex-1">
                     <div class="flex justify-between items-start">
-                        <h4 class="text-sm font-bold text-text-primary mb-1">
-                            @if($answer->author)
-                                <a href="{{ route('users.show', $answer->author->id) }}"
-                                    class="hover:text-accent transition-colors">
-                                    {{ $answer->author->display_name }}
-                                </a>
-                            @else
-                                <span class="text-text-tertiary">[deleted]</span>
-                            @endif
-                        </h4>
-
-                        <div class="text-xs text-text-secondary flex flex-col items-end">
-                            <span>Created {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
-                            @if($answer->edited_at && $answer->edited_at->ne($answer->created_at))
-                                <span class="text-text-tertiary">Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
-                            @endif
+                        <div class="flex items-center gap-2">
+                            <h4 class="text-sm font-bold text-text-primary mb-1">
+                                @if($answer->author)
+                                    <a href="{{ route('users.show', $answer->author->id) }}"
+                                        class="hover:text-accent transition-colors">
+                                        {{ $answer->author->display_name }}
+                                    </a>
+                                @else
+                                    <span class="text-text-tertiary">[deleted]</span>
+                                @endif
+                            </h4>
                         </div>
+
+                        @if($isQuestionAuthor)
+                            <button type="button" 
+                                class="accept-answer-btn transition-all duration-150 {{ $isAccepted ? 'bg-green-900/30 text-green-400 border-green-500/50' : 'bg-surface-highlight text-text-secondary hover:bg-accent/10 hover:text-accent border-surface-highlight' }} px-3 py-1.5 text-xs font-medium rounded border flex items-center gap-1.5 uppercase tracking-wide"
+                                data-answer-id="{{ $answer->id }}"
+                                data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
+                                @if($isAccepted)
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                    </svg>
+                                    Accepted
+                                @else
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                    </svg>
+                                    Mark as Accepted
+                                @endif
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
 
             <div id="answer-display{{ $answer->id }}">
-                <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-6">
+                <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-4">
                     {!! nl2br(e($answer->body)) !!}
+                </div>
+
+                <div class="text-xs text-text-tertiary mb-4">
+                    {{ $answer->created_at->format('M j, Y') }}
+                    @if($answer->edited_at && $answer->edited_at->ne($answer->created_at))
+                        · Edited {{ $answer->edited_at->format('M j, Y') }}
+                    @endif
                 </div>
 
                 @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())

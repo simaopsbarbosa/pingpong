@@ -42,6 +42,15 @@
                             </svg>
                         </button>
                         <span class="text-xs text-text-tertiary vote-total">{{ $question->total_votes }} votes</span>
+
+                        <!-- Solved Indicator -->
+                        @if($question->accepted_answer_id)
+                            <div class="text-green-500 mt-2" title="Solved">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                </svg>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 <div class="flex-1 min-w-0">
@@ -182,7 +191,7 @@
 
             <div class="space-y-6" id="answers-list">
                 @foreach($answers as $answer)
-                    @include('partials.answer', ['answer' => $answer])
+                    @include('partials.answer', ['answer' => $answer, 'question' => $question])
                 @endforeach
             </div>
         </div>

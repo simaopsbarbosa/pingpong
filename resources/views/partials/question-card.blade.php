@@ -18,6 +18,15 @@
                 <span class="text-sm font-semibold text-text-primary">{{ $question->vote_score }}</span>
                 <span class="text-[10px] text-text-tertiary">{{ $question->total_votes }} votes</span>
             </div>
+
+            <!-- Solved Indicator -->
+            @if($question->accepted_answer_id)
+                <div class="text-green-500 mt-2" title="Solved">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                    </svg>
+                </div>
+            @endif
             </div>
         </div>
 

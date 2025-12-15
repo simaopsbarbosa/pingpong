@@ -114,4 +114,35 @@ class AnswerController extends Controller
 
         return view('pages.answers.my_answers', compact('answers'));
     }
+
+    public function acceptAnswer($id)
+    {
+        $answer = Answer::findOrFail($id);
+        
+        Gate::authorize('markAsAccepted', $answer);
+
+        $question = $answer->question;
+
+        // If this answer is already accepted, unaccept it
+        if ($question->accepted_answer_id === $answer->id) {
+            $question->accepted_answer_id = null;
+            $message = 'Answer unmarked as accepted.';
+        } else {
+            // Otherwise, accept this answer
+            $question->accepted_answer_id = $answer->id;
+            $message = 'Answer marked as accepted!';
+        }
+
+        $question->save();
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'is_accepted' => $question->accepted_answer_id === $answer->id,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
 }

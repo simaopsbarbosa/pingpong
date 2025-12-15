@@ -538,4 +538,72 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+
+    // Handle Accept Answer
+    document.addEventListener('click', async function(e) {
+        const acceptBtn = e.target.closest('.accept-answer-btn');
+        if (!acceptBtn) return;
+
+        e.preventDefault();
+        const answerId = acceptBtn.dataset.answerId;
+        const isAccepted = acceptBtn.dataset.accepted === 'true';
+
+        try {
+            const response = await fetch(`/answers/${answerId}/accept`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await handleFetchResponse(response);
+            if (!data) return;
+
+            if (data.success) {
+                showMessage(data.message);
+
+                // Remove accepted state from all answers
+                document.querySelectorAll('.accept-answer-btn').forEach(btn => {
+                    btn.dataset.accepted = 'false';
+                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50');
+                    btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
+                    btn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                        </svg>
+                        Mark as Accepted
+                    `;
+                    // Remove accepted badge from all answers
+                    const answerContainer = btn.closest('[id^="answer-container"]');
+                    if (answerContainer) {
+                        answerContainer.classList.remove('border-2', 'border-green-500/50', 'bg-green-900/5');
+                    }
+                });
+
+                if (data.is_accepted) {
+                    // Set this answer as accepted
+                    acceptBtn.dataset.accepted = 'true';
+                    acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
+                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50');
+                    acceptBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                        </svg>
+                        Accepted
+                    `;
+
+                    // Add border and background to answer card
+                    const answerContainer = acceptBtn.closest('[id^="answer-container"]');
+                    if (answerContainer) {
+                        answerContainer.classList.add('border-2', 'border-green-500/50', 'bg-green-900/5');
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('An error occurred', 'error');
+        }
+    });
 });
