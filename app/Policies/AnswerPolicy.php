@@ -37,6 +37,6 @@ class AnswerPolicy
      */
     public function markAsAccepted(User $user, Answer $answer): bool
     {
-        return $user->id === $answer->question->author_id;
+        return $user->id === $answer->question->author_id || $user->canModerate();
     }
 }

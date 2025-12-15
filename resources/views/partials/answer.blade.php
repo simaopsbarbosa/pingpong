@@ -5,6 +5,11 @@
             $userAnswerVote = Auth::check() ? $answer->userVote(Auth::id()) : null;
             $isQuestionAuthor = Auth::check() && Auth::id() === $questionObj->author_id;
             $isAccepted = $questionObj->accepted_answer_id === $answer->id;
+            $canAccept = false;
+            if (Auth::check()) {
+                $user = Auth::user();
+                $canAccept = $isQuestionAuthor || $user->canModerate();
+            }
         @endphp
         <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
             <button class="vote-btn upvote {{ $userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="true">
@@ -59,7 +64,7 @@
                             </h4>
                         </div>
 
-                        @if($isQuestionAuthor)
+                        @if($canAccept)
                             <button type="button" 
                                 class="accept-answer-btn transition-all duration-150 {{ $isAccepted ? 'bg-green-900/30 text-green-400 border-green-500/50' : 'bg-surface-highlight text-text-secondary hover:bg-accent/10 hover:text-accent border-surface-highlight' }} px-3 py-1.5 text-xs font-medium rounded border flex items-center gap-1.5 uppercase tracking-wide"
                                 data-answer-id="{{ $answer->id }}"
