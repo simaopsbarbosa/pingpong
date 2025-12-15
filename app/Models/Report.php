@@ -16,6 +16,7 @@ class Report extends Model
         'reported_user_id',
         'question_id',
         'answer_id',
+        'comment_id',
         'reason',
         'status',
         'created_at',
@@ -43,5 +44,10 @@ class Report extends Model
     public function answer(): BelongsTo
     {
         return $this->belongsTo(Answer::class);
+    }
+
+    public function comment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class);
     }
 }

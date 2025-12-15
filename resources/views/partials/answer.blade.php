@@ -4,8 +4,11 @@
             $userAnswerVote = Auth::check() ? $answer->userVote(Auth::id()) : null;
         @endphp
         <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
-            <button class="vote-btn upvote {{ $userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-7 h-7">
+            <button
+                class="vote-btn upvote {{ $userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150"
+                data-vote-positive="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" class="w-7 h-7">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
                 </svg>
             </button>
@@ -13,8 +16,11 @@
                 <span class="text-s font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
                 <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
             </div>
-            <button class="vote-btn downvote {{ $userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150" data-vote-positive="false">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-7 h-7">
+            <button
+                class="vote-btn downvote {{ $userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary' }} [&:not(.no-hover)]:hover:text-blue-500 transition-all duration-150"
+                data-vote-positive="false">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" class="w-7 h-7">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
             </button>
@@ -49,7 +55,8 @@
                         <div class="text-xs text-text-secondary flex flex-col items-end">
                             <span>Created {{ $answer->created_at->format('F j, Y, g:i a') }}</span>
                             @if($answer->edited_at && $answer->edited_at->ne($answer->created_at))
-                                <span class="text-text-tertiary">Edited {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
+                                <span class="text-text-tertiary">Edited
+                                    {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
                             @endif
                         </div>
                     </div>
@@ -60,9 +67,19 @@
                 <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-6">
                     {!! nl2br(e($answer->body)) !!}
                 </div>
+            </div>
 
-                @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
-                    <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
+            {{-- Action Bar (Report, Edit, Delete) --}}
+            @auth
+                <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
+                    @if(Auth::id() !== $answer->author_id)
+                        <button type="button" onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
+                            class="text-xs font-medium text-text-secondary hover:text-red-500 transition-colors uppercase tracking-wide">
+                            Report
+                        </button>
+                    @endif
+
+                    @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
                         <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
                             class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
                             Edit
@@ -78,10 +95,11 @@
                                 Delete
                             </button>
                         </form>
-                    </div>
-                @endif
-            </div>
+                    @endif
+                </div>
+            @endauth
 
+            {{-- Hidden Edit Form --}}
             @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
                 <div id="answer-form{{ $answer->id }}" class="hidden mt-4">
                     <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="ajax-update-answer"
@@ -103,8 +121,8 @@
                     </form>
                 </div>
             @endif
-            
-            <!-- Comments -->
+
+            {{-- Comments Section --}}
             @include('partials.comments', [
                 'comments' => $answer->paginatedComments ?? $answer->comments,
                 'storeRoute' => route('comments.answer.store', $answer->id)
@@ -112,4 +130,3 @@
         </div>
     </div>
 </x-card>
-            
