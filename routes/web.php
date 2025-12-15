@@ -147,7 +147,6 @@ Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
     ->middleware('auth')
     ->name('comments.destroy');
 
-<<<<<<< HEAD
 // Notifications 
 
 Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
@@ -160,8 +159,6 @@ Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsR
 Route::post('/notifications/{id}/snooze', [NotificationController::class, 'snooze'])
     ->name('notifications.snooze');
 
-=======
->>>>>>> 840d1ec7cdf15d3d0c60d8b16a828a541abfebe1
 // Reporting
 Route::middleware('auth')->group(function () {
     Route::post('/questions/{question}/report', [ReportController::class, 'reportQuestion'])->name('questions.report');
