@@ -17,23 +17,33 @@
                 <span class="text-text-tertiary pl-2 comment-timestamp">Created {{ $comment->created_at->diffForHumans() }}</span>
             @endif
         </div>
-        @if(Auth::id() === $comment->author_id || optional(Auth::user())->canModerate())
+        @auth
             <div class="flex gap-2 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button type="button" onclick="toggleCommentEdit({{ $comment->id }})"
-                    class="text-text-tertiary hover:text-accent text-xs uppercase font-bold tracking-wide">
-                    Edit
-                </button>
-
-                <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" class="ajax-delete-comment flex"
-                    data-comment-id="{{ $comment->id }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="text-red-500 hover:text-red-400 text-xs font-bold uppercase tracking-wide">
-                        Delete
+                @if(Auth::id() !== $comment->author_id)
+                    <button type="button" 
+                        onclick="openReportModal('{{ route('comments.report', $comment->id) }}')"
+                        class="text-text-tertiary hover:text-red-500 text-xs uppercase font-bold tracking-wide">
+                        Report
                     </button>
-                </form>
+                @endif
+
+                @if(Auth::id() === $comment->author_id || Auth::user()->canModerate())
+                    <button type="button" onclick="toggleCommentEdit({{ $comment->id }})"
+                        class="text-text-tertiary hover:text-accent text-xs uppercase font-bold tracking-wide">
+                        Edit
+                    </button>
+
+                    <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" class="ajax-delete-comment flex"
+                        data-comment-id="{{ $comment->id }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-red-500 hover:text-red-400 text-xs font-bold uppercase tracking-wide">
+                            Delete
+                        </button>
+                    </form>
+                @endif
             </div>
-        @endif
+        @endauth
     </div>
 
     @if(Auth::id() === $comment->author_id || optional(Auth::user())->canModerate())

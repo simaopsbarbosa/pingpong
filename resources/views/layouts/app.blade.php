@@ -207,7 +207,7 @@
                     </svg>
                 </button>
 
-                <form action="{{ route('search') }}" method="GET" class="w-full max-w-xl">
+                <form action="{{ route('search') }}" method="GET" class="w-full">
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -288,11 +288,31 @@
         <!-- Content Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
+                @if (session('success'))
+                    <x-alert type="success" message="{{ session('success') }}" />
+                @endif
+
+                @if (session('error'))
+                    <x-alert type="error" message="{{ session('error') }}" />
+                @endif
+
+                @if (session('warning'))
+                    <x-alert type="warning" message="{{ session('warning') }}" />
+                @endif
+
+                @if (session('info'))
+                    <x-alert type="info" message="{{ session('info') }}" />
+                @endif
+
                 @yield('content')
             </div>
         </main>
 
     </div>
+
+    @auth
+        <x-report-modal />
+    @endauth
 
 </body>
 

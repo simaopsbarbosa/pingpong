@@ -12,7 +12,7 @@ class ModerationService
      */
     public function getModerationCases(array $filters = []): Collection
     {
-        $reports = Report::with(['reporter', 'reportedUser', 'question', 'answer'])
+        $reports = Report::with(['reporter', 'reportedUser', 'question', 'answer', 'comment.question', 'comment.answer'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -23,6 +23,9 @@ class ModerationService
             }
             if ($report->answer_id) {
                 return 'answer_'.$report->answer_id;
+            }
+            if ($report->comment_id) {
+                return 'comment_'.$report->comment_id;
             }
 
             return 'unknown_'.$report->id;
@@ -98,8 +101,8 @@ class ModerationService
 
         return (object) [
             'id' => $first->id,
-            'type' => $first->question_id ? 'question' : 'answer',
-            'content_id' => $first->question_id ?? $first->answer_id,
+            'type' => $first->question_id ? 'question' : ($first->answer_id ? 'answer' : 'comment'),
+            'content_id' => $first->question_id ?? $first->answer_id ?? $first->comment_id,
             'reports' => $group,
             'report_count' => $group->count(),
             'status' => $status,
@@ -107,7 +110,7 @@ class ModerationService
             'reasons' => $group->pluck('reason')->unique(),
             'reported_user' => $first->reportedUser,
             'user_history' => $userHistory,
-            'content' => $first->question ?? $first->answer ?? null,
+            'content' => $first->question ?? $first->answer ?? $first->comment ?? null,
             'created_at' => $first->created_at,
         ];
     }
@@ -123,6 +126,8 @@ class ModerationService
             $query->where('question_id', $id);
         } elseif ($type === 'answer') {
             $query->where('answer_id', $id);
+        } elseif ($type === 'comment') {
+            $query->where('comment_id', $id);
         } else {
             return; // Or throw exception
         }
