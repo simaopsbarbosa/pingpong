@@ -67,7 +67,9 @@
                 <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-6">
                     {!! nl2br(e($answer->body)) !!}
                 </div>
+            </div>
 
+<<<<<<< HEAD
                 @auth
                     <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
                         @if(Auth::id() !== $answer->author_id)
@@ -97,7 +99,40 @@
                     </div>
                 @endauth
             </div>
+=======
+            {{-- Action Bar (Report, Edit, Delete) --}}
+            @auth
+                <div class="flex items-center gap-3 mt-2 border-t border-surface-highlight pt-4">
+                    @if(Auth::id() !== $answer->author_id)
+                        <button type="button" 
+                            onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
+                            class="text-xs font-medium text-text-secondary hover:text-red-500 transition-colors uppercase tracking-wide">
+                            Report
+                        </button>
+                    @endif
 
+                    @if(Auth::id() === $answer->author_id || Auth::user()->canModerate())
+                        <button type="button" onclick="toggleAnswerEdit({{ $answer->id }})"
+                            class="text-xs font-medium text-text-secondary hover:text-accent transition-colors uppercase tracking-wide">
+                            Edit
+                        </button>
+
+                        <form action="{{ route('answers.destroy', $answer->id) }}" method="POST"
+                            class="ajax-delete-answer inline-flex" data-answer-id="{{ $answer->id }}"
+                            onsubmit="return confirm('Delete this answer permanently?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                class="text-xs font-medium text-red-500 hover:text-red-400 transition-colors uppercase tracking-wide">
+                                Delete
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            @endauth
+>>>>>>> 840d1ec7cdf15d3d0c60d8b16a828a541abfebe1
+
+            {{-- Hidden Edit Form --}}
             @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
                 <div id="answer-form{{ $answer->id }}" class="hidden mt-4">
                     <form action="{{ route('answers.update', $answer->id) }}" method="POST" class="ajax-update-answer"
@@ -119,8 +154,13 @@
                     </form>
                 </div>
             @endif
+<<<<<<< HEAD
 
             <!-- Comments -->
+=======
+            
+            {{-- Comments Section --}}
+>>>>>>> 840d1ec7cdf15d3d0c60d8b16a828a541abfebe1
             @include('partials.comments', [
                 'comments' => $answer->paginatedComments ?? $answer->comments,
                 'storeRoute' => route('comments.answer.store', $answer->id)
@@ -128,4 +168,3 @@
         </div>
     </div>
 </x-card>
-            
