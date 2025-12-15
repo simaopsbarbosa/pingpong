@@ -56,5 +56,20 @@
             <p class="text-green-600 text-sm mt-4">{{ session('status') }}</p>
         @endif
     </form>
+
+    <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-surface-highlight"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-surface text-text-tertiary">Or continue with</span>
+        </div>
+    </div>
+    
+    <a href="{{ route('google-auth') }}" 
+       class="flex items-center justify-center w-full px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded hover:bg-gray-50 font-medium transition-all duration-200 transform hover:-translate-y-0.5 shadow-sm">
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="h-5 w-5 mr-2" alt="Google Logo">
+        <span>Google</span>
+    </a>
 </div>
 @endsection
