@@ -29,7 +29,14 @@ class AnswerController extends Controller
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
 
+
         $answer->save();
+
+        // Badge attribution logic
+        $user = Auth::user();
+        if ($user) {
+            app(BadgeService::class)->checkAndAwardBadges($user);
+        }
 
         $owner = $question->author;
 

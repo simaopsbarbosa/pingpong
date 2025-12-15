@@ -15,11 +15,18 @@ class CommentController extends Controller
     {
         $body = $this->validateAndSanitize($request);
 
+
         $comment = new Comment;
         $comment->body = $body;
         $comment->author_id = Auth::id();
         $comment->question_id = $question->id;
         $comment->save();
+
+        // Badge attribution logic
+        $user = Auth::user();
+        if ($user) {
+            app(\App\Services\BadgeService::class)->checkAndAwardBadges($user);
+        }
 
         if ($request->wantsJson()) {
 
@@ -38,11 +45,18 @@ class CommentController extends Controller
     {
         $body = $this->validateAndSanitize($request);
 
+
         $comment = new Comment;
         $comment->body = $body;
         $comment->author_id = Auth::id();
         $comment->answer_id = $answer->id;
         $comment->save();
+
+        // Badge attribution logic
+        $user = Auth::user();
+        if ($user) {
+            app(\App\Services\BadgeService::class)->checkAndAwardBadges($user);
+        }
 
         if ($request->wantsJson()) {
 
