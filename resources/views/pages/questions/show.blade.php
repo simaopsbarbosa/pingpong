@@ -66,18 +66,31 @@
                                 class="ajax-follow-question" data-question-id="{{ $question->id }}">
                                 @csrf
                                 @if($isFollowing)
-                                    <x-button type="submit" variant="secondary" class="py-1! px-3! text-xs!">
+                                    <button type="submit"
+                                        class="px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5"
+                                        title="Unfollow question">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                        </svg>
                                         Following
-                                    </x-button>
+                                    </button>
                                 @else
-                                    <x-button type="submit" variant="primary" class="py-1! px-3! text-xs!">
+                                    <button type="submit"
+                                        class="px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5"
+                                        title="Follow question">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
                                         Follow
-                                    </x-button>
+                                    </button>
                                 @endif
                             </form>
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
-                                    class="py-1! px-3! text-xs!">
+                                    class="py-1! px-3! text-xs! flex items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-2.828 0L9 13zm-6 6h6" /></svg>
                                     Edit
                                 </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -86,7 +99,8 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
-                                        class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full">
+                                        class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
                                         Delete
                                     </button>
                                 </form>
