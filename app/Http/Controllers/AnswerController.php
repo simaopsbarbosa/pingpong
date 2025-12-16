@@ -6,6 +6,7 @@ use App\Models\Answer;
 use App\Models\Question;
 use App\Models\Notification;
 use App\Events\NotificationSend;
+use App\Notifications\AnswerPosted; 
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +52,8 @@ class AnswerController extends Controller
              ]);
 
               event(new NotificationSend($notification)); //pusher
+
+              $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
 
 
