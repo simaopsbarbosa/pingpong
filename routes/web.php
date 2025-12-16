@@ -238,6 +238,10 @@ Route::controller(GithubController::class)->group(function () {
 Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
     Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
     Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
+    
+    Route::resource('users', ModeratorController::class);
+    Route::put('users/{user}/suspend', [ModeratorController::class, 'suspendUser'])->name('users.suspend');
+    Route::put('users/{user}/unsuspend', [ModeratorController::class, 'unsuspendUser'])->name('users.unsuspend');
 });
 
 // Admin Routes - Protected by EnsureUserIsAdmin middleware

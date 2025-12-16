@@ -13,6 +13,12 @@ class CommentController extends Controller
 {
     public function storeQuestionComment(Request $request, Question $question)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot comment on questions.');
+        }
+
         Gate::authorize('create', Comment::class);
 
         $body = $this->validateAndSanitize($request);
@@ -45,6 +51,12 @@ class CommentController extends Controller
 
     public function storeAnswerComment(Request $request, Answer $answer)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot comment on answers.');
+        }
+
         Gate::authorize('create', Comment::class);
 
         $body = $this->validateAndSanitize($request);

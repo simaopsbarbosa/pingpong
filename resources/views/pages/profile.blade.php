@@ -11,18 +11,21 @@
                 @if(Auth::id() === $user->id)
                     <p>Your account is currently blocked. You cannot publish new content, update existing content, or vote.</p>
                 @else
-                    <p>This account is currently blocked. This user cannot publish new content, update existing content, or vote.</p>
+                    <p>This account is currently blocked. This user cannot publish new content, update existing content, or vote.
+                    </p>
                 @endif
             </div>
         @endif
 
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-bold text-text-primary tracking-tight">
-                @if(Auth::id() === $user->id)
-                    My Profile
-                @else
-                    {{ $user->display_name }}'s Profile
-                @endif
+            <h2 class="text-2xl font-bold text-text-primary tracking-tight flex items-center justify-between">
+                <span>
+                    @if(Auth::id() === $user->id)
+                        My Profile
+                    @else
+                        {{ $user->display_name }}
+                    @endif
+                </span>
             </h2>
             @if(Auth::id() === $user->id)
                 <x-button href="{{ route('profile.edit') }}" variant="primary">
@@ -38,11 +41,32 @@
             @if(Auth::id() === $user->id)
                 <form action="{{ route('logout') }}" method="POST" class="absolute top-4 right-4">
                     @csrf
-                    <button type="submit" class="px-4 py-2 bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-sm font-medium uppercase tracking-wide transition-colors">
+                    <button type="submit"
+                        class="px-4 py-2 bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-sm font-medium uppercase tracking-wide transition-colors">
                         Logout
                     </button>
                 </form>
+                {{-- Suspend button (moderator only) --}}
+            @elseif(Auth::user()->isModerator() || Auth::user()->isAdmin())
+                @if($user->isSuspended())
+                    <form action="{{ route('moderator.users.unsuspend', $user->id) }}" method="POST" class="absolute top-4 right-4">
+                        @csrf
+                        @method('PUT')
+                        <button type="submit"
+                            class="px-4 py-2 bg-transparent border border-green-600 text-green-600 text-sm font-bold rounded hover:bg-green-700 hover:text-white">
+                            Unsuspend User
+                        </button>
+                    </form>
+                @else
+                    <div class="absolute top-4 right-4">
+                        <button class="px-4 py-2 bg-transparent border border-red-600 text-red-600 text-sm font-bold rounded hover:bg-red-700 hover:text-white" onclick="openSuspendModal()">
+                            Suspend User
+                        </button>
+                    </div>
+                    @include('partials.suspend-modal', ['user' => $user])
+                @endif
             @endif
+
             <div class="flex flex-col md:flex-row items-start gap-8">
                 <!-- Avatar -->
                 <div class="shrink-0">
@@ -59,7 +83,12 @@
 
                 <!-- User Info -->
                 <div class="flex-1 min-w-0">
-                    <h3 class="text-3xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h3>
+                    <div class="flex flex-row items-center">
+                        <h3 class="text-3xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h3>
+                        @if($user->isSuspended())
+                            <span class="ml-2 px-2 py-1 bg-red-600 text-white text-xs font-semibold rounded">Suspended</span>
+                        @endif
+                    </div>
                     <p class="text-lg text-text-tertiary font-mono mb-6">@<span class="">{{ $user->username }}</span></p>
 
                     @if($user->bio)
@@ -71,20 +100,30 @@
                     <!-- Stats -->
                     <div class="flex gap-8 border-t border-surface-highlight pt-6">
                         <a href="{{ route('users.reputation', $user->id) }}" class="text-center group">
-                            <div class="text-3xl font-bold text-accent group-hover:scale-110 transition-transform">{{ $user->reputation }}</div>
-                            <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Reputation</div>
+                            <div class="text-3xl font-bold text-accent group-hover:scale-110 transition-transform">
+                                {{ $user->reputation }}
+                            </div>
+                            <div
+                                class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">
+                                Reputation</div>
                         </a>
-                        
+
                         @if(Auth::id() === $user->id)
                             <a href="{{ route('questions.mine') }}" class="text-center group">
-                                <div class="text-3xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $questionCount }}</div>
-                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Questions</div>
+                                <div class="text-3xl font-bold text-text-primary group-hover:text-accent transition-colors">
+                                    {{ $questionCount }}
+                                </div>
+                                <div
+                                    class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">
+                                    Questions</div>
                             </a>
                             <a href="{{ route('answers.mine') }}" class="text-center group">
                                 <div class="text-3xl font-bold text-text-primary group-hover:text-accent transition-colors">
                                     {{ $answerCount }}
                                 </div>
-                                <div class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">Answers</div>
+                                <div
+                                    class="text-xs text-text-tertiary uppercase tracking-widest mt-1 group-hover:text-text-secondary">
+                                    Answers</div>
                             </a>
                         @else
                             <div class="text-center">
@@ -106,12 +145,12 @@
         <!-- Additional Info -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             @if(Auth::id() === $user->id)
-            <x-card class="!p-4">
-                <h4 class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Email</h4>
-                <p class="text-text-primary font-mono">{{ $user->email }}</p>
-            </x-card>
+                <x-card class="!p-4">
+                    <h4 class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Email</h4>
+                    <p class="text-text-primary font-mono">{{ $user->email }}</p>
+                </x-card>
             @endif
-            
+
             <x-card class="!p-4">
                 <h4 class="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">Role</h4>
                 <p class="text-text-primary capitalize">{{ $user->role }}</p>
@@ -123,15 +162,17 @@
             <div class="pt-4">
                 <div class="flex items-center justify-between mb-6 border-b border-surface-highlight pb-2">
                     <h3 class="text-lg font-bold text-text-primary">Followed Tags</h3>
-                    <a href="{{ route('tags.index') }}" class="text-xs font-medium text-text-secondary hover:text-accent uppercase tracking-wide transition-colors">
+                    <a href="{{ route('tags.index') }}"
+                        class="text-xs font-medium text-text-secondary hover:text-accent uppercase tracking-wide transition-colors">
                         Manage Tags →
                     </a>
                 </div>
-                
+
                 @if($followedTags->count() > 0)
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         @foreach($followedTags as $tag)
-                            <div class="bg-zinc-950 border border-surface-highlight p-4 hover:border-accent/50 transition-colors group flex items-center justify-between">
+                            <div
+                                class="bg-zinc-950 border border-surface-highlight p-4 hover:border-accent/50 transition-colors group flex items-center justify-between">
                                 <div>
                                     <span class="text-accent font-mono text-sm group-hover:underline">
                                         #{{ $tag->name }}
@@ -140,13 +181,15 @@
                                         {{ $tag->questions_count }} {{ Str::plural('question', $tag->questions_count) }}
                                     </p>
                                 </div>
-                                <form action="{{ route('tags.follow', $tag->id) }}" method="POST" class="ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <form action="{{ route('tags.follow', $tag->id) }}" method="POST"
+                                    class="ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                     @csrf
-                                    <button type="submit" 
-                                        class="text-text-tertiary hover:text-red-500 transition-colors"
+                                    <button type="submit" class="text-text-tertiary hover:text-red-500 transition-colors"
                                         title="Unfollow">
                                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                            <path fill-rule="evenodd"
+                                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                clip-rule="evenodd" />
                                         </svg>
                                     </button>
                                 </form>
@@ -165,8 +208,9 @@
 
             <!-- Followed Questions Section -->
             <div class="pt-8">
-                <h3 class="text-lg font-bold text-text-primary mb-6 border-b border-surface-highlight pb-2">Followed Questions</h3>
-                
+                <h3 class="text-lg font-bold text-text-primary mb-6 border-b border-surface-highlight pb-2">Followed Questions
+                </h3>
+
                 @if($followedQuestions->count() > 0)
                     <div class="space-y-4">
                         @foreach($followedQuestions as $question)
@@ -174,11 +218,12 @@
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex-1 min-w-0">
                                         <h4 class="text-base font-semibold text-text-primary mb-2 truncate">
-                                            <a href="{{ route('questions.show', $question->id) }}" class="group-hover:text-accent transition-colors">
+                                            <a href="{{ route('questions.show', $question->id) }}"
+                                                class="group-hover:text-accent transition-colors">
                                                 {{ $question->title }}
                                             </a>
                                         </h4>
-                                        
+
                                         @if($question->tags->count() > 0)
                                             <div class="flex flex-wrap gap-2 mb-3">
                                                 @foreach($question->tags as $tag)
@@ -186,21 +231,24 @@
                                                 @endforeach
                                             </div>
                                         @endif
-                                        
+
                                         <div class="flex items-center gap-3 text-xs text-text-tertiary">
-                                            <span>{{ $question->answers_count }} {{ Str::plural('answer', $question->answers_count) }}</span>
+                                            <span>{{ $question->answers_count }}
+                                                {{ Str::plural('answer', $question->answers_count) }}</span>
                                             <span class="text-zinc-700">•</span>
                                             <span>{{ $question->created_at->diffForHumans() }}</span>
                                         </div>
                                     </div>
-                                    
+
                                     <form action="{{ route('questions.follow', $question->id) }}" method="POST">
                                         @csrf
-                                        <button type="submit" 
+                                        <button type="submit"
                                             class="text-text-tertiary hover:text-red-500 transition-colors shrink-0 opacity-0 group-hover:opacity-100"
                                             title="Unfollow">
                                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                                <path fill-rule="evenodd"
+                                                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                    clip-rule="evenodd" />
                                             </svg>
                                         </button>
                                     </form>
@@ -224,5 +272,33 @@
                 <p class="text-text-secondary text-sm">Activity feed coming soon...</p>
             </div>
         </div>
+
+        <!-- Suspension Form (for moderators) -->
+        @if(Auth::user()->can('suspend', $user))
+            <div class="mt-8">
+                <h3 class="text-lg font-bold text-text-primary mb-4 border-b border-surface-highlight pb-2">Suspend User</h3>
+
+                <form action="{{ route('users.suspend', $user->id) }}" method="POST" class="mt-4">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="mb-4">
+                        <label for="reason" class="block text-sm font-medium text-gray-700">Reason</label>
+                        <textarea id="reason" name="reason" rows="3"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="duration" class="block text-sm font-medium text-gray-700">Duration (days)</label>
+                        <input type="number" id="duration" name="duration" min="1" max="365"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                    </div>
+
+                    <x-button type="submit" variant="danger">
+                        Suspend User
+                    </x-button>
+                </form>
+            </div>
+        @endif
     </div>
 @endsection
