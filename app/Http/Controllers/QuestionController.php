@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use App\Services\BadgeService;
 
 class QuestionController extends Controller
 {
@@ -180,6 +181,12 @@ class QuestionController extends Controller
 
             if ($request->hasFile('attachment')) {
                 $this->storeAttachment($question, $request->file('attachment'));
+            }
+
+            // Badge logic: check after question creation
+            $user = Auth::user();
+            if ($user) {
+                app(BadgeService::class)->checkAndAwardBadges($user);
             }
         });
 

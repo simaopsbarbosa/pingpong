@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Services\BadgeService;
 
 class AnswerController extends Controller
 {
@@ -27,7 +28,15 @@ class AnswerController extends Controller
         $answer->body = $validated['body'];
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
+
+
         $answer->save();
+
+        // Badge attribution logic
+        $user = Auth::user();
+        if ($user) {
+            app(BadgeService::class)->checkAndAwardBadges($user);
+        }
 
         $owner = $question->author;
 

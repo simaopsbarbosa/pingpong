@@ -24,6 +24,11 @@ class ProfileController extends Controller
             $user = Auth::user();
         }
 
+        // Eager load badges with pivot data
+        $user->load(['badges' => function ($query) {
+            $query->orderByPivot('awarded_at', 'desc');
+        }]);
+
         $answerCount = $user->answers()->count();
         $questionCount = $user->questions()->count();
 
@@ -96,6 +101,54 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')
             ->with('success', 'Profile updated successfully!');
+    }
+
+    /**
+     * Show all badges for a user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\View\View
+     */
+    public function showBadges($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Eager load badges with pivot data
+        $user->load(['badges' => function ($query) {
+            $query->orderByPivot('awarded_at', 'desc');
+        }]);
+
+        return view('pages.badges', [
+            'user' => $user,
+        ]);
+    }
+
+    /**
+     * Show reputation history for a user.
+     *
+     * @param  int  $id
+     * @return \Illuminate\View\View
+     */
+    public function showReputation($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Get all reputation history for chart (not paginated)
+        $allHistory = $user->reputationHistory()
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        // Get paginated history for the timeline (5 per page)
+        $history = $user->reputationHistory()
+            ->with(['question', 'answer.question'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(5);
+
+        return view('pages.reputation-history', [
+            'user' => $user,
+            'history' => $history,
+            'allHistory' => $allHistory,
+        ]);
     }
 
     /**
