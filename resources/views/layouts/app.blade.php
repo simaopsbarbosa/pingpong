@@ -26,13 +26,11 @@
     @endif
     @stack('styles')
 
-    <!-- Scripts -->
     @stack('scripts')
 </head>
 
 <body class="h-full text-text-primary antialiased selection:bg-accent selection:text-white flex font-sans">
 
-    <!-- Sidebar (Desktop) -->
     <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
         <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
             <h1 class="text-xl font-bold tracking-tight text-accent">
@@ -205,10 +203,8 @@
         @endguest
     </aside>
 
-    <!-- Main Column -->
     <div class="flex-1 flex flex-col md:ml-64 min-w-0">
 
-        <!-- Top Header (Search + Mobile Menu) -->
         <header
             class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
 
@@ -236,7 +232,6 @@
                 </form>
             </div>
 
-            <!-- Right Actions -->
             <div class="flex items-center gap-4 ml-4">
                 @auth
                     @if(!Auth::user()->isBlocked())
@@ -247,49 +242,50 @@
                             </svg>
                             Ask Question
                         </a>
+                    @endif
 
-                        <div class="relative">
-                            <button id="notification-btn"
-                                class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
-                                    </path>
-                                </svg>
+                    <div class="relative">
+                        <button id="notification-btn"
+                            class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                                </path>
+                            </svg>
 
+                            @if(isset($unreadCount) && $unreadCount > 0)
+                                <span
+                                    class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background">
+                                    {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div id="notification-dropdown"
+                            class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
+
+                            <div
+                                class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
+                                <span class="font-bold text-text-primary text-sm">Notifications</span>
                                 @if(isset($unreadCount) && $unreadCount > 0)
-                                    <span
-                                        class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background">
-                                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
-                                    </span>
+                                    <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
                                 @endif
-                            </button>
+                            </div>
 
-                            <div id="notification-dropdown"
-                                class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
-
-                                <div
-                                    class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
-                                    <span class="font-bold text-text-primary text-sm">Notifications</span>
-                                    @if(isset($unreadCount) && $unreadCount > 0)
-                                        <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
-                                    @endif
-                                </div>
-
-                                <div class="max-h-64 overflow-y-auto custom-scrollbar">
-                                    @if(isset($globalNotifications) && $globalNotifications->count() > 0)
-                                        @foreach($globalNotifications as $notification)
-                                            @include('partials.notification-item', ['notif' => $notification])
-                                        @endforeach
-                                    @else
-                                        <div class="p-6 text-center text-xs text-text-tertiary">
-                                            No notifications yet.
-                                        </div>
-                                    @endif
-                                </div>
+                            <div class="max-h-64 overflow-y-auto custom-scrollbar">
+                                @if(isset($globalNotifications) && $globalNotifications->count() > 0)
+                                    @foreach($globalNotifications as $notification)
+                                        @include('partials.notification-item', ['notif' => $notification])
+                                    @endforeach
+                                @else
+                                    <div class="p-6 text-center text-xs text-text-tertiary">
+                                        No notifications yet.
+                                    </div>
+                                @endif
                             </div>
                         </div>
-                    @endif
+                    </div>
+
                     <a href="{{ route('profile') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         @if(Auth::user()->avatar_url)
                             <img src="{{ Auth::user()->avatar_url }}"
@@ -309,7 +305,6 @@
         </header>
 
 
-        <!-- Content Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
                 @if (session('success'))
