@@ -178,6 +178,12 @@ Route::get('/me/profile', [ProfileController::class, 'show'])
 Route::get('/users/{id}', [ProfileController::class, 'show'])
     ->name('users.show');
 
+Route::get('/users/{id}/badges', [ProfileController::class, 'showBadges'])
+    ->name('users.badges');
+
+Route::get('/users/{id}/reputation', [ProfileController::class, 'showReputation'])
+    ->name('users.reputation');
+
 Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
     ->middleware('auth')
     ->name('profile.edit');
