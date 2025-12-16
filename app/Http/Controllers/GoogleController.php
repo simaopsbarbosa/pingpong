@@ -17,7 +17,12 @@ class GoogleController extends Controller
 
     public function callbackGoogle() {
 
-        $google_user = Socialite::driver('google')->stateless()->user();
+        try {
+            $google_user = Socialite::driver('google')->stateless()->user();
+        } catch (\Exception $e) {
+            return redirect()->route('login')->with('error', 'Google login canceled or failed.');
+        }
+       
         $user = User::where('google_id', $google_user->getId())->first();
         
         // If the user does not exist, create one

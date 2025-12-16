@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\GoogleController; 
+use App\Http\Controllers\GithubController; 
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
@@ -207,6 +208,11 @@ Route::controller(RegisterController::class)->group(function () {
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
+
+Route::controller(GithubController::class)->group(function () {
+    Route::get('auth/github', 'redirect')->name('github-auth');
+    Route::get('auth/github/call-back', 'callbackGithub')->name('github-call-back');
 });
 
 // Moderator Routes

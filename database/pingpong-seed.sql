@@ -36,6 +36,7 @@ CREATE TABLE "users" (
   "email" TEXT NOT NULL UNIQUE,
   "password" TEXT,
   "google_id" TEXT,
+  "github_id" TEXT,
   "display_name" TEXT,
   "bio" TEXT,
   "avatar_url" TEXT,

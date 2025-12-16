@@ -30,6 +30,7 @@ class User extends Authenticatable
         'email',
         'password',
         'google_id',
+        'github_id',
         'display_name',
         'bio',
         'avatar_url',
