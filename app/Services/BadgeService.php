@@ -6,6 +6,7 @@ use App\Models\Badge;
 use App\Models\User;
 use App\Models\Notification;
 use App\Events\BadgeAwarded;
+use App\Events\NotificationSend;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -81,13 +82,19 @@ class BadgeService
                 $user->badges()->attach($badge->id, ['awarded_at' => Carbon::now()]);
                 // Create notification for new badge
                 $content = 'Congratulations! You earned the "' . $badge->name . '" badge.';
-                Notification::create([
+                $link = route('users.show', $user->id) . '#badges';
+                
+                $notification=Notification::create([
                     'user_id' => $user->id,
                     'content' => $content,
                     'type' => 'Badge Awarded',
+                    'link' => $link,
                     'is_read' => false,
+                    'created_at' => now(),
                 ]);
                 // Broadcast event for real-time notification
+
+                event(new NotificationSend($notification));
                 event(new BadgeAwarded($user->id, $badge->name, $content));
             }
         }

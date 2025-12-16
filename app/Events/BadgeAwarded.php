@@ -34,7 +34,7 @@ class BadgeAwarded implements ShouldBroadcastNow
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('user.' . $this->userId);
+        return new PrivateChannel('users.' . $this->userId);
     }
 
     public function broadcastWith()
