@@ -40,6 +40,7 @@ CREATE TABLE "users" (
   "avatar_url" TEXT,
   "reputation" INTEGER NOT NULL DEFAULT 0 CHECK ("reputation" >= 0),
   "role" "UserRole" NOT NULL DEFAULT 'Member',
+  "is_blocked" BOOLEAN NOT NULL DEFAULT FALSE,
   "remember_token" VARCHAR(100)
 );
 

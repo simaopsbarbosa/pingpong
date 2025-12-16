@@ -26,13 +26,11 @@
     @endif
     @stack('styles')
 
-    <!-- Scripts -->
     @stack('scripts')
 </head>
 
 <body class="h-full text-text-primary antialiased selection:bg-accent selection:text-white flex font-sans">
 
-    <!-- Sidebar (Desktop) -->
     <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
         <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
             <h1 class="text-xl font-bold tracking-tight text-accent">
@@ -205,10 +203,8 @@
         @endguest
     </aside>
 
-    <!-- Main Column -->
     <div class="flex-1 flex flex-col md:ml-64 min-w-0">
 
-        <!-- Top Header (Search + Mobile Menu) -->
         <header
             class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
 
@@ -236,16 +232,17 @@
                 </form>
             </div>
 
-            <!-- Right Actions -->
             <div class="flex items-center gap-4 ml-4">
                 @auth
-                    <a href="{{ route('questions.create') }}"
-                        class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                        <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Ask Question
-                    </a>
+                    @if(!Auth::user()->isBlocked())
+                        <a href="{{ route('questions.create') }}"
+                            class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Ask Question
+                        </a>
+                    @endif
 
                     <div class="relative">
                         <button id="notification-btn"
@@ -288,6 +285,7 @@
                             </div>
                         </div>
                     </div>
+
                     <a href="{{ route('profile') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         @if(Auth::user()->avatar_url)
                             <img src="{{ Auth::user()->avatar_url }}"
@@ -307,7 +305,6 @@
         </header>
 
 
-        <!-- Content Scrollable Area -->
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
                 @if (session('success'))

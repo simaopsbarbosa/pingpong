@@ -165,6 +165,34 @@ class AdminUserController extends Controller
     }
 
     /**
+     * Block the specified user.
+     * Access: ADM
+     */
+    public function block(User $user)
+    {
+        $this->authorize('block', $user);
+
+        $user->is_blocked = true;
+        $user->save();
+
+        return back()->with('success', "User '{$user->username}' has been blocked.");
+    }
+
+    /**
+     * Unblock the specified user.
+     * Access: ADM
+     */
+    public function unblock(User $user)
+    {
+        $this->authorize('unblock', $user);
+
+        $user->is_blocked = false;
+        $user->save();
+
+        return back()->with('success', "User '{$user->username}' has been unblocked.");
+    }
+
+    /**
      * Remove the specified user from storage.
      * Access: ADM
      */
