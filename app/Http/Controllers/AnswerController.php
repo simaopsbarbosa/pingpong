@@ -56,6 +56,25 @@ class AnswerController extends Controller
               $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
 
+        // Notify Followers
+        foreach ($question->followers as $follower) {
+            // Skip if follower is the answer author or the question owner
+            if ($follower->id === Auth::id() || ($owner && $follower->id === $owner->id)) {
+                continue;
+            }
+
+            $notification = Notification::create([
+                'user_id' => $follower->id,
+                'content' => Auth::user()->display_name . ' answered a question you follow: "' . Str::limit($question->title, 30) . '"',
+                'type' => 'Answer Posted',
+                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
+        }
+
 
 
         if ($request->wantsJson()) {
