@@ -224,6 +224,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
 
     // User Management
     Route::resource('users', AdminUserController::class);
+    Route::put('users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
+    Route::put('users/{user}/unblock', [AdminUserController::class, 'unblock'])->name('users.unblock');
 
     // Tag Management
     Route::resource('tags', AdminTagController::class);

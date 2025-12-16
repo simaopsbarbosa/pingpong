@@ -13,6 +13,8 @@ class CommentController extends Controller
 {
     public function storeQuestionComment(Request $request, Question $question)
     {
+        Gate::authorize('create', Comment::class);
+
         $body = $this->validateAndSanitize($request);
 
         $comment = new Comment;
@@ -36,6 +38,8 @@ class CommentController extends Controller
 
     public function storeAnswerComment(Request $request, Answer $answer)
     {
+        Gate::authorize('create', Comment::class);
+
         $body = $this->validateAndSanitize($request);
 
         $comment = new Comment;

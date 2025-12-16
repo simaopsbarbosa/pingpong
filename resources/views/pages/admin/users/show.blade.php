@@ -14,6 +14,24 @@
             <x-button href="{{ route('admin.users.edit', $user) }}" variant="primary">
                 Edit User
             </x-button>
+            @if ($user->is_blocked)
+                <form action="{{ route('admin.users.unblock', $user) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <x-button type="submit" variant="success">
+                        Unblock User
+                    </x-button>
+                </form>
+            @else
+                <form action="{{ route('admin.users.block', $user) }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to block this user? They will not be able to publish new content, update existing content, or vote.');">
+                    @csrf
+                    @method('PUT')
+                    <x-button type="submit" variant="danger">
+                        Block User
+                    </x-button>
+                </form>
+            @endif
             <x-button href="{{ route('admin.users.index') }}" variant="secondary">
                 Back to List
             </x-button>

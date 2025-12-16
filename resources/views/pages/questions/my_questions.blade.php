@@ -47,19 +47,17 @@
                         </div>
 
                         <div class="flex flex-col gap-2 ml-4">
-                            <a href="{{ route('questions.edit', $question->id) }}" 
-                               class="text-center text-text-secondary hover:text-accent text-sm font-medium px-3 py-1 border border-surface-highlight rounded hover:bg-surface-highlight/50 transition-colors">
+                            <x-button :href="route('questions.edit', $question->id)" variant="secondary" class="py-1! px-3! text-sm!" :disabled="Auth::user()->isBlocked()">
                                 Edit
-                            </a>
+                            </x-button>
                             
                             <form action="{{ route('questions.destroy', $question->id) }}" method="POST" 
                                   onsubmit="return confirm('Delete this question permanently?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" 
-                                    class="w-full text-center text-red-400 hover:text-red-300 text-sm font-medium px-3 py-1 border border-red-500/30 rounded hover:bg-red-500/10 transition-colors">
+                                <x-button type="submit" variant="danger" class="w-full py-1! px-3! text-sm! !bg-transparent !text-red-400 !border-red-500/30 hover:!bg-red-500/10" :disabled="Auth::user()->isBlocked()">
                                     Delete
-                                </button>
+                                </x-button>
                             </form>
                         </div>
                     </div>
