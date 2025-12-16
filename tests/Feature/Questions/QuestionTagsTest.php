@@ -236,7 +236,7 @@ class QuestionTagsTest extends TestCase
             'tags' => $tags->pluck('id')->toArray(),
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
 
         $question = Question::where('title', 'New Question with Tags')->first();
         $this->assertNotNull($question);
@@ -250,7 +250,7 @@ class QuestionTagsTest extends TestCase
             'body' => 'This is a question body.',
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
 
         $question = Question::where('title', 'New Question without Tags')->first();
         $this->assertNotNull($question);
@@ -284,6 +284,9 @@ class QuestionTagsTest extends TestCase
         ]);
         $tag = Tag::first();
         $question->tags()->attach($tag->id);
+
+        // Ensure user follows the tag so it appears in the feed
+        $this->user->followedTags()->syncWithoutDetaching([$tag->id]);
 
         $response = $this->actingAs($this->user)->get(route('feed'));
 

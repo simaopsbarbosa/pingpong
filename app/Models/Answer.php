@@ -42,4 +42,43 @@ class Answer extends Model
     {
         return $this->belongsTo(Question::class);
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * Relationship: Answer has many votes.
+     */
+    public function votes()
+    {
+        return $this->hasMany(AnswerVote::class);
+    }
+
+    /**
+     * Get the vote score (upvotes - downvotes).
+     */
+    public function getVoteScoreAttribute()
+    {
+        $upvotes = $this->votes()->where('is_positive', true)->count();
+        $downvotes = $this->votes()->where('is_positive', false)->count();
+        return $upvotes - $downvotes;
+    }
+
+    /**
+     * Get the total number of votes.
+     */
+    public function getTotalVotesAttribute()
+    {
+        return $this->votes()->count();
+    }
+
+    /**
+     * Check if a user has voted on this answer.
+     */
+    public function userVote($userId)
+    {
+        return $this->votes()->where('user_id', $userId)->first();
+    }
 }

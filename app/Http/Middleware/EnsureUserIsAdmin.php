@@ -25,7 +25,7 @@ class EnsureUserIsAdmin
         }
 
         if (auth()->user()->role !== 'Admin') {
-            return redirect()->route('feed')
+            return redirect()->route('home')
                 ->withErrors(['access' => 'You do not have permission to access this page.']);
         }
 

@@ -4,12 +4,6 @@
 
 @section('content')
     <div class="space-y-8">
-        <!-- Success Message -->
-        @if(session('success'))
-            <div class="bg-blue-900/20 border border-blue-900 p-4 text-blue-400 text-sm">
-                <p>{{ session('success') }}</p>
-            </div>
-        @endif
 
         <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-text-primary tracking-tight">
@@ -27,7 +21,15 @@
         </div>
 
         <!-- Profile Card -->
-        <x-card class="!p-8">
+        <x-card class="!p-8 relative">
+            @if(Auth::id() === $user->id)
+                <form action="{{ route('logout') }}" method="POST" class="absolute top-4 right-4">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-sm font-medium uppercase tracking-wide transition-colors">
+                        Logout
+                    </button>
+                </form>
+            @endif
             <div class="flex flex-col md:flex-row items-start gap-8">
                 <!-- Avatar -->
                 <div class="shrink-0">

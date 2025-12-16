@@ -6,21 +6,40 @@ use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\VoteController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::redirect('/', '/top');
+Route::get('/', [QuestionController::class, 'home'])->name('home');
 
 // Feed
 Route::get('/me/feed', [QuestionController::class, 'index'])
     ->middleware('auth')
     ->name('feed');
+
+// Static Pages
+
+Route::get('/about', [PageController::class, 'about'])
+    ->name('pages.about');
+
+Route::get('/features', [PageController::class, 'features'])
+    ->name('pages.features');
+
+Route::get('/contact', [PageController::class, 'contact'])
+    ->name('pages.contact');
+
+Route::get('/faq', [PageController::class, 'faq'])
+    ->name('pages.faq');
 
 // Search
 Route::get('/search', [SearchController::class, 'index'])
@@ -41,6 +60,15 @@ Route::post('/tags/{id}/follow', [FollowController::class, 'toggleTagFollow'])
 Route::post('/questions/{id}/follow', [FollowController::class, 'toggleQuestionFollow'])
     ->middleware('auth')
     ->name('questions.follow');
+
+// Voting
+Route::post('/questions/{id}/vote', [VoteController::class, 'voteQuestion'])
+    ->middleware('auth')
+    ->name('questions.vote');
+
+Route::post('/answers/{id}/vote', [VoteController::class, 'voteAnswer'])
+    ->middleware('auth')
+    ->name('answers.vote');
 
 // Questions
 Route::get('/me/questions', [QuestionController::class, 'myQuestions'])
@@ -76,6 +104,10 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
 
 Route::get('/top', [QuestionController::class, 'top'])->name('top');
 
+
+Route::get('/recent', [QuestionController::class, 'recent'])->name('recent');
+
+
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
     ->name('questions.destroy');
@@ -93,9 +125,46 @@ Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
 
+Route::post('/questions/{question}/comments', [CommentController::class, 'storeQuestionComment'])
+    ->middleware('auth')
+    ->name('comments.question.store');
+
+Route::post('/answers/{answer}/comments', [CommentController::class, 'storeAnswerComment'])
+    ->middleware('auth')
+    ->name('comments.answer.store');
+
 Route::get('/me/answers', [AnswerController::class, 'myAnswers'])
     ->middleware('auth')
     ->name('answers.mine');
+
+// Comments
+
+Route::put('/comments/{id}', [CommentController::class, 'update'])
+    ->middleware('auth')
+    ->name('comments.update');
+
+Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('comments.destroy');
+
+// Notifications 
+
+Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
+    ->middleware('auth')
+    ->name('notifications.read');
+
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+    ->name('notifications.markRead');
+
+Route::post('/notifications/{id}/snooze', [NotificationController::class, 'snooze'])
+    ->name('notifications.snooze');
+
+// Reporting
+Route::middleware('auth')->group(function () {
+    Route::post('/questions/{question}/report', [ReportController::class, 'reportQuestion'])->name('questions.report');
+    Route::post('/answers/{answer}/report', [ReportController::class, 'reportAnswer'])->name('answers.report');
+    Route::post('/comments/{comment}/report', [ReportController::class, 'reportComment'])->name('comments.report');
+});
 
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
@@ -112,6 +181,10 @@ Route::get('/me/profile/edit', [ProfileController::class, 'edit'])
 Route::put('/me/profile', [ProfileController::class, 'update'])
     ->middleware('auth')
     ->name('profile.update');
+
+Route::delete('/me/profile', [ProfileController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('profile.destroy');
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {

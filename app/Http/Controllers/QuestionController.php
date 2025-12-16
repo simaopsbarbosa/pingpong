@@ -20,9 +20,57 @@ class QuestionController extends Controller
     */
 
     /**
+     * Display the home / landing page with highlights.
+     */
+    public function home()
+    {
+        $feedQuestions = null;
+        $followedTags = null;
+
+        if (Auth::check()) {
+            $user = Auth::user();
+            $feedQuestions = $this->getFeedQuery()
+                ->take(5)
+                ->get();
+            $followedTags = $user->getFollowedTagsWithStats();
+        }
+
+        $topQuestions = Question::with(['author', 'tags'])
+            ->withCount(['answers', 'attachments'])
+            ->orderBy('answers_count', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $recentQuestions = Question::with(['author', 'tags'])
+            ->withCount(['answers', 'attachments'])
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        $popularTags = Tag::withCount('questions')
+            ->orderBy('questions_count', 'desc')
+            ->take(10)
+            ->get();
+
+        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
+    }
+
+    /**
      * Display the personalized feed.
      */
     public function index()
+    {
+        $questions = $this->getFeedQuery()
+            ->paginate(10);
+
+        return view('pages.feed', compact('questions'));
+    }
+
+    /**
+     * Get the query builder for the personalized feed.
+     */
+    private function getFeedQuery()
     {
         $user = Auth::user();
 
@@ -34,8 +82,9 @@ class QuestionController extends Controller
                 $followedTagIds = $user->followedTags()->pluck('tag.id');
                 $followedQuestionIds = $user->followedQuestions()->pluck('question.id');
 
-                // If user follows nothing, show all (no filter applied)
+                // If user follows nothing, show nothing (feed should be empty)
                 if ($followedTagIds->isEmpty() && $followedQuestionIds->isEmpty()) {
+                    $q->whereRaw('1 = 0');
                     return;
                 }
 
@@ -45,10 +94,7 @@ class QuestionController extends Controller
             });
         }
 
-        $questions = $query->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return view('pages.feed', compact('questions'));
+        return $query->orderBy('created_at', 'desc');
     }
 
     /**
@@ -63,6 +109,19 @@ class QuestionController extends Controller
             ->paginate(20);
 
         return view('pages.top', compact('questions'));
+    }
+
+    /**
+     * Display the most recent questions.
+     */
+    public function recent()
+    {
+        $questions = Question::with(['author', 'tags'])
+            ->withCount(['attachments', 'answers'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        return view('pages.recent', compact('questions'));
     }
 
     /**
@@ -120,7 +179,7 @@ class QuestionController extends Controller
             }
         });
 
-        return redirect()->route('feed')->with('success', 'Question posted successfully!');
+        return redirect()->route('home')->with('success', 'Question posted successfully!');
     }
 
     /**
@@ -128,11 +187,35 @@ class QuestionController extends Controller
      */
     public function show($id)
     {
-        $question = Question::with(['author', 'attachments', 'tags', 'answers' => function ($query) {
-            $query->orderBy('created_at', 'desc');
-        }, 'answers.author'])->findOrFail($id);
+        $question = Question::with(['author', 'attachments', 'tags'])->findOrFail($id);
 
-        return view('pages.questions.show', compact('question'));
+        // Paginate question comments
+        $questionComments = $question->comments()
+            ->with('author')
+            ->latest()
+            ->paginate(6, ['*'], 'q_page');
+
+        $answers = $question->answers()
+            ->with(['author', 'comments.author'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $question->setRelation('answers', $answers);
+
+        foreach ($answers as $answer) {
+            $comments = $answer->comments->sortByDesc('created_at');
+            $page = request()->get('a_page_'.$answer->id, 1);
+            $perPage = 6;
+            $answer->paginatedComments = new \Illuminate\Pagination\LengthAwarePaginator(
+                $comments->forPage($page, $perPage),
+                $comments->count(),
+                $perPage,
+                $page,
+                ['pageName' => 'a_page_'.$answer->id, 'path' => request()->url()]
+            );
+        }
+
+        return view('pages.questions.show', compact('question', 'questionComments', 'answers'));
     }
 
     /**
@@ -197,11 +280,11 @@ class QuestionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Question deleted successfully.',
-                'redirect' => route('feed'),
+                'redirect' => route('home'),
             ]);
         }
 
-        return redirect()->route('feed')->with('success', 'Question deleted successfully.');
+        return redirect()->route('home')->with('success', 'Question deleted successfully.');
     }
 
     /*

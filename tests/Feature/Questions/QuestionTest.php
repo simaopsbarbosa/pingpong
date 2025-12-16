@@ -16,6 +16,9 @@ class QuestionTest extends TestCase
         $user = User::factory()->create();
         $question = Question::factory()->create();
 
+        // User must follow the question or a tag to see it in feed
+        $user->followedQuestions()->attach($question->id);
+
         $response = $this->actingAs($user)->get(route('feed'));
 
         $response->assertStatus(200);
@@ -26,6 +29,9 @@ class QuestionTest extends TestCase
     {
         $user = User::factory()->create();
         $question = Question::factory()->create();
+
+        // User must follow the question to see it in feed
+        $user->followedQuestions()->attach($question->id);
 
         // Create an attachment for the question
         $attachment = new Attachment;
@@ -57,7 +63,7 @@ class QuestionTest extends TestCase
             'body' => 'This is the body of the new question.',
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
         $this->assertDatabaseHas('question', [
             'title' => 'New Question',
             'author_id' => $user->id,
@@ -76,7 +82,7 @@ class QuestionTest extends TestCase
             'attachment' => $file,
         ]);
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
 
         $question = Question::where('title', 'Question with Image')->first();
         $this->assertNotNull($question);
@@ -135,7 +141,7 @@ class QuestionTest extends TestCase
 
         $response = $this->actingAs($user)->delete(route('questions.destroy', $question->id));
 
-        $response->assertRedirect(route('feed'));
+        $response->assertRedirect(route('home'));
         $this->assertDatabaseMissing('question', ['id' => $question->id]);
         $this->assertDatabaseMissing('attachment', ['id' => $attachment->id]);
         $this->assertFalse(Storage::disk('public')->exists($path));

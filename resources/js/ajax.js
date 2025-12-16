@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Helper to show toast/notification messages
     function showMessage(message, type = 'success') {
         const toast = document.createElement('div');
-        toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded shadow-lg text-white ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500`;
+        toast.className = `fixed top-20 left-1/2 -translate-x-1/2 px-6 py-3 shadow-lg text-white z-50 ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500 max-w-md text-center`;
         toast.textContent = message;
         document.body.appendChild(toast);
         setTimeout(() => {
@@ -296,9 +296,246 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Initial attachment for existing answers
+    // Handle Post Comment
+    document.querySelectorAll('.ajax-post-comment').forEach(form => {
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const textarea = form.querySelector('textarea');
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ body: textarea.value })
+                });
+
+                const data = await handleFetchResponse(response);
+                if (data && data.success) {
+                    showMessage(data.message);
+                    textarea.value = ''; 
+                    
+                    const containerDiv = form.closest('.mt-6');
+                    const list = containerDiv.querySelector('ul');
+                    
+                    if (list) {
+                        // Append new comment HTML
+                        const temp = document.createElement('div');
+                        temp.innerHTML = data.html;
+                        const newComment = temp.firstElementChild;
+                        list.prepend(newComment);
+                        
+                        // Attach listeners to the new comment
+                        attachCommentListeners(newComment);
+                    } else {
+                        
+                        window.location.reload(); //No comments exist
+                    }
+                }
+            } catch (error) { 
+                console.error('Error:', error);
+                showMessage('Error posting comment', 'error'); 
+            } finally { 
+                button.disabled = false; 
+            }
+        });
+    });
+
+    //  Function to attach listeners to comment elements (update/delete)
+    function attachCommentListeners(container = document) {
+        //Update Comment
+        container.querySelectorAll('.ajax-update-comment').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const button = form.querySelector('button[type="submit"]');
+                const textarea = form.querySelector('textarea');
+                const commentId = form.dataset.commentId;
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            _method: 'PUT', 
+                            body: textarea.value 
+                        })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (data && data.success) {
+                        showMessage(data.message);
+                        // Update the display div
+                        const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
+                        if(textContainer) textContainer.innerHTML = data.body;
+                        
+                        const timeSpan = document.querySelector(`#comment-display-${commentId} .comment-timestamp`);
+                        
+                        if (timeSpan && data.edited_at_html) {
+                            // Update the text to show the new time and "Edited" status
+                            timeSpan.innerHTML = data.edited_at_html;
+                        }
+                        window.toggleCommentEdit(commentId);
+                        
+                    }
+                } catch (error) { 
+                    console.error('Error:', error);
+                    showMessage('Error updating comment', 'error'); 
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        // Delete Comment
+        container.querySelectorAll('.ajax-delete-comment').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (!confirm('Delete this comment?')) return;
+                
+                const commentId = form.dataset.commentId;
+                const listItem = document.getElementById('comment-' + commentId);
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ _method: 'DELETE' })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (data && data.success) {
+                        showMessage(data.message);
+                        if (listItem) listItem.remove();
+                    }
+                } catch (error) { 
+                    console.error('Error:', error);
+                    showMessage('Error deleting comment', 'error'); 
+                }
+            });
+        });
+    }
+
+    // Initial attachment
+    attachCommentListeners();
+
+     // Initial attachment for existing answers
     const answersList = document.getElementById('answers-list');
     if (answersList) {
         attachAnswerListeners(answersList);
     }
+
+    // Handle Voting
+    document.querySelectorAll('[data-vote-type]').forEach(voteContainer => {
+        const voteType = voteContainer.dataset.voteType;
+        const voteId = voteContainer.dataset.voteId;
+        const voteButtons = voteContainer.querySelectorAll('.vote-btn');
+        const voteScoreElement = voteContainer.querySelector('.vote-score');
+
+        voteButtons.forEach(button => {
+            button.addEventListener('click', async function (e) {
+                e.preventDefault();
+                
+                // Add click animation
+                button.style.transform = 'scale(0.85)';
+                setTimeout(() => {
+                    button.style.transform = 'scale(1)';
+                }, 150);
+                
+                // Check if user is logged in
+                if (!document.querySelector('meta[name="csrf-token"]')) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const isPositive = button.dataset.votePositive === 'true';
+                const url = `/${voteType}s/${voteId}/vote`;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ is_positive: isPositive })
+                    });
+
+                    const data = await handleFetchResponse(response);
+                    if (!data) return;
+
+                    if (data.error) {
+                        showMessage(data.error, 'error');
+                        return;
+                    }
+
+                    if (data.success) {
+                        // Update vote score
+                        voteScoreElement.textContent = data.vote_score;
+                        
+                        // Update total votes
+                        const voteTotalElement = voteContainer.querySelector('.vote-total');
+                        if (voteTotalElement) {
+                            voteTotalElement.textContent = `${data.total_votes} votes`;
+                        }
+
+                        // Update button states
+                        const upvoteBtn = voteContainer.querySelector('.upvote');
+                        const downvoteBtn = voteContainer.querySelector('.downvote');
+
+                        // Add no-hover to prevent blue color while still hovering
+                        button.classList.add('no-hover');
+
+                        // Set up one-time mouseleave event to remove no-hover
+                        const handleMouseLeave = () => {
+                            const handleMouseEnter = () => {
+                                button.classList.remove('no-hover');
+                                button.removeEventListener('mouseenter', handleMouseEnter);
+                            };
+                            button.addEventListener('mouseenter', handleMouseEnter, { once: true });
+                            button.removeEventListener('mouseleave', handleMouseLeave);
+                        };
+                        button.addEventListener('mouseleave', handleMouseLeave, { once: true });
+
+                        if (data.user_vote) {
+                            if (data.user_vote.is_positive) {
+                                upvoteBtn.classList.remove('text-text-secondary', 'text-red-500', 'text-blue-500');
+                                upvoteBtn.classList.add('text-green-500');
+                                downvoteBtn.classList.remove('text-red-500', 'text-green-500', 'text-blue-500');
+                                downvoteBtn.classList.add('text-text-secondary');
+                            } else {
+                                downvoteBtn.classList.remove('text-text-secondary', 'text-green-500', 'text-blue-500');
+                                downvoteBtn.classList.add('text-red-500');
+                                upvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                                upvoteBtn.classList.add('text-text-secondary');
+                            }
+                        } else {
+                            // No vote - reset both
+                            upvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                            upvoteBtn.classList.add('text-text-secondary');
+                            downvoteBtn.classList.remove('text-green-500', 'text-red-500', 'text-blue-500');
+                            downvoteBtn.classList.add('text-text-secondary');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('An error occurred', 'error');
+                }
+            });
+        });
+    });
 });
