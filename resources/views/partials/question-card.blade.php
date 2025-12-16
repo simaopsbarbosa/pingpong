@@ -25,7 +25,7 @@
         <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1">
                 <h3
-                    class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate pr-4">
+                    class="text-lg font-semibold text-text-primary group-hover:text-accent transition-colors truncate pr-4 min-w-0">
                     <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
                 </h3>
                 <span class="text-xs text-text-secondary shrink-0">{{ $question->created_at->diffForHumans() }}</span>

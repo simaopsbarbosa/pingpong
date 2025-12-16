@@ -31,11 +31,19 @@
 
 <body class="h-full text-text-primary antialiased selection:bg-accent selection:text-white flex font-sans">
 
-    <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
-        <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity opacity-0" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background transition-transform duration-300 -translate-x-full md:translate-x-0">
+        <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background justify-between">
             <h1 class="text-xl font-bold tracking-tight text-accent">
                 <a href="{{ route('home') }}">PingPong Q&A</a>
             </h1>
+            <button id="sidebar-close" class="md:hidden text-text-secondary hover:text-text-primary focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1 custom-scrollbar">
@@ -209,7 +217,7 @@
             class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
 
             <div class="flex items-center gap-4 flex-1">
-                <button class="md:hidden text-text-secondary hover:text-text-primary">
+                <button id="sidebar-toggle" class="md:hidden text-text-secondary hover:text-text-primary focus:outline-none">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16"></path>
@@ -232,15 +240,15 @@
                 </form>
             </div>
 
-            <div class="flex items-center gap-4 ml-4">
+            <div class="flex items-center gap-4 ml-4 flex-wrap">
                 @auth
                     @if(!Auth::user()->isBlocked())
                         <a href="{{ route('questions.create') }}"
-                            class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                            <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            class="inline-flex items-center px-3 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            <svg class="shrink-0 mr-0 md:mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
-                            Ask Question
+                            <span class="hidden md:inline">Ask Question</span>
                         </a>
                     @endif
 
@@ -300,7 +308,6 @@
                             class="hidden md:inline text-sm font-medium text-text-primary">{{ Auth::user()->display_name }}</span>
                     </a>
                 @endauth
-                <span class="md:hidden text-accent font-bold">PingPong</span>
             </div>
         </header>
 
@@ -333,6 +340,46 @@
         <x-report-modal />
     @endauth
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebarClose = document.getElementById('sidebar-close');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+            function toggleSidebar() {
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    // Open
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                    // distinct timeout to allow transition
+                    setTimeout(() => {
+                        sidebarOverlay.classList.remove('opacity-0');
+                    }, 10);
+                } else {
+                    // Close
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('opacity-0');
+                    setTimeout(() => {
+                        sidebarOverlay.classList.add('hidden');
+                    }, 300);
+                }
+            }
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', toggleSidebar);
+            }
+
+            if (sidebarClose) {
+                sidebarClose.addEventListener('click', toggleSidebar);
+            }
+
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', toggleSidebar);
+            }
+        });
+    </script>
 </body>
 
 </html>
