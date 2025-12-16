@@ -59,4 +59,22 @@ class UserPolicy
     {
         return $user->role === 'Admin' && $user->id !== $model->id;
     }
+
+    /**
+     * Determine if the given user can block another user.
+     * Only admins can block users, and they cannot block themselves.
+     */
+    public function block(User $user, User $model): bool
+    {
+        return $user->role === 'Admin' && $user->id !== $model->id;
+    }
+
+    /**
+     * Determine if the given user can unblock another user.
+     * Only admins can unblock users, and they cannot unblock themselves.
+     */
+    public function unblock(User $user, User $model): bool
+    {
+        return $user->role === 'Admin' && $user->id !== $model->id;
+    }
 }

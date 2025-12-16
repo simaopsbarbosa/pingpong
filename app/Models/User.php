@@ -34,6 +34,7 @@ class User extends Authenticatable
         'avatar_url',
         'reputation',
         'role',
+        'is_blocked',
     ];
 
     /**
@@ -115,6 +116,14 @@ class User extends Authenticatable
     public function canModerate(): bool
     {
         return in_array($this->role, ['Moderator', 'Admin']);
+    }
+
+    /**
+     * Check if the user is blocked.
+     */
+    public function isBlocked(): bool
+    {
+        return (bool) $this->is_blocked;
     }
 
     /**

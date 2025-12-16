@@ -5,6 +5,17 @@
 @section('content')
     <div class="space-y-8">
 
+        <!-- Blocked User Warning -->
+        @if($user->isBlocked())
+            <div class="bg-red-900/20 border border-red-900 p-4 text-red-400 text-sm">
+                @if(Auth::id() === $user->id)
+                    <p>Your account is currently blocked. You cannot publish new content, update existing content, or vote.</p>
+                @else
+                    <p>This account is currently blocked. This user cannot publish new content, update existing content, or vote.</p>
+                @endif
+            </div>
+        @endif
+
         <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-text-primary tracking-tight">
                 @if(Auth::id() === $user->id)

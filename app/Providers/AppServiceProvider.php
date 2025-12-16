@@ -71,5 +71,27 @@ class AppServiceProvider extends ServiceProvider
                  ->with('unreadCount', $unreadCount);
         }
     });
+
+        // Global check: Blocked users cannot publish content.
+        Gate::before(function ($user, $ability) {
+            if ($user->isBlocked()) {
+                // List of abilities that constitute "publishing" or modifying content.
+                // We allow 'view', 'viewAny', and custom viewing abilities.
+                // We strictly block creation, updates, and deletion.
+                $blockedAbilities = [
+                    'create',
+                    'store',
+                    'update',
+                    'delete',
+                    'restore',
+                    'forceDelete',
+                    // Also block voting if it's handled via policy (VoteController currently doesn't use policy, handled separately)
+                ];
+
+                if (in_array($ability, $blockedAbilities)) {
+                    return false;
+                }
+            }
+        });
     }
 }

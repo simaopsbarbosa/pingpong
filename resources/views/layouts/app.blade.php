@@ -11,7 +11,7 @@
     @auth
         <meta name="user-id" content="{{ Auth::id() }}">
     @endauth
-    
+
     @if(config('app.env') !== 'testing')
         @if(file_exists(public_path('hot')))
             {{-- Development mode: Vite dev server running --}}
@@ -51,23 +51,23 @@
                 Home
             </a>
             @auth
-            <a href="{{ route('feed') }}"
-                class="{{ request()->routeIs('feed') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
-                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('feed') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                </svg>
-                Feed
-            </a>
+                <a href="{{ route('feed') }}"
+                    class="{{ request()->routeIs('feed') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
+                    <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('feed') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                    </svg>
+                    Feed
+                </a>
             @endauth
-            
+
             <a href="{{ route('recent') }}"
                 class="{{ request()->routeIs('recent') ? 'bg-surface-highlight text-text-primary' : 'text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary' }} group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('recent') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Recent
             </a>
@@ -93,42 +93,53 @@
             <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
                 Info
             </div>
-            <a href="{{ route('pages.about') }}" 
+            <a href="{{ route('pages.about') }}"
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
-               <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.about') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                     xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
-                    <path d="M240 196a16 16 0 0 0-6.65-11.7l-38-27.15l17-16.95a39.67 39.67 0 0 0 11-35.79a99.52 99.52 0 0 0-35.4-57.89A101.93 101.93 0 0 0 122.58 24A100.29 100.29 0 0 0 24 122.58a102.12 102.12 0 0 0 22.55 65.28a99.52 99.52 0 0 0 57.89 35.4a39.68 39.68 0 0 0 35.79-11l16.95-17l27.15 38A16 16 0 0 0 196 240c.44 0 .88.05 1.32.05a16 16 0 0 0 11.31-4.69l26.64-26.64A16 16 0 0 0 240 196M59 177.83a86.09 86.09 0 0 1-19-55A84.27 84.27 0 0 1 122.8 40a86.28 86.28 0 0 1 55 19a85.08 85.08 0 0 1 18.78 21.1L80.1 196.58A85.08 85.08 0 0 1 59 177.83M197.35 224l-32.63-45.69a8 8 0 0 0-5.85-3.32h-.66a8 8 0 0 0-5.66 2.34l-23.63 23.63a23.68 23.68 0 0 1-21.36 6.63a80.3 80.3 0 0 1-12.3-3.5l108.8-108.8a80.63 80.63 0 0 1 3.5 12.3a23.67 23.67 0 0 1-6.63 21.36l-23.63 23.6a8 8 0 0 0 1 12.17l45.7 32.63Z"/>
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.about') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
+                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+                    <path
+                        d="M240 196a16 16 0 0 0-6.65-11.7l-38-27.15l17-16.95a39.67 39.67 0 0 0 11-35.79a99.52 99.52 0 0 0-35.4-57.89A101.93 101.93 0 0 0 122.58 24A100.29 100.29 0 0 0 24 122.58a102.12 102.12 0 0 0 22.55 65.28a99.52 99.52 0 0 0 57.89 35.4a39.68 39.68 0 0 0 35.79-11l16.95-17l27.15 38A16 16 0 0 0 196 240c.44 0 .88.05 1.32.05a16 16 0 0 0 11.31-4.69l26.64-26.64A16 16 0 0 0 240 196M59 177.83a86.09 86.09 0 0 1-19-55A84.27 84.27 0 0 1 122.8 40a86.28 86.28 0 0 1 55 19a85.08 85.08 0 0 1 18.78 21.1L80.1 196.58A85.08 85.08 0 0 1 59 177.83M197.35 224l-32.63-45.69a8 8 0 0 0-5.85-3.32h-.66a8 8 0 0 0-5.66 2.34l-23.63 23.63a23.68 23.68 0 0 1-21.36 6.63a80.3 80.3 0 0 1-12.3-3.5l108.8-108.8a80.63 80.63 0 0 1 3.5 12.3a23.67 23.67 0 0 1-6.63 21.36l-23.63 23.6a8 8 0 0 0 1 12.17l45.7 32.63Z" />
                 </svg>
-                About 
+                About
             </a>
-            <a href="{{ route('pages.features') }}" 
+            <a href="{{ route('pages.features') }}"
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
-                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.features') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }} aria-hidden="true" 
-                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z"/>
+                <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.features') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }} aria-hidden="
+                    true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3h-4Z" />
                 </svg>
 
                 Features
             </a>
-            <a href="{{ route('pages.contact') }}" 
+            <a href="{{ route('pages.contact') }}"
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.contact') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M15.5 12.25a.75.75 0 0 0-.75-.75h-5a.75.75 0 0 0-.75.75v.5c0 1 1.383 1.75 3.25 1.75s3.25-.75 3.25-1.75v-.5z" fill="currentColor"/>
-                        <path d="M14 8.745C14 7.78 13.217 7 12.25 7s-1.75.779-1.75 1.745a1.75 1.75 0 1 0 3.5 0z" fill="currentColor"/>
-                        <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2.5 2.5 0 0 1 2.5 2.5v14.25a.75.75 0 0 1-.75.75H5.5a1 1 0 0 0 1 1h13.25a.75.75 0 0 1 0 1.5H6.5A2.5 2.5 0 0 1 4 19.5v-15zm1.5 0V18H19V4.5a1 1 0 0 0-1-1H6.5a1 1 0 0 0-1 1z" fill="currentColor"/>
+                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M15.5 12.25a.75.75 0 0 0-.75-.75h-5a.75.75 0 0 0-.75.75v.5c0 1 1.383 1.75 3.25 1.75s3.25-.75 3.25-1.75v-.5z"
+                        fill="currentColor" />
+                    <path d="M14 8.745C14 7.78 13.217 7 12.25 7s-1.75.779-1.75 1.745a1.75 1.75 0 1 0 3.5 0z"
+                        fill="currentColor" />
+                    <path
+                        d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2.5 2.5 0 0 1 2.5 2.5v14.25a.75.75 0 0 1-.75.75H5.5a1 1 0 0 0 1 1h13.25a.75.75 0 0 1 0 1.5H6.5A2.5 2.5 0 0 1 4 19.5v-15zm1.5 0V18H19V4.5a1 1 0 0 0-1-1H6.5a1 1 0 0 0-1 1z"
+                        fill="currentColor" />
 
                 </svg>
                 Contacts
             </a>
-            <a href="{{ route('pages.faq') }}" 
+            <a href="{{ route('pages.faq') }}"
                 class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors">
                 <svg class="mr-3 shrink-0 h-5 w-5 {{ request()->routeIs('pages.faq') ? 'text-accent' : 'text-zinc-500 group-hover:text-text-primary' }}"
-                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="none" stroke-linecap="round" stroke="currentColor"/>
-                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5.5 5.5A1.5 1.5 0 1 1 7 7v1"/><path fill="currentColor" d="M7 9.5a.75.75 0 1 0 .75.75A.76.76 0 0 0 7 9.5Z"/></svg>
+                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
+                    <circle cx="7" cy="7" r="6.5" fill="none" stroke-linecap="round" stroke="currentColor" />
+                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                        d="M5.5 5.5A1.5 1.5 0 1 1 7 7v1" />
+                    <path fill="currentColor" d="M7 9.5a.75.75 0 1 0 .75.75A.76.76 0 0 0 7 9.5Z" />
+                </svg>
                 FAQ
             </a>
-                
+
             @auth
                 <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
                     Your Space
@@ -198,20 +209,24 @@
     <div class="flex-1 flex flex-col md:ml-64 min-w-0">
 
         <!-- Top Header (Search + Mobile Menu) -->
-        <header class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
-            
+        <header
+            class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
+
             <div class="flex items-center gap-4 flex-1">
                 <button class="md:hidden text-text-secondary hover:text-text-primary">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
                 </button>
 
                 <form action="{{ route('search') }}" method="GET" class="w-full">
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            <svg class="h-4 w-4 text-zinc-500 group-focus-within:text-accent transition-colors"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
                         <input type="text" name="q"
@@ -224,60 +239,69 @@
             <!-- Right Actions -->
             <div class="flex items-center gap-4 ml-4">
                 @auth
-                    <a href="{{ route('questions.create') }}"
-                        class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                        <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Ask Question
-                    </a>
-                    
-                <div class="relative">
-                    <button id="notification-btn" class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                        </svg>
-                        
-                        @if(isset($unreadCount) && $unreadCount > 0)
-                                <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background">
-                                    {{ $unreadCount > 99 ? '99+' : $unreadCount }}
-                                </span>
-                        @endif
-                    </button>
+                    @if(!Auth::user()->isBlocked())
+                        <a href="{{ route('questions.create') }}"
+                            class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Ask Question
+                        </a>
 
-                    <div id="notification-dropdown" 
-                        class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
-                        
-                        <div class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
-                            <span class="font-bold text-text-primary text-sm">Notifications</span>
-                            @if(isset($unreadCount) && $unreadCount > 0)
-                                <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
-                            @endif
-                        </div>
+                        <div class="relative">
+                            <button id="notification-btn"
+                                class="relative p-2 text-text-secondary hover:text-accent transition-colors focus:outline-none">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                                    </path>
+                                </svg>
 
-                        <div class="max-h-64 overflow-y-auto custom-scrollbar">
-                            @if(isset($globalNotifications) && $globalNotifications->count() > 0)
-                                @foreach($globalNotifications as $notification)
-                                    @include('partials.notification-item', ['notif' => $notification])
-                                @endforeach
-                            @else
-                                <div class="p-6 text-center text-xs text-text-tertiary">
-                                    No notifications yet.
+                                @if(isset($unreadCount) && $unreadCount > 0)
+                                    <span
+                                        class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-background">
+                                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                                    </span>
+                                @endif
+                            </button>
+
+                            <div id="notification-dropdown"
+                                class="hidden absolute right-0 mt-2 w-80 bg-surface border border-surface-highlight rounded-lg shadow-xl z-50 overflow-hidden">
+
+                                <div
+                                    class="px-4 py-3 border-b border-surface-highlight flex justify-between items-center bg-background">
+                                    <span class="font-bold text-text-primary text-sm">Notifications</span>
+                                    @if(isset($unreadCount) && $unreadCount > 0)
+                                        <span class="text-xs text-accent font-semibold">{{ $unreadCount }} new</span>
+                                    @endif
                                 </div>
-                            @endif
+
+                                <div class="max-h-64 overflow-y-auto custom-scrollbar">
+                                    @if(isset($globalNotifications) && $globalNotifications->count() > 0)
+                                        @foreach($globalNotifications as $notification)
+                                            @include('partials.notification-item', ['notif' => $notification])
+                                        @endforeach
+                                    @else
+                                        <div class="p-6 text-center text-xs text-text-tertiary">
+                                            No notifications yet.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
+                    @endif
                     <a href="{{ route('profile') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         @if(Auth::user()->avatar_url)
                             <img src="{{ Auth::user()->avatar_url }}"
                                 class="h-9 w-9 rounded-full bg-surface-highlight object-cover border border-surface-highlight">
                         @else
-                            <div class="h-9 w-9 rounded-full bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
+                            <div
+                                class="h-9 w-9 rounded-full bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
                                 {{ strtoupper(substr(Auth::user()->username, 0, 1)) }}
                             </div>
                         @endif
-                        <span class="hidden md:inline text-sm font-medium text-text-primary">{{ Auth::user()->display_name }}</span>
+                        <span
+                            class="hidden md:inline text-sm font-medium text-text-primary">{{ Auth::user()->display_name }}</span>
                     </a>
                 @endauth
                 <span class="md:hidden text-accent font-bold">PingPong</span>
