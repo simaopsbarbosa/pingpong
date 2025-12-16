@@ -167,7 +167,6 @@ class SearchService
                        WHERE question_vote.question_id = question.id) as vote_score')
         ]);
 
-        $ftsQuestionsQuery = $this->applyOrdering($ftsQuestionsQuery, $orderBy, 'question');
         $ftsQuestions = $ftsQuestionsQuery->limit($limit)->get();
 
         $existingIds = $ftsQuestions->pluck('id')->toArray();
@@ -228,7 +227,6 @@ class SearchService
                        WHERE answer_vote.answer_id = answer.id) as vote_score')
         ]);
 
-        $ftsAnswersQuery = $this->applyOrdering($ftsAnswersQuery, $orderBy, 'answer');
         $ftsAnswers = $ftsAnswersQuery->limit($limit)->get();
 
         $existingAnswerIds = $ftsAnswers->pluck('id')->toArray();
@@ -275,12 +273,8 @@ class SearchService
      */
     private function highlightText(string $text, string $term): string
     {
-        if (empty($term)) {
-            return Str::limit(strip_tags($text), 150);
-        }
-
         $text = strip_tags($text);
-        $escapedTerm = preg_quote($term, '/');
+        $term = preg_quote($term, '/');
 
         $pos = stripos($text, $term);
         if ($pos !== false) {
@@ -291,10 +285,7 @@ class SearchService
             $excerpt = Str::limit($text, 150);
         }
 
-        // Escape HTML entities first to prevent XSS
-        $escapedExcerpt = e($excerpt);
-
-        return preg_replace("/($escapedTerm)/i", '<mark>$1</mark>', $escapedExcerpt);
+        return preg_replace("/($term)/i", '<mark>$1</mark>', $excerpt);
     }
 
     /**

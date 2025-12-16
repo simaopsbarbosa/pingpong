@@ -115,7 +115,7 @@
 
                     @if($orderBy !== 'relevance' || !empty($selectedTags) || $contentType !== 'all')
                         <a href="{{ route('search', ['q' => $query]) }}"
-                            class="px-2 text-xs text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider font-semibold">
+                            class="text-xs text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider font-semibold">
                             Clear
                         </a>
                     @endif
