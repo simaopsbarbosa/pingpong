@@ -38,13 +38,6 @@
         </div>
     </div>
 
-    <!-- Success Message -->
-    @if(session('success'))
-        <div class="bg-green-900/20 border-l-4 border-green-500/50 p-4">
-            <p class="text-green-300">{{ session('success') }}</p>
-        </div>
-    @endif
-
     <!-- User Information Card -->
     <div class="bg-surface border border-surface-highlight rounded-lg p-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

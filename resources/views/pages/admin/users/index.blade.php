@@ -70,13 +70,6 @@
         </form>
     </div>
 
-    <!-- Success Message -->
-    @if(session('success'))
-        <div class="bg-blue-900/20 border-l-4 border-blue-500 p-4">
-            <p class="text-blue-400">{{ session('success') }}</p>
-        </div>
-    @endif
-
     <!-- Users Table -->
     <div class="bg-surface border border-surface-highlight rounded-lg overflow-hidden">
         <table class="min-w-full divide-y divide-surface-highlight">
