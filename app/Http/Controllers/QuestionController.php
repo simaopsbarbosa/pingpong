@@ -151,6 +151,8 @@ class QuestionController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Question::class);
+
         $allTags = Tag::orderBy('name')->get();
 
         return view('pages.questions.create', compact('allTags'));
@@ -161,6 +163,8 @@ class QuestionController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', Question::class);
+
         $validated = $this->validateQuestion($request);
 
         DB::transaction(function () use ($validated, $request) {

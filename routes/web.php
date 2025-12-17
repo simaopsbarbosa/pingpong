@@ -6,6 +6,10 @@ use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\GoogleController; 
+use App\Http\Controllers\GithubController; 
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
@@ -13,6 +17,7 @@ use App\Http\Controllers\ModeratorController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VoteController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -162,6 +167,13 @@ Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsR
 Route::post('/notifications/{id}/snooze', [NotificationController::class, 'snooze'])
     ->name('notifications.snooze');
 
+// Reporting
+Route::middleware('auth')->group(function () {
+    Route::post('/questions/{question}/report', [ReportController::class, 'reportQuestion'])->name('questions.report');
+    Route::post('/answers/{answer}/report', [ReportController::class, 'reportAnswer'])->name('answers.report');
+    Route::post('/comments/{comment}/report', [ReportController::class, 'reportComment'])->name('comments.report');
+});
+
 // Profile
 Route::get('/me/profile', [ProfileController::class, 'show'])
     ->middleware('auth')
@@ -197,6 +209,29 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
+
+Route::controller(ForgotPasswordController::class)->group(function () {
+    Route::get('/forgot-password', 'showLinkRequestForm')->name('password.request');
+    Route::post('/forgot-password', 'sendResetLinkEmail')->name('password.email');
+});
+
+Route::controller(ResetPasswordController::class)->group(function () {
+    Route::get('/reset-password/{token}', 'showResetForm')->name('password.reset');
+    Route::post('/reset-password', 'reset')->name('password.update');
+});
+
+//OAuth
+
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
+
+Route::controller(GithubController::class)->group(function () {
+    Route::get('auth/github', 'redirect')->name('github-auth');
+    Route::get('auth/github/call-back', 'callbackGithub')->name('github-call-back');
+});
+
 // Moderator Routes
 Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
     Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
@@ -212,6 +247,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', EnsureUserIsAdmin::c
 
     // User Management
     Route::resource('users', AdminUserController::class);
+    Route::put('users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
+    Route::put('users/{user}/unblock', [AdminUserController::class, 'unblock'])->name('users.unblock');
 
     // Tag Management
     Route::resource('tags', AdminTagController::class);

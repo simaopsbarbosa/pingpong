@@ -6,16 +6,141 @@
     <div class="space-y-6">
         <!-- Search Results Info -->
         @if($query)
-            <div class="flex items-center gap-3 text-lg">
-                <p class="text-text-secondary">
-                    Found <strong class="text-text-primary">{{ $totalResults }}</strong> 
-                    {{ $totalResults === 1 ? 'result' : 'results' }} for 
-                    <strong class="text-text-primary">"{{ $query }}"</strong>
-                </p>
-                @if(isset($isExact) && $isExact)
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
-                        Exact Match
-                    </span>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-lg">
+                    <p class="text-text-secondary">
+                        Found <strong class="text-text-primary">{{ $totalResults }}</strong> 
+                        {{ $totalResults === 1 ? 'result' : 'results' }} for 
+                        <strong class="text-text-primary">"{{ $query }}"</strong>
+                    </p>
+                    @if(isset($isExact) && $isExact)
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                            Exact Match
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Filter and Sort Controls -->
+            <div class="flex items-center justify-between gap-4">
+                <form method="GET" action="{{ route('search') }}" class="flex items-center gap-2" id="searchFilters">
+                    <input type="hidden" name="q" value="{{ $query }}">
+                    
+                    <!-- Content Type Filter -->
+                    <div class="relative">
+                        <select 
+                            name="type" 
+                            id="type"
+                            class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors"
+                        >
+                            <option value="all" {{ $contentType === 'all' ? 'selected' : '' }}>All</option>
+                            <option value="questions" {{ $contentType === 'questions' ? 'selected' : '' }}>Questions</option>
+                            <option value="answers" {{ $contentType === 'answers' ? 'selected' : '' }}>Answers</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-tertiary">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort By -->
+                    <div class="relative">
+                        <select 
+                            name="order_by" 
+                            id="order_by"
+                            class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors"
+                        >
+                            <option value="relevance" {{ $orderBy === 'relevance' ? 'selected' : '' }}>Relevance</option>
+                            <option value="date" {{ $orderBy === 'date' ? 'selected' : '' }}>Newest</option>
+                            <option value="votes" {{ $orderBy === 'votes' ? 'selected' : '' }}>Most Votes</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-tertiary">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Filter by Tags Dropdown -->
+                    <div class="relative">
+                        <button 
+                            type="button"
+                            id="tagFilterBtn"
+                            onclick="toggleTagDropdown()"
+                            class="appearance-none bg-background border border-surface-highlight text-text-primary py-1.5 pl-3 pr-8 rounded text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer hover:bg-surface-highlight/50 transition-colors inline-flex items-center gap-1.5"
+                        >
+                            <span>{{ !empty($selectedTags) ? count($selectedTags) . ' Tag' . (count($selectedTags) > 1 ? 's' : '') : 'Filter Tags' }}</span>
+                            <svg class="fill-current h-4 w-4 text-text-tertiary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                            </svg>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div id="tagDropdown" class="hidden absolute top-full mt-1 bg-background border border-surface-highlight rounded shadow-lg z-50 w-64 max-h-80 overflow-y-auto">
+                            <div class="p-2">
+                                <input 
+                                    type="text" 
+                                    id="tagSearch"
+                                    placeholder="Search tags..."
+                                    class="w-full px-3 py-1.5 text-sm bg-surface border border-surface-highlight text-text-primary rounded focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent mb-2"
+                                    onkeyup="filterTagOptions()"
+                                >
+                                <div id="tagOptions" class="space-y-1">
+                                    @foreach($allTags as $tag)
+                                        <label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-surface-highlight cursor-pointer transition-colors tag-option">
+                                            <input 
+                                                type="checkbox" 
+                                                name="tags[]" 
+                                                value="{{ $tag->id }}"
+                                                {{ in_array($tag->id, $selectedTags) ? 'checked' : '' }}
+                                                onchange="updateTagFilter()"
+                                                class="w-4 h-4 rounded border-surface-highlight text-accent focus:ring-accent focus:ring-offset-0"
+                                            >
+                                            <span class="text-sm text-text-primary tag-name">{{ $tag->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <button 
+                        type="submit"
+                        class="bg-accent hover:bg-accent-hover text-white py-1.5 px-4 rounded text-sm font-medium transition-colors"
+                    >
+                        Search
+                    </button>
+
+                    @if($orderBy !== 'relevance' || !empty($selectedTags) || $contentType !== 'all')
+                        <a href="{{ route('search', ['q' => $query]) }}"
+                            class="text-xs text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider font-semibold">
+                            Clear
+                        </a>
+                    @endif
+                </form>
+
+                <!-- Active Tag Filters Display -->
+                @if(!empty($selectedTags))
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        @foreach($selectedTags as $tagId)
+                            @php
+                                $tag = $allTags->firstWhere('id', $tagId);
+                            @endphp
+                            @if($tag)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs bg-accent/20 text-accent border border-accent/30 rounded">
+                                    {{ $tag->name }}
+                                    <button 
+                                        type="button" 
+                                        onclick="removeTag({{ $tagId }})"
+                                        class="hover:text-accent-hover transition-colors font-bold"
+                                        aria-label="Remove {{ $tag->name }} filter"
+                                    >×</button>
+                                </span>
+                            @endif
+                        @endforeach
+                    </div>
                 @endif
             </div>
         @endif
@@ -46,52 +171,44 @@
                         <!-- Question Result -->
                         <x-card class="hover:border-accent/50 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
+                                <div class="flex flex-col items-center gap-2 text-sm min-w-[3.5rem]">
                                     <div class="text-center">
-                                        <div class="font-semibold text-text-primary">{{ $result->answers_count ?? 0 }}</div>
-                                        <div class="text-xs uppercase tracking-wider">{{ ($result->answers_count ?? 0) === 1 ? 'answer' : 'answers' }}</div>
+                                        <div class="text-base font-bold text-text-primary">{{ $result->vote_score ?? 0 }}</div>
+                                        <div class="text-[10px] text-text-tertiary uppercase tracking-wider">votes</div>
                                     </div>
-                                    @if(isset($result->relevance) && $result->relevance > 0)
-                                        <div class="text-xs text-accent font-medium mt-1">
-                                            {{ number_format($result->relevance, 2) }} match
-                                        </div>
-                                    @endif
+                                    <div class="text-center">
+                                        <div class="text-base font-bold {{ ($result->answers_count ?? 0) > 0 ? 'text-accent' : 'text-text-secondary' }}">{{ $result->answers_count ?? 0 }}</div>
+                                        <div class="text-[10px] text-text-tertiary uppercase tracking-wider">answers</div>
+                                    </div>
                                 </div>
                                 
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-blue-900/20 text-blue-400 border border-blue-900/50 uppercase tracking-wide">
-                                            Question
-                                        </span>
-                                    </div>
-                                    
-                                    <h3 class="text-lg font-semibold text-text-primary mb-2 truncate">
+                                    <h3 class="text-base font-semibold text-text-primary mb-1.5">
                                         <a href="{{ route('questions.show', $result->id) }}" class="group-hover:text-accent transition-colors">
                                             {{ $result->title }}
                                         </a>
                                     </h3>
                                     
                                     @if(isset($result->highlight))
-                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
+                                        <div class="text-text-secondary mb-2 line-clamp-2 text-sm">
                                             {!! $result->highlight !!}
                                         </div>
                                     @else
-                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
-                                            {{ Str::limit($result->body, 200) }}
+                                        <div class="text-text-secondary mb-2 line-clamp-2 text-sm">
+                                            {{ Str::limit($result->body, 150) }}
                                         </div>
                                     @endif
                                     
-                                    <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
-                                        <span>Asked by 
-                                            <span class="font-medium text-text-primary">
-                                                @if($result->author)
-                                                    {{ $result->author->display_name ?? $result->author->username }}
-                                                @else
-                                                    <span class="text-text-tertiary">[deleted]</span>
-                                                @endif
-                                            </span>
-                                        </span>
-                                        <span class="mx-2">•</span>
+                                    <div class="flex items-center gap-2 text-xs text-text-tertiary">
+                                        @if(!empty($result->tags))
+                                            @foreach($result->tags->take(2) as $tag)
+                                                <span class="px-1.5 py-0.5 bg-surface-highlight text-text-secondary rounded text-[10px]">
+                                                    {{ $tag->name }}
+                                                </span>
+                                            @endforeach
+                                        @endif
+                                        <span class="ml-auto">{{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}</span>
+                                        <span>•</span>
                                         <time>{{ $result->created_at->diffForHumans() }}</time>
                                     </div>
                                 </div>
@@ -99,50 +216,39 @@
                         </x-card>
                     @else
                         <!-- Answer Result -->
-                        <x-card class="hover:border-blue-500/50 transition-colors group">
+                        <x-card class="hover:border-accent/30 transition-colors group">
                             <div class="flex gap-4">
-                                <div class="flex flex-col items-center gap-1 text-sm text-text-tertiary min-w-20 border-r border-surface-highlight pr-4">
-                                    @if(isset($result->relevance) && $result->relevance > 0)
-                                        <div class="text-xs text-blue-400 font-medium">
-                                            {{ number_format($result->relevance, 2) }} match
-                                        </div>
-                                    @endif
+                                <div class="flex flex-col items-center justify-center text-sm min-w-[3.5rem]">
+                                    <div class="text-base font-bold text-text-primary">{{ $result->vote_score ?? 0 }}</div>
+                                    <div class="text-[10px] text-text-tertiary uppercase tracking-wider">votes</div>
                                 </div>
                                 
                                 <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-blue-900/20 text-blue-400 border border-blue-900/50 uppercase tracking-wide">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-900/30 text-blue-400 rounded uppercase tracking-wide">
                                             Answer
                                         </span>
+                                        <span class="text-text-tertiary text-xs">to</span>
+                                        <h3 class="text-sm font-semibold text-text-primary">
+                                            <a href="{{ route('questions.show', $result->question_id) }}#answer-{{ $result->id }}" class="group-hover:text-accent transition-colors">
+                                                {{ $result->question->title ?? 'Unknown Question' }}
+                                            </a>
+                                        </h3>
                                     </div>
                                     
-                                    <h3 class="text-lg font-semibold text-text-primary mb-2 truncate">
-                                        <a href="{{ route('questions.show', $result->question_id) }}#answer-{{ $result->id }}" class="group-hover:text-blue-400 transition-colors">
-                                            {{ $result->question->title ?? 'Unknown Question' }}
-                                        </a>
-                                    </h3>
-                                    
                                     @if(isset($result->highlight))
-                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
+                                        <div class="text-text-secondary mb-2 line-clamp-2 text-sm">
                                             {!! $result->highlight !!}
                                         </div>
                                     @else
-                                        <div class="text-text-secondary mb-3 line-clamp-3 text-sm">
-                                            {{ Str::limit($result->body, 200) }}
+                                        <div class="text-text-secondary mb-2 line-clamp-2 text-sm">
+                                            {{ Str::limit($result->body, 150) }}
                                         </div>
                                     @endif
                                     
-                                    <div class="flex items-center text-xs text-text-tertiary uppercase tracking-wide">
-                                        <span>Answered by 
-                                            <span class="font-medium text-text-primary">
-                                                @if($result->author)
-                                                    {{ $result->author->display_name ?? $result->author->username }}
-                                                @else
-                                                    <span class="text-text-tertiary">[deleted]</span>
-                                                @endif
-                                            </span>
-                                        </span>
-                                        <span class="mx-2">•</span>
+                                    <div class="flex items-center gap-2 text-xs text-text-tertiary">
+                                        <span class="ml-auto">{{ $result->author->display_name ?? $result->author->username ?? 'Unknown' }}</span>
+                                        <span>•</span>
                                         <time>{{ $result->created_at->diffForHumans() }}</time>
                                     </div>
                                 </div>
@@ -165,13 +271,65 @@
                 font-weight: 600;
             }
             
-            /* Line clamp utility */
-            .line-clamp-3 {
+            /* Line clamp utilities */
+            .line-clamp-2 {
                 display: -webkit-box;
-                -webkit-line-clamp: 3;
+                -webkit-line-clamp: 2;
                 -webkit-box-orient: vertical;
                 overflow: hidden;
             }
         </style>
+    @endpush
+
+    @push('scripts')
+        <script>
+            function toggleTagDropdown() {
+                const dropdown = document.getElementById('tagDropdown');
+                dropdown.classList.toggle('hidden');
+            }
+
+            function filterTagOptions() {
+                const search = document.getElementById('tagSearch').value.toLowerCase();
+                const options = document.querySelectorAll('.tag-option');
+                
+                options.forEach(option => {
+                    const tagName = option.querySelector('.tag-name').textContent.toLowerCase();
+                    option.style.display = tagName.includes(search) ? 'flex' : 'none';
+                });
+            }
+
+            function updateTagFilter() {
+                // Update button text
+                const checkedCount = document.querySelectorAll('input[name="tags[]"]:checked').length;
+                const btn = document.getElementById('tagFilterBtn').querySelector('span');
+                btn.textContent = checkedCount > 0 ? `${checkedCount} Tag${checkedCount > 1 ? 's' : ''}` : 'Filter Tags';
+            }
+
+            function removeTag(tagId) {
+                const checkbox = document.querySelector(`input[name="tags[]"][value="${tagId}"]`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                    document.getElementById('searchFilters').submit();
+                }
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                const dropdown = document.getElementById('tagDropdown');
+                const btn = document.getElementById('tagFilterBtn');
+                
+                if (dropdown && btn && !dropdown.contains(event.target) && !btn.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            // Close dropdown when form is submitted
+            document.getElementById('searchFilters').addEventListener('submit', function() {
+                const dropdown = document.getElementById('tagDropdown');
+                if (dropdown) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        </script>
     @endpush
 @endsection

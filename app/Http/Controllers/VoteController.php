@@ -39,6 +39,12 @@ class VoteController extends Controller
             'is_positive' => 'required|boolean',
         ]);
 
+        $user = Auth::user();
+
+        if ($user->isBlocked()) {
+            return back()->with('error', 'Your account is blocked. You cannot vote.');
+        }
+
         $userId = Auth::id();
 
         // Get the model and vote class based on type

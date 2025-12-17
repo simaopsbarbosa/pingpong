@@ -9,10 +9,23 @@ use Illuminate\Notifications\Notifiable;
 // Import Eloquent relationship classes.
 use Illuminate\Support\Facades\Storage;
 
+use App\Notifications\ResetPasswordNotification;
+
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Send the password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
 
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;
@@ -29,11 +42,14 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
+        'google_id',
+        'github_id',
         'display_name',
         'bio',
         'avatar_url',
         'reputation',
         'role',
+        'is_blocked',
     ];
 
     /**
@@ -115,6 +131,14 @@ class User extends Authenticatable
     public function canModerate(): bool
     {
         return in_array($this->role, ['Moderator', 'Admin']);
+    }
+
+    /**
+     * Check if the user is blocked.
+     */
+    public function isBlocked(): bool
+    {
+        return (bool) $this->is_blocked;
     }
 
     /**

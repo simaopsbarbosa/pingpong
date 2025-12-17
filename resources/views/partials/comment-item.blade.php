@@ -1,5 +1,8 @@
 <li id="comment-{{ $comment->id }}"
     class="text-sm group border-b border-surface-highlight/50 pb-2 last:border-0 last:pb-0">
+    @php
+        $isBlocked = Auth::check() && Auth::user()->isBlocked();
+    @endphp
     <div id="comment-display-{{ $comment->id }}" class="flex justify-between items-baseline">
         <div class="text-text-primary">
             <span class="comment-content">{!! nl2br(e($comment->body)) !!}</span>
@@ -12,28 +15,44 @@
                 <span class="text-text-tertiary font-medium italic">[deleted]</span>
             @endif
             @if($comment->edited_at && $comment->edited_at->ne($comment->created_at))
-                <span class="text-text-tertiary pl-2 comment-timestamp">Edited {{ $comment->edited_at->diffForHumans() }}</span>
+                <span class="text-text-tertiary pl-2 comment-timestamp">Edited
+                    {{ $comment->edited_at->diffForHumans() }}</span>
             @else
-                <span class="text-text-tertiary pl-2 comment-timestamp">Created {{ $comment->created_at->diffForHumans() }}</span>
+                <span class="text-text-tertiary pl-2 comment-timestamp">Created
+                    {{ $comment->created_at->diffForHumans() }}</span>
             @endif
         </div>
-        @if(Auth::id() === $comment->author_id || optional(Auth::user())->canModerate())
+        @auth
             <div class="flex gap-2 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button type="button" onclick="toggleCommentEdit({{ $comment->id }})"
-                    class="text-text-tertiary hover:text-accent text-xs uppercase font-bold tracking-wide">
-                    Edit
-                </button>
+                @if(Auth::id() !== $comment->author_id)
+                    <x-button type="button" onclick="openReportModal('{{ route('comments.report', $comment->id) }}')"
+                        variant="ghost"
+                        class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-text-tertiary hover:!text-red-500"
+                        :disabled="$isBlocked">
+                        Report
+                    </x-button>
+                @endif
 
-                <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" class="ajax-delete-comment flex"
-                    data-comment-id="{{ $comment->id }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="text-red-500 hover:text-red-400 text-xs font-bold uppercase tracking-wide">
-                        Delete
-                    </button>
-                </form>
+                @if(Auth::id() === $comment->author_id || Auth::user()->canModerate())
+                    <x-button type="button" onclick="toggleCommentEdit({{ $comment->id }})" variant="ghost"
+                        class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-text-tertiary hover:!text-accent"
+                        :disabled="$isBlocked">
+                        Edit
+                    </x-button>
+
+                    <form action="{{ route('comments.destroy', $comment->id) }}" method="POST" class="ajax-delete-comment flex"
+                        data-comment-id="{{ $comment->id }}">
+                        @csrf
+                        @method('DELETE')
+                        <x-button type="submit" variant="ghost"
+                            class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-red-500 hover:!text-red-400"
+                            :disabled="$isBlocked">
+                            Delete
+                        </x-button>
+                    </form>
+                @endif
             </div>
-        @endif
+        @endauth
     </div>
 
     @if(Auth::id() === $comment->author_id || optional(Auth::user())->canModerate())
