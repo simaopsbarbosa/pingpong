@@ -308,19 +308,19 @@
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
                 @if (session('success'))
-                    <x-alert type="success" message="{{ session('success') }}" />
+                    <x-alert type="success" :message="session('success')" />
                 @endif
 
                 @if (session('error'))
-                    <x-alert type="error" message="{{ session('error') }}" />
+                    <x-alert type="error" :message="session('error')" />
                 @endif
 
                 @if (session('warning'))
-                    <x-alert type="warning" message="{{ session('warning') }}" />
+                    <x-alert type="warning" :message="session('warning')" />
                 @endif
 
                 @if (session('info'))
-                    <x-alert type="info" message="{{ session('info') }}" />
+                    <x-alert type="info" :message="session('info')" />
                 @endif
 
                 @yield('content')
