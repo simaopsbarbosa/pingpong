@@ -6,6 +6,7 @@ use App\Models\Answer;
 use App\Models\Question;
 use App\Models\Notification;
 use App\Events\NotificationSend;
+use App\Notifications\AnswerPosted; 
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +52,27 @@ class AnswerController extends Controller
              ]);
 
               event(new NotificationSend($notification)); //pusher
+
+              $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
+        }
+
+        // Notify Followers
+        foreach ($question->followers as $follower) {
+            // Skip if follower is the answer author or the question owner
+            if ($follower->id === Auth::id() || ($owner && $follower->id === $owner->id)) {
+                continue;
+            }
+
+            $notification = Notification::create([
+                'user_id' => $follower->id,
+                'content' => Auth::user()->display_name . ' answered a question you follow: "' . Str::limit($question->title, 30) . '"',
+                'type' => 'Answer Posted',
+                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
         }
 
         // Notify Followers
@@ -141,5 +163,36 @@ class AnswerController extends Controller
             ->paginate(10);
 
         return view('pages.answers.my_answers', compact('answers'));
+    }
+
+    public function acceptAnswer($id)
+    {
+        $answer = Answer::findOrFail($id);
+        
+        Gate::authorize('markAsAccepted', $answer);
+
+        $question = $answer->question;
+
+        // If this answer is already accepted, unaccept it
+        if ($question->accepted_answer_id === $answer->id) {
+            $question->accepted_answer_id = null;
+            $message = 'Answer unmarked as accepted.';
+        } else {
+            // Otherwise, accept this answer
+            $question->accepted_answer_id = $answer->id;
+            $message = 'Answer marked as accepted!';
+        }
+
+        $question->save();
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'is_accepted' => $question->accepted_answer_id === $answer->id,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

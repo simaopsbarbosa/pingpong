@@ -1,11 +1,21 @@
-<x-card id="answer-container{{ $answer->id }}">
+<x-card id="answer-container{{ $answer->id }}"
+    class="{{ ($question ?? $answer->question)->accepted_answer_id === $answer->id ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}">
     <div class="flex items-start gap-4">
         @php
+            $questionObj = $question ?? $answer->question;
             $userAnswerVote = Auth::check() ? $answer->userVote(Auth::id()) : null;
+            $isQuestionAuthor = Auth::check() && Auth::id() === $questionObj->author_id;
+            $isAccepted = $questionObj->accepted_answer_id === $answer->id;
+            $canAccept = false;
+            if (Auth::check()) {
+                $user = Auth::user();
+                $canAccept = $isQuestionAuthor || $user->canModerate();
+            }
             $isBlocked = Auth::check() && Auth::user()->isBlocked();
         @endphp
-        @if(Auth::check())
-            <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
+
+        <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
+            @if(Auth::check())
                 <button
                     class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
                     data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
@@ -26,12 +36,34 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
                 </button>
-            </div>
-        @else
-            <div class="flex flex-col items-center pt-1">
-                <span class="text-sm font-semibold text-text-tertiary mt-4">Log in to vote</span>
-            </div>
-        @endif
+            @else
+                <button class="vote-btn upvote text-gray-400 cursor-not-allowed" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="w-7 h-7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                    </svg>
+                </button>
+                <div class="flex flex-col items-center py-1">
+                    <span class="text-s font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
+                    <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
+                </div>
+                <button class="vote-btn downvote text-gray-400 cursor-not-allowed" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="w-7 h-7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
+            @endif
+            @if($isAccepted && !$isQuestionAuthor)
+                <div class="text-green-500 mt-2 solved-indicator" title="Accepted Answer">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                    </svg>
+                </div>
+            @endif
+
+        </div>
 
         <div class="flex-1">
             <div class="flex items-start gap-3 mb-4">
@@ -46,6 +78,7 @@
                         </div>
                     @endif
                 </div>
+
                 <div class="flex-1">
                     <div class="flex justify-between items-start">
                         <h4 class="text-sm font-bold text-text-primary mb-1">
@@ -66,12 +99,32 @@
                                     {{ $answer->edited_at->format('F j, Y, g:i a') }}</span>
                             @endif
                         </div>
+
+                        @if($canAccept)
+                            <button type="button"
+                                class="accept-answer-btn transition-all duration-150 {{ $isAccepted ? 'bg-green-900/30 text-green-400 border-green-500/50' : 'bg-surface-highlight text-text-secondary hover:bg-accent/10 hover:text-accent border-surface-highlight' }} px-3 py-1.5 text-xs font-medium rounded border flex items-center gap-1.5 uppercase tracking-wide"
+                                data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
+                                @if($isAccepted)
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                    </svg>
+                                    Accepted
+                                @else
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                    </svg>
+                                    Mark as Accepted
+                                @endif
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
 
             <div id="answer-display{{ $answer->id }}">
-                <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-6">
+                <div class="prose prose-invert prose-sm max-w-none text-text-secondary mb-4">
                     {!! nl2br(e($answer->body)) !!}
                 </div>
             </div>
