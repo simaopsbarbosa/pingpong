@@ -72,9 +72,8 @@ class AnswerController extends Controller
                 'created_at' => now(),
             ]);
 
-
-
-
+            event(new NotificationSend($notification));
+        }
 
         if ($request->wantsJson()) {
             $answer->load('author');
