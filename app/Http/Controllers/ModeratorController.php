@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Notification;
 use App\Models\Report;
+use App\Models\Warning;
 use App\Services\ModerationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -59,8 +61,44 @@ class ModeratorController extends Controller
         return redirect()->back()->with('success', 'Case status updated.');
     }
 
+    public function warnUser(Request $request, $userId)
+    {
+        if (! Auth::check() || ! Auth::user()->canModerate()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $user = \App\Models\User::findOrFail($userId);
+
+        // Validate the request
+        $request->validate([
+            'reason' => 'required|string|max:1000',
+        ]);
+
+        // Create a warning record
+        Warning::create([
+            'user_id' => $user->id,
+            'moderator_id' => Auth::id(),
+            'reason' => $request->input('reason'),
+        ]);
+
+        // Create a notification for the user
+        Notification::create([
+            'user_id' => $user->id,
+            'content' => 'You have received a warning: '.$request->input('reason'),
+            'type' => 'General',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'User warned successfully.');
+    }
+
     public function suspendUser(Request $request, $userId)
     {
+        if (! Auth::check() || ! Auth::user()->canModerate()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $user = \App\Models\User::findOrFail($userId);
 
         // Validate the request
@@ -82,6 +120,10 @@ class ModeratorController extends Controller
 
     public function unsuspendUser(Request $request, $userId)
     {
+        if (! Auth::check() || ! Auth::user()->canModerate()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $user = \App\Models\User::findOrFail($userId);
 
         // Check if the user is currently suspended

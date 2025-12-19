@@ -233,6 +233,7 @@ Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(func
     Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
 
     Route::resource('users', ModeratorController::class);
+    Route::put('users/{user}/warn', [ModeratorController::class, 'warnUser'])->name('users.warn');
     Route::put('users/{user}/suspend', [ModeratorController::class, 'suspendUser'])->name('users.suspend');
     Route::put('users/{user}/unsuspend', [ModeratorController::class, 'unsuspendUser'])->name('users.unsuspend');
 });

@@ -47,7 +47,7 @@
                     </button>
                 </form>
                 {{-- Suspend button (moderator only) --}}
-            @elseif(Auth::user()->isModerator() || Auth::user()->isAdmin())
+            @elseif(Auth::user() != null && (Auth::user()->isModerator() || Auth::user()->isAdmin()))
                 @if($user->isSuspended())
                     <form action="{{ route('moderator.users.unsuspend', $user->id) }}" method="POST" class="absolute top-4 right-4">
                         @csrf
@@ -59,7 +59,9 @@
                     </form>
                 @else
                     <div class="absolute top-4 right-4">
-                        <button class="px-4 py-2 bg-transparent border border-red-600 text-red-600 text-sm font-bold rounded hover:bg-red-700 hover:text-white" onclick="openSuspendModal()">
+                        <button
+                            class="px-4 py-2 bg-transparent border border-red-600 text-red-600 text-sm font-bold rounded hover:bg-red-700 hover:text-white"
+                            onclick="openSuspendModal()">
                             Suspend User
                         </button>
                     </div>
@@ -274,7 +276,7 @@
         </div>
 
         <!-- Suspension Form (for moderators) -->
-        @if(Auth::user()->can('suspend', $user))
+        @if(Auth::user() != null && Auth::user()->can('suspend', $user))
             <div class="mt-8">
                 <h3 class="text-lg font-bold text-text-primary mb-4 border-b border-surface-highlight pb-2">Suspend User</h3>
 

@@ -470,15 +470,6 @@ INSERT INTO attachment (question_id, file_path) VALUES
 (1, '/uploads/attachments/csrf_error_screenshot.png'),
 (1, '/uploads/attachments/my_api_routes.txt');
 
--- Initial data for warnings and suspensions (optional)
-INSERT INTO warnings (user_id, moderator_id, reason)
-VALUES
-(1, 2, 'Inappropriate language in comments');
-
-INSERT INTO suspensions (user_id, moderator_id, reason, duration)
-VALUES
-(3, 2, 'Repeated violations of community guidelines', 7);
-
 -- R17: reputation_history (sample data showing historical reputation changes)
 INSERT INTO reputation_history (user_id, change_amount, reputation_after, reason, question_id, created_at) 
 VALUES
