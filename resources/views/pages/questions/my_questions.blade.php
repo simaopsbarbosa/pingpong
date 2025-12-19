@@ -1,16 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.primary')
 
 @section('title', 'My Questions')
 
-@section('content')
-    <div class="max-w-4xl mx-auto space-y-6">
-        <div class="flex items-center justify-between">
-            <h2 class="text-3xl font-bold text-text-primary">My Questions</h2>
-            <a href="{{ route('profile') }}" class="text-accent hover:underline">
-                ← Back to Profile
-            </a>
-        </div>
+@section('main-title', 'My Questions')
+@section('main-subtitle', 'All the questions you have asked')
 
+@section('main-content')
         <div class="space-y-4">
             @forelse($questions as $question)
                 <div class="bg-surface border border-surface-highlight rounded-lg p-6 hover:border-accent/30 transition-colors">
@@ -73,5 +68,4 @@
         <div class="mt-6">
             {{ $questions->links() }}
         </div>
-    </div>
 @endsection

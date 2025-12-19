@@ -1,11 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.primary')
 
 @section('title', 'My Answers')
 
-@section('content')
-    <div class="max-w-4xl mx-auto space-y-6">
+@section('main-title', 'My Answers')
+@section('main-subtitle', 'All the answers you have provided')
+
+@section('main-content')
         <div class="flex items-center justify-between">
-            <h2 class="text-3xl font-bold text-text-primary">My Answers</h2>
             <a href="{{ route('profile') }}" class="text-accent hover:underline">
                 ← Back to Profile
             </a>
@@ -58,5 +59,4 @@
         <div class="mt-6">
             {{ $answers->links() }}
         </div>
-    </div>
 @endsection
