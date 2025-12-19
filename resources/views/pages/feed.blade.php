@@ -1,21 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.primary')
 
 @section('title', 'My Feed')
 
-@section('content')
-    <div class="space-y-6">
-        <div class="flex items-center justify-between border-b border-surface-highlight pb-4">
-            <div>
-                <h2 class="text-xl font-bold text-text-primary tracking-tight">My Feed</h2>
-                <p class="text-text-secondary text-xs mt-1">Questions from the tags you follow and questions you follow</p>
-            </div>
-        </div>
+@section('main-title', 'My Feed')
+@section('main-subtitle', 'Questions from the tags you follow and questions you follow')
 
-        @if(session('success'))
-            <div class="bg-blue-900/20 border border-blue-900 p-4 text-blue-400 text-sm">
-                <p>{{ session('success') }}</p>
-            </div>
-        @endif
+@section('main-content')
+    @if(session('success'))
+        <div class="bg-blue-900/20 border border-blue-900 p-4 text-blue-400 text-sm">
+            <p>{{ session('success') }}</p>
+        </div>
+    @endif
 
         @php
             $user = Auth::user();
@@ -72,5 +67,4 @@
         <div class="mt-6">
             {{ $questions->links() }}
         </div>
-    </div>
 @endsection

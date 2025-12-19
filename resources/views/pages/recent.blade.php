@@ -1,17 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.primary')
 
 @section('title', 'Recent Questions')
 
-@section('content')
-    <div class="space-y-6">
-        <div class="flex items-center justify-between border-b border-surface-highlight pb-4">
-            <div>
-                <h2 class="text-xl font-bold text-text-primary tracking-tight">Recent Questions</h2>
-                <p class="text-text-secondary text-xs mt-1">The most recent questions in the community</p>
-            </div>
-        </div>
+@section('main-title', 'Recent Questions')
+@section('main-subtitle', 'The most recent questions in the community')
 
-        <div class="space-y-4">
+@section('main-content')
+    <div class="space-y-4">
             @forelse($questions as $question)
                 @include('partials.question-card', [
                     'question' => $question
@@ -29,5 +24,4 @@
         <div class="mt-6">
             {{ $questions->links() }}
         </div>
-    </div>
 @endsection
