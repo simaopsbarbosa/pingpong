@@ -337,7 +337,21 @@
     </div>
 
     @auth
-        <x-report-modal />
+        <x-modal id="report-modal"
+                 title="Report Content"
+                 submitLabel="Submit Report"
+                 variant="danger">
+
+            <p class="text-sm text-text-secondary">
+                Please describe why this content is inappropriate or low-quality.
+            </p>
+            <div class="mt-4">
+                <textarea name="reason" id="report-reason" rows="4" required maxlength="1000"
+                    class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-3 focus:border-accent focus:ring-0 transition-colors text-sm placeholder-zinc-700"
+                    placeholder="Reason for reporting..."></textarea>
+            </div>
+
+        </x-modal>
     @endauth
 
     <script>

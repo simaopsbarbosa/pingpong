@@ -59,13 +59,47 @@
                     </form>
                 @else
                     <div class="absolute top-4 right-4">
-                        <button
-                            class="px-4 py-2 bg-transparent border border-red-600 text-red-600 text-sm font-bold rounded hover:bg-red-700 hover:text-white"
-                            onclick="openSuspendModal()">
-                            Suspend User
-                        </button>
-                    </div>
-                    @include('partials.suspend-modal', ['user' => $user])
+                                                    <x-button variant="danger" size="sm" class="flex items-center gap-1"
+                                                        onclick="openModal('suspendModal')">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ban"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                                                        Suspend
+                                                    </x-button>                    </div>
+                    <x-modal id="suspendModal"
+                             title="Suspend {{ $user->display_name }}"
+                             submitLabel="Confirm Suspension"
+                             variant="danger"
+                             submitAction="{{ route('moderator.users.suspend', $user) }}"
+                             method="PUT">
+
+                        <!-- Reason -->
+                        <div class="mb-4">
+                            <label class="block text-sm text-text-secondary mb-1">
+                                Reason
+                            </label>
+                            <textarea
+                                name="reason"
+                                rows="3"
+                                required
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"
+                            ></textarea>
+                        </div>
+
+                        <!-- Duration -->
+                        <div class="mb-6">
+                            <label class="block text-sm text-text-secondary mb-1">
+                                Suspension duration (days)
+                            </label>
+                            <input
+                                type="number"
+                                name="duration"
+                                min="1"
+                                max="365"
+                                required
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"
+                            >
+                        </div>
+
+                    </x-modal>
                 @endif
             @endif
 
@@ -275,32 +309,5 @@
             </div>
         </div>
 
-        <!-- Suspension Form (for moderators) -->
-        @if(Auth::user() != null && Auth::user()->can('suspend', $user))
-            <div class="mt-8">
-                <h3 class="text-lg font-bold text-text-primary mb-4 border-b border-surface-highlight pb-2">Suspend User</h3>
-
-                <form action="{{ route('users.suspend', $user->id) }}" method="POST" class="mt-4">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="mb-4">
-                        <label for="reason" class="block text-sm font-medium text-gray-700">Reason</label>
-                        <textarea id="reason" name="reason" rows="3"
-                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required></textarea>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="duration" class="block text-sm font-medium text-gray-700">Duration (days)</label>
-                        <input type="number" id="duration" name="duration" min="1" max="365"
-                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
-                    </div>
-
-                    <x-button type="submit" variant="danger">
-                        Suspend User
-                    </x-button>
-                </form>
-            </div>
-        @endif
     </div>
 @endsection
