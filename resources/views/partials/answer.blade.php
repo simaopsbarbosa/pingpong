@@ -101,8 +101,9 @@
                         </div>
 
                         @if($canAccept)
-                            <button type="button"
-                                class="accept-answer-btn transition-all duration-150 {{ $isAccepted ? 'bg-green-900/30 text-green-400 border-green-500/50' : 'bg-surface-highlight text-text-secondary hover:bg-accent/10 hover:text-accent border-surface-highlight' }} px-3 py-1.5 text-xs font-medium rounded border flex items-center gap-1.5 uppercase tracking-wide"
+                            <x-button type="button"
+                                variant="secondary"
+                                class="accept-answer-btn !px-3 !py-1.5 !text-xs !border flex items-center gap-1.5 {{ $isAccepted ? '!bg-green-900/30 !text-green-400 !border-green-500/50' : '!bg-surface-highlight !text-text-secondary hover:!bg-accent/10 hover:!text-accent !border-surface-highlight' }}"
                                 data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
                                 @if($isAccepted)
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -117,7 +118,7 @@
                                     </svg>
                                     Mark as Accepted
                                 @endif
-                            </button>
+                            </x-button>
                         @endif
                     </div>
                 </div>

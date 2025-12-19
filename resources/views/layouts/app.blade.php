@@ -243,13 +243,12 @@
             <div class="flex items-center gap-4 ml-4 flex-wrap">
                 @auth
                     @if(!Auth::user()->isBlocked())
-                        <a href="{{ route('questions.create') }}"
-                            class="inline-flex items-center px-3 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                            <svg class="shrink-0 mr-0 md:mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <x-button href="{{ route('questions.create') }}" variant="primary" class="inline-flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            <svg class="shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
                             <span class="hidden md:inline">Ask Question</span>
-                        </a>
+                        </x-button>
                     @endif
 
                     <div class="relative">

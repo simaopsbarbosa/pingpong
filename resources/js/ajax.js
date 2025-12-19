@@ -594,8 +594,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Remove accepted state from all answers
                 document.querySelectorAll('.accept-answer-btn').forEach(btn => {
                     btn.dataset.accepted = 'false';
-                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50');
-                    btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
+                    btn.classList.remove('!bg-green-900/30', '!text-green-400', '!border-green-500/50');
+                    btn.classList.add('!bg-surface-highlight', '!text-text-secondary', 'hover:!bg-accent/10', 'hover:!text-accent', '!border-surface-highlight');
                     btn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
@@ -612,8 +612,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.is_accepted) {
                     // Set this answer as accepted
                     acceptBtn.dataset.accepted = 'true';
-                    acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
-                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50');
+                    acceptBtn.classList.remove('!bg-surface-highlight', '!text-text-secondary', 'hover:!bg-accent/10', 'hover:!text-accent', '!border-surface-highlight');
+                    acceptBtn.classList.add('!bg-green-900/30', '!text-green-400', '!border-green-500/50');
                     acceptBtn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
