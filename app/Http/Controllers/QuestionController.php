@@ -164,6 +164,12 @@ class QuestionController extends Controller
      */
     public function store(Request $request)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot post questions.');
+        }
+
         Gate::authorize('create', Question::class);
 
         $validated = $this->validateQuestion($request);
