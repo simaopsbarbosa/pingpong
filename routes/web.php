@@ -98,14 +98,6 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->name('questions.show');
 
-Route::get('/questions/{id}/edit', [QuestionController::class, 'edit'])
-    ->middleware('auth')
-    ->name('questions.edit');
-
-Route::put('/questions/{id}', [QuestionController::class, 'update'])
-    ->middleware('auth')
-    ->name('questions.update');
-
 Route::get('/top', [QuestionController::class, 'top'])->name('top');
 
 
@@ -128,6 +120,10 @@ Route::put('/answers/{id}', [AnswerController::class, 'update'])
 Route::delete('/answers/{id}', [AnswerController::class, 'destroy'])
     ->middleware('auth')
     ->name('answers.destroy');
+
+Route::post('/answers/{id}/accept', [AnswerController::class, 'acceptAnswer'])
+    ->middleware('auth')
+    ->name('answers.accept');
 
 Route::post('/questions/{question}/comments', [CommentController::class, 'storeQuestionComment'])
     ->middleware('auth')
@@ -238,6 +234,10 @@ Route::controller(GithubController::class)->group(function () {
 Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
     Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
     Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
+    
+    Route::resource('users', ModeratorController::class);
+    Route::put('users/{user}/suspend', [ModeratorController::class, 'suspendUser'])->name('users.suspend');
+    Route::put('users/{user}/unsuspend', [ModeratorController::class, 'unsuspendUser'])->name('users.unsuspend');
 });
 
 // Admin Routes - Protected by EnsureUserIsAdmin middleware

@@ -164,6 +164,12 @@ class QuestionController extends Controller
      */
     public function store(Request $request)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot post questions.');
+        }
+
         Gate::authorize('create', Question::class);
 
         $validated = $this->validateQuestion($request);
@@ -206,10 +212,17 @@ class QuestionController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'q_page');
 
-        $answers = $question->answers()
-            ->with(['author', 'comments.author'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+
+        $answersQuery = $question->answers()
+            ->with(['author', 'comments.author', 'votes']);
+
+        $acceptedId = $question->accepted_answer_id;
+        $answers = $answersQuery->get();
+
+        $answers = $answers->sortByDesc(function($a) use ($acceptedId) {
+            if ($a->id === $acceptedId) return PHP_INT_MAX;
+            return $a->vote_score;
+        })->values();
 
         $question->setRelation('answers', $answers);
 

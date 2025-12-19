@@ -50,6 +50,7 @@ class User extends Authenticatable
         'reputation',
         'role',
         'is_blocked',
+        'is_suspended',
     ];
 
     /**
@@ -141,6 +142,18 @@ class User extends Authenticatable
         return (bool) $this->is_blocked;
     }
 
+    /**
+     * Check if the user is suspended.
+     */
+    public function isSuspended(): bool
+    {
+        $activeSuspension = \App\Models\Suspension::where('user_id', $this->id)
+            ->whereRaw("created_at + (duration || ' days')::interval > NOW()")
+            ->exists();
+
+        return $activeSuspension;
+    }
+    
     /**
      * Relationship: User has many notifications.
      */

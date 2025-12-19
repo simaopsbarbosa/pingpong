@@ -5,14 +5,23 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\Comment;
 use App\Models\Question;
+use App\Models\Notification;
+use App\Events\NotificationSend;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class CommentController extends Controller
 {
     public function storeQuestionComment(Request $request, Question $question)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot comment on questions.');
+        }
+
         Gate::authorize('create', Comment::class);
 
         $body = $this->validateAndSanitize($request);
@@ -30,6 +39,21 @@ class CommentController extends Controller
             app(\App\Services\BadgeService::class)->checkAndAwardBadges($user);
         }
 
+        // Notify question author
+        $owner = $question->author;
+        if ($owner && $owner->id !== Auth::id()) {
+            $notification = Notification::create([
+                'user_id' => $owner->id,
+                'content' => Auth::user()->display_name . ' commented on your question: "' . Str::limit($question->title, 30) . '"',
+                'type' => 'General',
+                'link' => route('questions.show', $question->id) . '#comment-' . $comment->id,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
+        }
+
         if ($request->wantsJson()) {
 
             $html = view('partials.comment-item', ['comment' => $comment])->render();
@@ -45,6 +69,12 @@ class CommentController extends Controller
 
     public function storeAnswerComment(Request $request, Answer $answer)
     {
+        $user = $request->user();
+
+        if ($user->isSuspended()) {
+            return redirect()->back()->with('error', 'You are suspended and cannot comment on answers.');
+        }
+
         Gate::authorize('create', Comment::class);
 
         $body = $this->validateAndSanitize($request);
@@ -60,6 +90,22 @@ class CommentController extends Controller
         $user = Auth::user();
         if ($user) {
             app(\App\Services\BadgeService::class)->checkAndAwardBadges($user);
+        }
+
+        // Notify answer author
+        $owner = $answer->author;
+        if ($owner && $owner->id !== Auth::id()) {
+            $question = $answer->question;
+            $notification = Notification::create([
+                'user_id' => $owner->id,
+                'content' => Auth::user()->display_name . ' commented on your answer to: "' . Str::limit($question->title, 30) . '"',
+                'type' => 'General',
+                'link' => route('questions.show', $question->id) . '#comment-' . $comment->id,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
         }
 
         if ($request->wantsJson()) {

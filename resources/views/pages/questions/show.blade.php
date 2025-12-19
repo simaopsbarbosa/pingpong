@@ -49,13 +49,34 @@
                         </div>
                     @else
                         <div class="flex flex-col items-center mt-2 w-12">
-                            <span class="text-sm font-semibold text-text-tertiary mt-4">Log in to vote</span>
+                            <button class="vote-btn upvote text-gray-400 cursor-not-allowed" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                                </svg>
+                            </button>
+                            <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
+                            <button class="vote-btn downvote text-gray-400 cursor-not-allowed" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </button>
+                            <span class="text-xs text-text-tertiary vote-total">{{ $question->total_votes }} votes</span>
                         </div>
                     @endif
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2">
-                        <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
+                            @if($question->accepted_answer_id)
+                                <span class="bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0 -mb-1" id="solved-badge">
+                                    Solved
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                                    </svg>
+                                </span>
+                            @endif
+                        </div>
 
                         <div class="flex gap-2 shrink-0">
                             @php
@@ -65,13 +86,25 @@
                                 class="ajax-follow-question" data-question-id="{{ $question->id }}">
                                 @csrf
                                 @if($isFollowing)
-                                    <x-button type="submit" variant="secondary" class="py-1! px-3! text-xs!">
+                                    <button type="submit"
+                                        class="px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5"
+                                        title="Unfollow question">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                        </svg>
                                         Following
-                                    </x-button>
+                                    </button>
                                 @else
-                                    <x-button type="submit" variant="primary" class="py-1! px-3! text-xs!">
+                                    <button type="submit"
+                                        class="px-3 py-1.5 text-sm font-medium text-white bg-accent rounded hover:bg-accent-hover transition-colors flex items-center gap-1.5"
+                                        title="Follow question">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
                                         Follow
-                                    </x-button>
+                                    </button>
                                 @endif
                             </form>
                             
@@ -85,10 +118,10 @@
                             @endif
 
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
-                                <x-button :href="route('questions.edit', $question->id)" 
-                                    variant="secondary"
-                                    class="py-1! px-3! text-xs!"
+                                <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
+                                    class="py-1! px-3! text-xs! flex items-center gap-1"
                                     :disabled="$isBlocked">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-2.828 0L9 13zm-6 6h6" /></svg>
                                     Edit
                                 </x-button>
                                 <form action="{{ route('questions.destroy', $question->id) }}" method="POST"
@@ -96,12 +129,12 @@
                                     onsubmit="return confirm('Are you sure you want to delete this question?');">
                                     @csrf
                                     @method('DELETE')
-                                    <x-button type="submit"
-                                        variant="danger"
-                                        class="py-1! px-3! text-xs! !bg-transparent !text-red-500 !border-red-900/30 hover:!bg-red-900/20"
+                                    <button type="submit"
+                                        class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full gap-1"
                                         :disabled="$isBlocked">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
                                         Delete
-                                    </x-button>
+                                    </button>
                                 </form>
                             @endif
                         </div>
@@ -205,7 +238,7 @@
 
             <div class="space-y-6" id="answers-list">
                 @foreach($answers as $answer)
-                    @include('partials.answer', ['answer' => $answer])
+                    @include('partials.answer', ['answer' => $answer, 'question' => $question])
                 @endforeach
             </div>
         </div>

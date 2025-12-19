@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+use App\Models\Notification;
+use App\Events\NotificationSend;
+
 class AdminUserController extends Controller
 {
     use AuthorizesRequests;
@@ -175,6 +178,17 @@ class AdminUserController extends Controller
         $user->is_blocked = true;
         $user->save();
 
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'content' => 'You have been blocked by an administrator.',
+            'type' => 'General',
+            'link' => '#',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        event(new NotificationSend($notification));
+
         return back()->with('success', "User '{$user->username}' has been blocked.");
     }
 
@@ -188,6 +202,17 @@ class AdminUserController extends Controller
 
         $user->is_blocked = false;
         $user->save();
+
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'content' => 'You have been unblocked by an administrator.',
+            'type' => 'General',
+            'link' => '#',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        event(new NotificationSend($notification));
 
         return back()->with('success', "User '{$user->username}' has been unblocked.");
     }

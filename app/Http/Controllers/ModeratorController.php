@@ -58,4 +58,42 @@ class ModeratorController extends Controller
 
         return redirect()->back()->with('success', 'Case status updated.');
     }
+
+    public function suspendUser(Request $request, $userId)
+    {
+        $user = \App\Models\User::findOrFail($userId);
+
+        // Validate the request
+        $request->validate([
+            'reason' => 'required|string|max:1000',
+            'duration' => 'required|integer|min:1|max:365',
+        ]);
+
+        // Create a suspension record
+        \App\Models\Suspension::create([
+            'user_id' => $user->id,
+            'moderator_id' => $request->user()->id,
+            'reason' => $request->input('reason'),
+            'duration' => $request->input('duration'),
+        ]);
+
+        return redirect()->back()->with('success', 'User suspended successfully.');
+    }
+
+    public function unsuspendUser(Request $request, $userId)
+    {
+        $user = \App\Models\User::findOrFail($userId);
+
+        // Check if the user is currently suspended
+        $activeSuspension = \App\Models\Suspension::where('user_id', $user->id)
+            ->whereRaw("created_at + (duration || ' days')::interval > NOW()")
+            ->first();
+
+        if ($activeSuspension) {
+            $activeSuspension->delete();
+            return redirect()->back()->with('success', 'User has been unsuspended successfully.');
+        }
+
+        return redirect()->back()->with('error', 'User is not currently suspended.');
+    }
 }
