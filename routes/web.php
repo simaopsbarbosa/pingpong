@@ -3,20 +3,20 @@
 use App\Http\Controllers\Admin\AdminTagController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AnswerController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\GoogleController; 
-use App\Http\Controllers\GithubController; 
-use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\CommentController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FollowController;
+use App\Http\Controllers\GithubController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\ModeratorController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\PageController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VoteController;
@@ -100,9 +100,7 @@ Route::get('/questions/{id}', [QuestionController::class, 'show'])
 
 Route::get('/top', [QuestionController::class, 'top'])->name('top');
 
-
 Route::get('/recent', [QuestionController::class, 'recent'])->name('recent');
-
 
 Route::delete('/questions/{id}', [QuestionController::class, 'destroy'])
     ->middleware('auth')
@@ -147,7 +145,7 @@ Route::delete('/comments/{id}', [CommentController::class, 'destroy'])
     ->middleware('auth')
     ->name('comments.destroy');
 
-// Notifications 
+// Notifications
 
 Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
     ->middleware('auth')
@@ -207,7 +205,6 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
-
 Route::controller(ForgotPasswordController::class)->group(function () {
     Route::get('/forgot-password', 'showLinkRequestForm')->name('password.request');
     Route::post('/forgot-password', 'sendResetLinkEmail')->name('password.email');
@@ -218,7 +215,7 @@ Route::controller(ResetPasswordController::class)->group(function () {
     Route::post('/reset-password', 'reset')->name('password.update');
 });
 
-//OAuth
+// OAuth
 
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
@@ -234,7 +231,7 @@ Route::controller(GithubController::class)->group(function () {
 Route::prefix('moderator')->name('moderator.')->middleware(['auth'])->group(function () {
     Route::get('/reports', [ModeratorController::class, 'index'])->name('reports.index');
     Route::put('/cases/{type}/{id}', [ModeratorController::class, 'updateCaseStatus'])->name('cases.update');
-    
+
     Route::resource('users', ModeratorController::class);
     Route::put('users/{user}/suspend', [ModeratorController::class, 'suspendUser'])->name('users.suspend');
     Route::put('users/{user}/unsuspend', [ModeratorController::class, 'unsuspendUser'])->name('users.unsuspend');

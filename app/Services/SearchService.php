@@ -66,30 +66,30 @@ class SearchService
 
         if ($contentType === 'all' || $contentType === 'questions') {
             $questionsQuery = Question::query()
-            ->with(['author', 'tags'])
-            ->withCount('answers')
-            ->where(function ($q) use ($term) {
-                $q->where('title', 'ILIKE', "%{$term}%")
-                    ->orWhere('body', 'ILIKE', "%{$term}%")
-                    ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
-                    ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
-            });
+                ->with(['author', 'tags'])
+                ->withCount('answers')
+                ->where(function ($q) use ($term) {
+                    $q->where('title', 'ILIKE', "%{$term}%")
+                        ->orWhere('body', 'ILIKE', "%{$term}%")
+                        ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
+                        ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
+                });
 
-        // Apply tag filter if provided
-        if ($tagIds && !empty($tagIds)) {
-            $questionsQuery->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter if provided
+            if ($tagIds && ! empty($tagIds)) {
+                $questionsQuery->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score calculation for sorting
-        $questionsQuery->selectRaw('question.*, 
+            // Add vote score calculation for sorting
+            $questionsQuery->selectRaw('question.*, 
             (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
              FROM question_vote 
              WHERE question_vote.question_id = question.id) as vote_score');
 
-        // Apply ordering (for exact search, default is by date)
-        $questionsQuery = $this->applyOrdering($questionsQuery, $orderBy, 'question');
+            // Apply ordering (for exact search, default is by date)
+            $questionsQuery = $this->applyOrdering($questionsQuery, $orderBy, 'question');
 
             $questions = $questionsQuery->limit($limit)
                 ->get()
@@ -104,26 +104,26 @@ class SearchService
         // 2. Answers: Body, Author
         if ($contentType === 'all' || $contentType === 'answers') {
             $answersQuery = Answer::query()
-            ->with(['author', 'question'])
-            ->where(function ($q) use ($term) {
-                $q->where('body', 'ILIKE', "%{$term}%")
-                    ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
-            });
+                ->with(['author', 'question'])
+                ->where(function ($q) use ($term) {
+                    $q->where('body', 'ILIKE', "%{$term}%")
+                        ->orWhereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
+                });
 
-        // Apply tag filter for answers (through their questions)
-        if ($tagIds && !empty($tagIds)) {
-            $answersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter for answers (through their questions)
+            if ($tagIds && ! empty($tagIds)) {
+                $answersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score calculation for answers
-        $answersQuery->selectRaw('answer.*, 
+            // Add vote score calculation for answers
+            $answersQuery->selectRaw('answer.*, 
             (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
              FROM answer_vote 
              WHERE answer_vote.answer_id = answer.id) as vote_score');
 
-        $answersQuery = $this->applyOrdering($answersQuery, $orderBy, 'answer');
+            $answersQuery = $this->applyOrdering($answersQuery, $orderBy, 'answer');
 
             $answers = $answersQuery->limit($limit)
                 ->get()
@@ -150,53 +150,53 @@ class SearchService
         // 1. Questions: FTS on Vector OR Match on Author/Tags
         if ($contentType === 'all' || $contentType === 'questions') {
             $ftsQuestionsQuery = Question::searchWithHighlight($term, 'body')
-            ->with(['author', 'tags'])
-            ->withCount('answers');
+                ->with(['author', 'tags'])
+                ->withCount('answers');
 
-        // Apply tag filter if provided
-        if ($tagIds && !empty($tagIds)) {
-            $ftsQuestionsQuery->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter if provided
+            if ($tagIds && ! empty($tagIds)) {
+                $ftsQuestionsQuery->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score calculation (addSelect to avoid overriding existing columns)
-        $ftsQuestionsQuery->addSelect([
-            DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
+            // Add vote score calculation (addSelect to avoid overriding existing columns)
+            $ftsQuestionsQuery->addSelect([
+                DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
                        FROM question_vote 
-                       WHERE question_vote.question_id = question.id) as vote_score')
-        ]);
+                       WHERE question_vote.question_id = question.id) as vote_score'),
+            ]);
 
-        $ftsQuestions = $ftsQuestionsQuery->limit($limit)->get();
+            $ftsQuestions = $ftsQuestionsQuery->limit($limit)->get();
 
-        $existingIds = $ftsQuestions->pluck('id')->toArray();
+            $existingIds = $ftsQuestions->pluck('id')->toArray();
 
-        $attrQuestionsQuery = Question::query()
-            ->with(['author', 'tags'])
-            ->withCount('answers')
-            ->whereNotIn('id', $existingIds)
-            ->where(function ($q) use ($term) {
-                $q->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
-                    ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
-            });
+            $attrQuestionsQuery = Question::query()
+                ->with(['author', 'tags'])
+                ->withCount('answers')
+                ->whereNotIn('id', $existingIds)
+                ->where(function ($q) use ($term) {
+                    $q->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"))
+                        ->orWhereHas('tags', fn ($q) => $q->where('name', 'ILIKE', "%{$term}%"));
+                });
 
-        // Apply tag filter
-        if ($tagIds && !empty($tagIds)) {
-            $attrQuestionsQuery->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter
+            if ($tagIds && ! empty($tagIds)) {
+                $attrQuestionsQuery->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score
-        $attrQuestionsQuery->selectRaw('question.*, 
+            // Add vote score
+            $attrQuestionsQuery->selectRaw('question.*, 
             (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
              FROM question_vote 
              WHERE question_vote.question_id = question.id) as vote_score,
             0 as relevance');
 
-        $attrQuestionsQuery = $this->applyOrdering($attrQuestionsQuery, $orderBy, 'question');
+            $attrQuestionsQuery = $this->applyOrdering($attrQuestionsQuery, $orderBy, 'question');
 
-        $attrQuestions = $attrQuestionsQuery->limit(20)->get();
+            $attrQuestions = $attrQuestionsQuery->limit(20)->get();
 
             $questions = $ftsQuestions->concat($attrQuestions)->map(function ($q) use ($term) {
                 $q->result_type = 'question';
@@ -211,48 +211,48 @@ class SearchService
         // 2. Answers: FTS on Vector OR Match on Author
         if ($contentType === 'all' || $contentType === 'answers') {
             $ftsAnswersQuery = Answer::searchWithHighlight($term, 'body')
-            ->with(['author', 'question']);
+                ->with(['author', 'question']);
 
-        // Apply tag filter for answers
-        if ($tagIds && !empty($tagIds)) {
-            $ftsAnswersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter for answers
+            if ($tagIds && ! empty($tagIds)) {
+                $ftsAnswersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score for answers (addSelect to avoid overriding existing columns)
-        $ftsAnswersQuery->addSelect([
-            DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
+            // Add vote score for answers (addSelect to avoid overriding existing columns)
+            $ftsAnswersQuery->addSelect([
+                DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
                        FROM answer_vote 
-                       WHERE answer_vote.answer_id = answer.id) as vote_score')
-        ]);
+                       WHERE answer_vote.answer_id = answer.id) as vote_score'),
+            ]);
 
-        $ftsAnswers = $ftsAnswersQuery->limit($limit)->get();
+            $ftsAnswers = $ftsAnswersQuery->limit($limit)->get();
 
-        $existingAnswerIds = $ftsAnswers->pluck('id')->toArray();
+            $existingAnswerIds = $ftsAnswers->pluck('id')->toArray();
 
-        $attrAnswersQuery = Answer::query()
-            ->with(['author', 'question'])
-            ->whereNotIn('id', $existingAnswerIds)
-            ->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
+            $attrAnswersQuery = Answer::query()
+                ->with(['author', 'question'])
+                ->whereNotIn('id', $existingAnswerIds)
+                ->whereHas('author', fn ($q) => $q->where('username', 'ILIKE', "%{$term}%")->orWhere('display_name', 'ILIKE', "%{$term}%"));
 
-        // Apply tag filter for answers
-        if ($tagIds && !empty($tagIds)) {
-            $attrAnswersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
-                $q->whereIn('tag.id', $tagIds);
-            });
-        }
+            // Apply tag filter for answers
+            if ($tagIds && ! empty($tagIds)) {
+                $attrAnswersQuery->whereHas('question.tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tag.id', $tagIds);
+                });
+            }
 
-        // Add vote score
-        $attrAnswersQuery->selectRaw('answer.*, 
+            // Add vote score
+            $attrAnswersQuery->selectRaw('answer.*, 
             (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
              FROM answer_vote 
              WHERE answer_vote.answer_id = answer.id) as vote_score,
             0 as relevance');
 
-        $attrAnswersQuery = $this->applyOrdering($attrAnswersQuery, $orderBy, 'answer');
+            $attrAnswersQuery = $this->applyOrdering($attrAnswersQuery, $orderBy, 'answer');
 
-        $attrAnswers = $attrAnswersQuery->limit(20)->get();
+            $attrAnswers = $attrAnswersQuery->limit(20)->get();
 
             $answers = $ftsAnswers->concat($attrAnswers)->map(function ($a) use ($term) {
                 $a->result_type = 'answer';
@@ -297,14 +297,15 @@ class SearchService
             case 'votes':
                 return $query->orderByDesc('vote_score');
             case 'date':
-                return $query->orderByDesc($table . '.created_at');
+                return $query->orderByDesc($table.'.created_at');
             case 'relevance':
             default:
                 // Relevance ordering is handled differently for FTS vs non-FTS
                 // For non-FTS queries, fall back to date
-                if (method_exists($query, 'getQuery') && !str_contains($query->toSql(), 'ts_rank')) {
-                    return $query->orderByDesc($table . '.created_at');
+                if (method_exists($query, 'getQuery') && ! str_contains($query->toSql(), 'ts_rank')) {
+                    return $query->orderByDesc($table.'.created_at');
                 }
+
                 return $query->orderByDesc('relevance');
         }
     }

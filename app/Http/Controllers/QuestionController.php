@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Attachment;
 use App\Models\Question;
 use App\Models\Tag;
+use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use App\Services\BadgeService;
 
 class QuestionController extends Controller
 {
@@ -86,6 +86,7 @@ class QuestionController extends Controller
                 // If user follows nothing, show nothing (feed should be empty)
                 if ($followedTagIds->isEmpty() && $followedQuestionIds->isEmpty()) {
                     $q->whereRaw('1 = 0');
+
                     return;
                 }
 
@@ -212,15 +213,17 @@ class QuestionController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'q_page');
 
-
         $answersQuery = $question->answers()
             ->with(['author', 'comments.author', 'votes']);
 
         $acceptedId = $question->accepted_answer_id;
         $answers = $answersQuery->get();
 
-        $answers = $answers->sortByDesc(function($a) use ($acceptedId) {
-            if ($a->id === $acceptedId) return PHP_INT_MAX;
+        $answers = $answers->sortByDesc(function ($a) use ($acceptedId) {
+            if ($a->id === $acceptedId) {
+                return PHP_INT_MAX;
+            }
+
             return $a->vote_score;
         })->values();
 

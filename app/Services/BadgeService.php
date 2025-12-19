@@ -2,12 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Badge;
-use App\Models\User;
-use App\Models\Notification;
 use App\Events\BadgeAwarded;
 use App\Events\NotificationSend;
-use Illuminate\Support\Facades\DB;
+use App\Models\Badge;
+use App\Models\Notification;
+use App\Models\User;
 use Carbon\Carbon;
 
 class BadgeService
@@ -35,11 +34,11 @@ class BadgeService
                 return $user->questions()->whereHas('votes', function ($q) {
                     $q->where('is_positive', true);
                 })
-                ->get()
-                ->filter(function ($question) {
-                    // Count only upvotes
-                    return $question->votes()->where('is_positive', true)->count() >= 10;
-                })->isNotEmpty();
+                    ->get()
+                    ->filter(function ($question) {
+                        // Count only upvotes
+                        return $question->votes()->where('is_positive', true)->count() >= 10;
+                    })->isNotEmpty();
             },
             // Answer received 10 upvotes
             'Helpful Answer' => function (User $user) {
@@ -47,10 +46,10 @@ class BadgeService
                 return $user->answers()->whereHas('votes', function ($q) {
                     $q->where('is_positive', true);
                 })
-                ->get()
-                ->filter(function ($answer) {
-                    return $answer->votes()->where('is_positive', true)->count() >= 10;
-                })->isNotEmpty();
+                    ->get()
+                    ->filter(function ($answer) {
+                        return $answer->votes()->where('is_positive', true)->count() >= 10;
+                    })->isNotEmpty();
             },
             // Left 10 comments
             'Commentator' => function (User $user) {
@@ -60,6 +59,7 @@ class BadgeService
                 // Comments on answers
                 $answerComments = \App\Models\Comment::where('author_id', $user->id)
                     ->whereNotNull('answer_id')->count();
+
                 return ($questionComments + $answerComments) >= 10;
             },
         ];
@@ -81,10 +81,10 @@ class BadgeService
             if ($condition && $condition($user)) {
                 $user->badges()->attach($badge->id, ['awarded_at' => Carbon::now()]);
                 // Create notification for new badge
-                $content = 'Congratulations! You earned the "' . $badge->name . '" badge.';
-                $link = route('users.show', $user->id) . '#badges';
-                
-                $notification=Notification::create([
+                $content = 'Congratulations! You earned the "'.$badge->name.'" badge.';
+                $link = route('users.show', $user->id).'#badges';
+
+                $notification = Notification::create([
                     'user_id' => $user->id,
                     'content' => $content,
                     'type' => 'Badge Awarded',

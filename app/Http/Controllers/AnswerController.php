@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Answer;
-use App\Models\Question;
-use App\Models\Notification;
 use App\Events\NotificationSend;
-use App\Notifications\AnswerPosted; 
-use Illuminate\Support\Str;
+use App\Models\Answer;
+use App\Models\Notification;
+use App\Models\Question;
+use App\Notifications\AnswerPosted;
+use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use App\Services\BadgeService;
+use Illuminate\Support\Str;
 
 class AnswerController extends Controller
 {
@@ -36,7 +36,6 @@ class AnswerController extends Controller
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
 
-
         $answer->save();
 
         // Badge attribution logic
@@ -48,18 +47,18 @@ class AnswerController extends Controller
         $owner = $question->author;
 
         if ($owner && $owner->id !== Auth::id()) {
-            $notification= Notification::create([
+            $notification = Notification::create([
                 'user_id' => $owner->id,
-                'content' => Auth::user()->display_name . ' answered to: "' . Str::limit($question->title, 30) . '"',
-                'type' => 'Answer Posted', 
-                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
+                'type' => 'Answer Posted',
+                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
                 'is_read' => false,
                 'created_at' => now(),
-             ]);
+            ]);
 
-              event(new NotificationSend($notification)); //pusher
+            event(new NotificationSend($notification)); // pusher
 
-              $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
+            $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
 
         // Notify Followers
@@ -71,9 +70,9 @@ class AnswerController extends Controller
 
             $notification = Notification::create([
                 'user_id' => $follower->id,
-                'content' => Auth::user()->display_name . ' answered a question you follow: "' . Str::limit($question->title, 30) . '"',
+                'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
                 'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
                 'is_read' => false,
                 'created_at' => now(),
             ]);
@@ -153,7 +152,7 @@ class AnswerController extends Controller
     public function acceptAnswer($id)
     {
         $answer = Answer::findOrFail($id);
-        
+
         Gate::authorize('markAsAccepted', $answer);
 
         $question = $answer->question;

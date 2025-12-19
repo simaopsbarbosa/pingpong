@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class BlockedUserAccessTest extends TestCase
@@ -150,10 +149,10 @@ class BlockedUserAccessTest extends TestCase
         $blockedUser = $this->createBlockedUser();
 
         $response = $this->actingAs($blockedUser)->get(route('home'));
-        $response->assertDontSee('Ask Question'); 
-        
+        $response->assertDontSee('Ask Question');
+
         $response = $this->actingAs($blockedUser)->get(route('questions.show', Question::factory()->create()->id));
-        $response->assertDontSee('Ask Question'); 
+        $response->assertDontSee('Ask Question');
     }
 
     public function test_blocked_user_cannot_see_answer_form()
@@ -182,11 +181,11 @@ class BlockedUserAccessTest extends TestCase
         $question = Question::factory()->create();
 
         $response = $this->actingAs($blockedUser)->get(route('questions.show', $question->id));
-        
+
         // Assert "Blocked" text is gone
         $response->assertDontSee('Blocked');
         $response->assertDontSee('Cannot vote');
-        
+
         // Assert voting buttons are present but have disabled classes/attributes
         $response->assertSee('vote-btn upvote text-gray-400 cursor-not-allowed');
         $response->assertSee('disabled');
@@ -199,10 +198,10 @@ class BlockedUserAccessTest extends TestCase
         $answer = Answer::factory()->create(['question_id' => $question->id]);
 
         $response = $this->actingAs($blockedUser)->get(route('questions.show', $question->id));
-        
+
         // Assert "Blocked" text is gone for answer
         $response->assertDontSee('Cannot vote');
-        
+
         // Assert voting buttons are present but have disabled classes/attributes for answer
         $response->assertSee('vote-btn upvote text-gray-400 cursor-not-allowed');
         $response->assertSee('disabled');
@@ -217,14 +216,14 @@ class BlockedUserAccessTest extends TestCase
         $response = $this->actingAs($blockedUser)->get(route('questions.show', $question->id));
 
         // Check Question Edit Button (disabled variant)
-        $response->assertSee('!bg-zinc-900 !text-zinc-600'); 
-        
+        $response->assertSee('!bg-zinc-900 !text-zinc-600');
+
         // Check Question Delete Button (disabled variant)
         $response->assertSee('!bg-zinc-900 !text-zinc-600');
 
         // Check Answer Edit Button (disabled variant)
-        $response->assertSee('!bg-zinc-900 !text-zinc-600'); 
-        
+        $response->assertSee('!bg-zinc-900 !text-zinc-600');
+
         // Check Answer Delete Button (disabled variant)
         $response->assertSee('!bg-zinc-900 !text-zinc-600');
     }

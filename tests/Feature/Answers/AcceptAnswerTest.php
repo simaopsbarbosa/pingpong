@@ -36,7 +36,7 @@ class AcceptAnswerTest extends TestCase
             'author_id' => $author->id,
         ]);
         $answer = Answer::factory()->create(['question_id' => $question->id]);
-        
+
         // First accept the answer
         $question->accepted_answer_id = $answer->id;
         $question->save();
@@ -139,7 +139,7 @@ class AcceptAnswerTest extends TestCase
         $author = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $author->id]);
         $answer = Answer::factory()->create(['question_id' => $question->id]);
-        
+
         $question->accepted_answer_id = $answer->id;
         $question->save();
 
@@ -154,7 +154,7 @@ class AcceptAnswerTest extends TestCase
         $author = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $author->id]);
         $answer = Answer::factory()->create(['question_id' => $question->id]);
-        
+
         $question->accepted_answer_id = $answer->id;
         $question->save();
 
@@ -169,7 +169,7 @@ class AcceptAnswerTest extends TestCase
         $author = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $author->id]);
         $answer = Answer::factory()->create(['question_id' => $question->id]);
-        
+
         $question->accepted_answer_id = $answer->id;
         $question->save();
 

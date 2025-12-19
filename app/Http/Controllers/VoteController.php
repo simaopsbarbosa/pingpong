@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSend;
 use App\Models\Answer;
 use App\Models\AnswerVote;
+use App\Models\Notification;
 use App\Models\Question;
 use App\Models\QuestionVote;
-use App\Models\Notification; 
-use App\Events\NotificationSend;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -67,17 +67,17 @@ class VoteController extends Controller
         }
 
         // Check if user is trying to vote on their own content
-        if ($model->$authorKey === $userId) {
+        if ($userId === $model->$authorKey) {
             return response()->json(['error' => $errorMessage], 403);
         }
 
         // Check if user has enough reputation to downvote
         $user = Auth::user();
-        if (!$request->is_positive && $user->reputation < 50) {
+        if (! $request->is_positive && $user->reputation < 50) {
             return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
         }
-        
-        $NotifyReceiver=false;
+
+        $NotifyReceiver = false;
 
         try {
             DB::beginTransaction();
@@ -88,14 +88,15 @@ class VoteController extends Controller
 
             if ($existingVote) {
                 // If clicking the same vote type, remove the vote
-                if ((bool)$existingVote->is_positive === (bool)$request->is_positive) {
+                if ((bool) $existingVote->is_positive === (bool) $request->is_positive) {
                     $voteClass::where('user_id', $userId)
                         ->where($foreignKey, $id)
                         ->delete();
                 } else {
                     // If clicking opposite vote type, check reputation for downvote
-                    if (!$request->is_positive && $user->reputation < 50) {
+                    if (! $request->is_positive && $user->reputation < 50) {
                         DB::rollBack();
+
                         return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
                     }
                     // Update the vote
@@ -111,18 +112,18 @@ class VoteController extends Controller
                     'is_positive' => $request->is_positive,
                 ]);
             }
-            
+
             if ($request->is_positive) {
-                    $NotifyReceiver = true;
+                $NotifyReceiver = true;
             }
 
             DB::commit();
 
             if ($NotifyReceiver) {
-                
-                $link = $type === 'question' 
-                    ? route('questions.show', $id) 
-                    : route('questions.show', $model->question_id) . '#answer-' . $id;
+
+                $link = $type === 'question'
+                    ? route('questions.show', $id)
+                    : route('questions.show', $model->question_id).'#answer-'.$id;
 
                 $existingNotif = Notification::where('user_id', $model->$authorKey)
                     ->where('link', $link)
@@ -133,17 +134,17 @@ class VoteController extends Controller
                 if ($existingNotif) {
                     $existingNotif->update(['created_at' => now()]);
                 } else {
-                $notification = Notification::create([
-                    'user_id' => $model->$authorKey,
-                    'content' => "Your $type received an upvote.",
-                    'type' => 'Vote Received',
-                    'link' => $link,
-                    'is_read' => false,
-                    'created_at' => now(),
-                ]);
+                    $notification = Notification::create([
+                        'user_id' => $model->$authorKey,
+                        'content' => "Your $type received an upvote.",
+                        'type' => 'Vote Received',
+                        'link' => $link,
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
 
-                // Trigger Real-time Event
-                event(new NotificationSend($notification));
+                    // Trigger Real-time Event
+                    event(new NotificationSend($notification));
                 }
             }
 
@@ -161,6 +162,7 @@ class VoteController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

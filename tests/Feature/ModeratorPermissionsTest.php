@@ -13,7 +13,7 @@ class ModeratorPermissionsTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'Admin']);
         $question = Question::factory()->create(['author_id' => $admin->id]);
-        
+
         Report::create([
             'reporter_id' => User::factory()->create()->id,
             'reported_user_id' => $admin->id,
@@ -39,7 +39,7 @@ class ModeratorPermissionsTest extends TestCase
     {
         $moderator = User::factory()->create(['role' => 'Moderator']);
         $question = Question::factory()->create(['author_id' => $moderator->id]);
-        
+
         Report::create([
             'reporter_id' => User::factory()->create()->id,
             'reported_user_id' => $moderator->id,
@@ -55,7 +55,7 @@ class ModeratorPermissionsTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHas('error', 'You cannot moderate your own content.');
-        
+
         // Status should NOT change
         $this->assertDatabaseHas('report', [
             'question_id' => $question->id,
@@ -68,7 +68,7 @@ class ModeratorPermissionsTest extends TestCase
         $moderator = User::factory()->create(['role' => 'Moderator']);
         $otherUser = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $otherUser->id]);
-        
+
         Report::create([
             'reporter_id' => User::factory()->create()->id,
             'reported_user_id' => $otherUser->id,

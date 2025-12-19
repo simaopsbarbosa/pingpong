@@ -38,7 +38,7 @@ class NotificationController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Notification marked as read'
+                'message' => 'Notification marked as read',
             ]);
         }
 
@@ -50,7 +50,7 @@ class NotificationController extends Controller
         $notification = Notification::findOrFail($id);
 
         if ($notification->user_id !== Auth::id()) {
-             if ($request->wantsJson()) {
+            if ($request->wantsJson()) {
                 return response()->json(['message' => 'Unauthorized'], 403);
             }
             abort(403);
@@ -58,18 +58,18 @@ class NotificationController extends Controller
 
         // for testing uncomment this line for a quicker snooze
         // $minutes = 1;
-        
+
         $minutes = $request->input('minutes', 60);
 
         $notification->update([
             'snoozed_until' => now()->addMinutes($minutes),
-            'is_read' => false 
+            'is_read' => false,
         ]);
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Notification snoozed for 1 hour'
+                'message' => 'Notification snoozed for 1 hour',
             ]);
         }
 

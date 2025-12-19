@@ -2,12 +2,12 @@
 
 namespace App\Notifications;
 
+use App\Models\Question;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Models\Question;
-use App\Models\User;
 use Illuminate\Support\Str;
 
 class AnswerPosted extends Notification implements ShouldQueue
@@ -15,7 +15,9 @@ class AnswerPosted extends Notification implements ShouldQueue
     use Queueable;
 
     protected $question;
+
     protected $responder;
+
     protected $answerId;
 
     /**
@@ -42,11 +44,11 @@ class AnswerPosted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New Answer: ' . Str::limit($this->question->title, 30))
-            ->greeting('Hello ' . $notifiable->display_name . '!')
-            ->line($this->responder->display_name . ' has posted an answer to your question:')
-            ->line('"' . Str::limit($this->question->title, 100) . '"')
-            ->action('View Answer', route('questions.show', $this->question->id) . '#answer-' . $this->answerId)
+            ->subject('New Answer: '.Str::limit($this->question->title, 30))
+            ->greeting('Hello '.$notifiable->display_name.'!')
+            ->line($this->responder->display_name.' has posted an answer to your question:')
+            ->line('"'.Str::limit($this->question->title, 100).'"')
+            ->action('View Answer', route('questions.show', $this->question->id).'#answer-'.$this->answerId)
             ->line('Thank you for using PingPong!');
     }
 }

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSend;
 use App\Models\Answer;
 use App\Models\Comment;
-use App\Models\Question;
 use App\Models\Notification;
-use App\Events\NotificationSend;
+use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -26,7 +26,6 @@ class CommentController extends Controller
 
         $body = $this->validateAndSanitize($request);
 
-
         $comment = new Comment;
         $comment->body = $body;
         $comment->author_id = Auth::id();
@@ -44,9 +43,9 @@ class CommentController extends Controller
         if ($owner && $owner->id !== Auth::id()) {
             $notification = Notification::create([
                 'user_id' => $owner->id,
-                'content' => Auth::user()->display_name . ' commented on your question: "' . Str::limit($question->title, 30) . '"',
+                'content' => Auth::user()->display_name.' commented on your question: "'.Str::limit($question->title, 30).'"',
                 'type' => 'General',
-                'link' => route('questions.show', $question->id) . '#comment-' . $comment->id,
+                'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
                 'is_read' => false,
                 'created_at' => now(),
             ]);
@@ -57,10 +56,11 @@ class CommentController extends Controller
         if ($request->wantsJson()) {
 
             $html = view('partials.comment-item', ['comment' => $comment])->render();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Comment added successfully.',
-                'html' => $html
+                'html' => $html,
             ]);
         }
 
@@ -78,7 +78,6 @@ class CommentController extends Controller
         Gate::authorize('create', Comment::class);
 
         $body = $this->validateAndSanitize($request);
-
 
         $comment = new Comment;
         $comment->body = $body;
@@ -98,9 +97,9 @@ class CommentController extends Controller
             $question = $answer->question;
             $notification = Notification::create([
                 'user_id' => $owner->id,
-                'content' => Auth::user()->display_name . ' commented on your answer to: "' . Str::limit($question->title, 30) . '"',
+                'content' => Auth::user()->display_name.' commented on your answer to: "'.Str::limit($question->title, 30).'"',
                 'type' => 'General',
-                'link' => route('questions.show', $question->id) . '#comment-' . $comment->id,
+                'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
                 'is_read' => false,
                 'created_at' => now(),
             ]);
@@ -111,10 +110,11 @@ class CommentController extends Controller
         if ($request->wantsJson()) {
 
             $html = view('partials.comment-item', ['comment' => $comment])->render();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Comment added successfully.',
-                'html' => $html
+                'html' => $html,
             ]);
         }
 
@@ -148,7 +148,7 @@ class CommentController extends Controller
                 'success' => true,
                 'message' => 'Comment updated successfully!',
                 'body' => nl2br(e($comment->body)),
-                'edited_at_html' => 'Edited ' . $comment->edited_at->diffForHumans()
+                'edited_at_html' => 'Edited '.$comment->edited_at->diffForHumans(),
             ]);
         }
 
@@ -166,7 +166,7 @@ class CommentController extends Controller
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Comment deleted.'
+                'message' => 'Comment deleted.',
             ]);
         }
 

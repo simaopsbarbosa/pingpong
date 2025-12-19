@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 // Import Eloquent relationship classes.
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
-
-use App\Notifications\ResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -153,7 +152,7 @@ class User extends Authenticatable
 
         return $activeSuspension;
     }
-    
+
     /**
      * Relationship: User has many notifications.
      */

@@ -17,21 +17,21 @@ class NotificationTest extends TestCase
     {
         $author = User::factory()->create();
         $responder = User::factory()->create();
-        
+
         $question = Question::factory()->create([
             'author_id' => $author->id,
-            'title' => 'Test Question'
+            'title' => 'Test Question',
         ]);
 
         $this->actingAs($responder)
-             ->post(route('answers.store', $question->id), [
-                 'body' => 'This is a helpful answer.'
-             ]);
+            ->post(route('answers.store', $question->id), [
+                'body' => 'This is a helpful answer.',
+            ]);
 
         $this->assertDatabaseHas('notification', [
             'user_id' => $author->id,
             'type' => 'Answer Posted',
-            'is_read' => false
+            'is_read' => false,
         ]);
     }
 
@@ -39,22 +39,22 @@ class NotificationTest extends TestCase
     {
         $author = User::factory()->create();
         $voter = User::factory()->create();
-        
+
         $question = Question::factory()->create();
         $answer = Answer::factory()->create([
             'author_id' => $author->id,
-            'question_id' => $question->id
+            'question_id' => $question->id,
         ]);
 
         $this->actingAs($voter)
-             ->postJson(route('answers.vote', $answer->id), [
-                 'is_positive' => true
-             ]);
+            ->postJson(route('answers.vote', $answer->id), [
+                'is_positive' => true,
+            ]);
 
         $this->assertDatabaseHas('notification', [
             'user_id' => $author->id,
             'type' => 'Vote Received',
-            'is_read' => false
+            'is_read' => false,
         ]);
     }
 
@@ -62,54 +62,54 @@ class NotificationTest extends TestCase
     {
         $author = User::factory()->create();
         $voter = User::factory()->create();
-        
+
         $question = Question::factory()->create();
         $answer = Answer::factory()->create([
             'author_id' => $author->id,
-            'question_id' => $question->id
+            'question_id' => $question->id,
         ]);
 
         $this->actingAs($voter)
-             ->postJson(route('answers.vote', $answer->id), [
-                 'is_positive' => false
-             ]);
+            ->postJson(route('answers.vote', $answer->id), [
+                'is_positive' => false,
+            ]);
 
         $this->assertDatabaseMissing('notification', [
             'user_id' => $author->id,
-            'type' => 'Vote Received'
+            'type' => 'Vote Received',
         ]);
     }
 
     public function test_user_can_mark_notification_as_read()
     {
         $user = User::factory()->create();
-        
+
         $notification = Notification::factory()->for($user)->create();
 
         $response = $this->actingAs($user)
-                         ->post(route('notifications.markRead', $notification->id));
+            ->post(route('notifications.markRead', $notification->id));
 
         $this->assertDatabaseHas('notification', [
             'id' => $notification->id,
-            'is_read' => true
+            'is_read' => true,
         ]);
-        
+
         $response->assertRedirect();
     }
 
     public function test_user_can_snooze_notification()
     {
         $user = User::factory()->create();
-        
+
         $notification = Notification::factory()->for($user)->create();
 
         $this->actingAs($user)
-             ->post(route('notifications.snooze', $notification->id), [
-                 'minutes' => 60
-             ]);
+            ->post(route('notifications.snooze', $notification->id), [
+                'minutes' => 60,
+            ]);
 
         $freshNotif = $notification->fresh();
-        
+
         $this->assertNotNull($freshNotif->snoozed_until);
         $this->assertTrue($freshNotif->snoozed_until->gt(now()));
     }
@@ -118,17 +118,17 @@ class NotificationTest extends TestCase
     {
         $user = User::factory()->create();
         $attacker = User::factory()->create();
-        
+
         $notification = Notification::factory()->for($user)->create();
 
         $response = $this->actingAs($attacker)
-                         ->post(route('notifications.markRead', $notification->id));
+            ->post(route('notifications.markRead', $notification->id));
 
         $response->assertStatus(403);
-        
+
         $this->assertDatabaseHas('notification', [
             'id' => $notification->id,
-            'is_read' => false
+            'is_read' => false,
         ]);
     }
 }

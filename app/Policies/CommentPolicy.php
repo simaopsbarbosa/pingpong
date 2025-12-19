@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Models\Comment;
 use App\Models\User;
-    
+
 class CommentPolicy
 {
     /**
@@ -30,5 +30,4 @@ class CommentPolicy
     {
         return $user->id === $comment->author_id || $user->canModerate();
     }
-
 }

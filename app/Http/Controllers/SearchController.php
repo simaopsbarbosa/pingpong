@@ -26,7 +26,7 @@ class SearchController extends Controller
         $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
-        if (!is_array($tagIds)) {
+        if (! is_array($tagIds)) {
             $tagIds = $tagIds ? explode(',', $tagIds) : [];
         }
 
@@ -61,7 +61,7 @@ class SearchController extends Controller
         $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
-        if (!is_array($tagIds)) {
+        if (! is_array($tagIds)) {
             $tagIds = $tagIds ? explode(',', $tagIds) : [];
         }
 

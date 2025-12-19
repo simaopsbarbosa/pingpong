@@ -63,6 +63,7 @@ class Answer extends Model
     {
         $upvotes = $this->votes()->where('is_positive', true)->count();
         $downvotes = $this->votes()->where('is_positive', false)->count();
+
         return $upvotes - $downvotes;
     }
 

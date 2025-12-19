@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Comment;
-use App\Models\User;
 use App\Models\Question;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CommentFactory extends Factory
@@ -12,7 +12,7 @@ class CommentFactory extends Factory
     protected $model = Comment::class;
 
     public function definition()
-    {   
+    {
         $createdAt = now()->subSeconds(rand(1, 86400)); // 1 second to 1 day ago
 
         return [

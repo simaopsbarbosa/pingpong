@@ -91,6 +91,7 @@ class ModeratorController extends Controller
 
         if ($activeSuspension) {
             $activeSuspension->delete();
+
             return redirect()->back()->with('success', 'User has been unsuspended successfully.');
         }
 
