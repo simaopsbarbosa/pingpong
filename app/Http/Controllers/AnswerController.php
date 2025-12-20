@@ -86,12 +86,12 @@ class AnswerController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Answer posted successfully!',
+                'message' => 'Answer posted successfully',
                 'html' => $html,
             ]);
         }
 
-        return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully!');
+        return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully');
     }
 
     public function update(Request $request, $id)
@@ -110,13 +110,13 @@ class AnswerController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer updated successfully!',
+                'message' => 'Answer updated successfully',
                 'body' => $answer->body,
                 'edited_at' => $answer->edited_at->format('F j, Y, g:i a'),
             ]);
         }
 
-        return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully!');
+        return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully');
     }
 
     public function destroy($id)
@@ -130,11 +130,11 @@ class AnswerController extends Controller
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer deleted successfully.',
+                'message' => 'Answer deleted successfully',
             ]);
         }
 
-        return back()->with('success', 'Answer deleted successfully.');
+        return back()->with('success', 'Answer deleted successfully');
     }
 
     public function myAnswers()
@@ -160,11 +160,11 @@ class AnswerController extends Controller
         // If this answer is already accepted, unaccept it
         if ($question->accepted_answer_id === $answer->id) {
             $question->accepted_answer_id = null;
-            $message = 'Answer unmarked as accepted.';
+            $message = 'Answer unmarked as accepted';
         } else {
             // Otherwise, accept this answer
             $question->accepted_answer_id = $answer->id;
-            $message = 'Answer marked as accepted!';
+            $message = 'Answer marked as accepted';
         }
 
         $question->save();

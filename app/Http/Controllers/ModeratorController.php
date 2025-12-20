@@ -90,7 +90,7 @@ class ModeratorController extends Controller
             'created_at' => now(),
         ]);
 
-        return redirect()->back()->with('success', 'User warned successfully.');
+        return redirect()->back()->with('success', 'User warned successfully');
     }
 
     public function suspendUser(Request $request, $userId)
@@ -115,7 +115,7 @@ class ModeratorController extends Controller
             'duration' => $request->input('duration'),
         ]);
 
-        return redirect()->back()->with('success', 'User suspended successfully.');
+        return redirect()->back()->with('success', 'User suspended successfully');
     }
 
     public function unsuspendUser(Request $request, $userId)
@@ -134,7 +134,7 @@ class ModeratorController extends Controller
         if ($activeSuspension) {
             $activeSuspension->delete();
 
-            return redirect()->back()->with('success', 'User has been unsuspended successfully.');
+            return redirect()->back()->with('success', 'User has been unsuspended successfully');
         }
 
         return redirect()->back()->with('error', 'User is not currently suspended.');

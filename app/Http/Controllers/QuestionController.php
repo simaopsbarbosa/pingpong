@@ -197,7 +197,7 @@ class QuestionController extends Controller
             }
         });
 
-        return redirect()->route('home')->with('success', 'Question posted successfully!');
+        return redirect()->route('home')->with('success', 'Question posted successfully');
     }
 
     /**
@@ -286,7 +286,7 @@ class QuestionController extends Controller
             }
         });
 
-        return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully!');
+        return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully');
     }
 
     /**
@@ -306,12 +306,12 @@ class QuestionController extends Controller
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Question deleted successfully.',
+                'message' => 'Question deleted successfully',
                 'redirect' => route('home'),
             ]);
         }
 
-        return redirect()->route('home')->with('success', 'Question deleted successfully.');
+        return redirect()->route('home')->with('success', 'Question deleted successfully');
     }
 
     /*

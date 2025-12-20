@@ -1,18 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Helper to show toast/notification messages
-    function showMessage(message, type = 'success') {
-        const toast = document.createElement('div');
-        toast.className = `fixed top-20 left-1/2 -translate-x-1/2 px-6 py-3 shadow-lg text-white z-50 ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500 max-w-md text-center`;
-        toast.textContent = message;
-        document.body.appendChild(toast);
-        setTimeout(() => {
-            toast.style.opacity = '0';
-            setTimeout(() => toast.remove(), 500);
-        }, 3000);
-    }
-
     // Helper to handle fetch responses and 401s
+
     async function handleFetchResponse(response) {
         if (response.status === 401 || response.status === 419) {
             window.location.href = '/login';
@@ -44,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     // Update button state
                     if (data.following) {
                         button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5";
@@ -70,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -99,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     // Update button state
                     if (data.following) {
                         button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors";
@@ -111,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -141,11 +130,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    window.location.href = data.redirect;
+                    showToast(data.message); // Show the success message
+                    setTimeout(() => {
+                        window.location.href = data.redirect; // Then redirect after a short delay
+                    }, 500); // Adjust delay as needed
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             }
         });
     });
@@ -176,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     textarea.value = '';
                     // Append new answer
                     const answersList = document.getElementById('answers-list');
@@ -190,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -226,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         // Update the display div
                         const displayDiv = document.getElementById('answer-display' + answerId);
                         const proseDiv = displayDiv.querySelector('.prose');
@@ -252,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 } finally {
                     button.disabled = false;
                 }
@@ -285,12 +277,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         container.remove();
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 }
             });
         });
@@ -317,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const data = await handleFetchResponse(response);
                 if (data && data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     textarea.value = ''; 
                     
                     const containerDiv = form.closest('.mt-6');
@@ -339,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) { 
                 console.error('Error:', error);
-                showMessage('Error posting comment', 'error'); 
+                showToast('Error posting comment', 'error'); 
             } finally { 
                 button.disabled = false; 
             }
@@ -373,7 +365,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const data = await handleFetchResponse(response);
                     if (data && data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         // Update the display div
                         const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
                         if(textContainer) textContainer.innerHTML = data.body;
@@ -389,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 } catch (error) { 
                     console.error('Error:', error);
-                    showMessage('Error updating comment', 'error'); 
+                    showToast('Error updating comment', 'error'); 
                 } finally {
                     button.disabled = false;
                 }
@@ -418,12 +410,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const data = await handleFetchResponse(response);
                     if (data && data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         if (listItem) listItem.remove();
                     }
                 } catch (error) { 
                     console.error('Error:', error);
-                    showMessage('Error deleting comment', 'error'); 
+                    showToast('Error deleting comment', 'error'); 
                 }
             });
         });
@@ -479,7 +471,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.error) {
-                        showMessage(data.error, 'error');
+                        showToast(data.error, 'error');
                         return;
                     }
 
@@ -560,7 +552,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 }
             });
         });
@@ -589,7 +581,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!data) return;
 
             if (data.success) {
-                showMessage(data.message);
+                showToast(data.message);
 
                 // Remove accepted state from all answers
                 document.querySelectorAll('.accept-answer-btn').forEach(btn => {
@@ -678,7 +670,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } catch (error) {
             console.error('Error:', error);
-            showMessage('An error occurred', 'error');
+            showToast('An error occurred', 'error');
         }
     });
 });

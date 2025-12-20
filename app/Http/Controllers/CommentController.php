@@ -59,12 +59,12 @@ class CommentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Comment added successfully.',
+                'message' => 'Comment added successfully',
                 'html' => $html,
             ]);
         }
 
-        return back()->with('success', 'Comment added successfully.');
+        return back()->with('success', 'Comment added successfully');
     }
 
     public function storeAnswerComment(Request $request, Answer $answer)
@@ -113,12 +113,12 @@ class CommentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Comment added successfully.',
+                'message' => 'Comment added successfully',
                 'html' => $html,
             ]);
         }
 
-        return back()->with('success', 'Comment added successfully.');
+        return back()->with('success', 'Comment added successfully');
     }
 
     private function validateAndSanitize(Request $request): string
@@ -146,13 +146,13 @@ class CommentController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Comment updated successfully!',
+                'message' => 'Comment updated successfully',
                 'body' => nl2br(e($comment->body)),
                 'edited_at_html' => 'Edited '.$comment->edited_at->diffForHumans(),
             ]);
         }
 
-        return back()->with('success', 'Comment updated successfully!');
+        return back()->with('success', 'Comment updated successfully');
     }
 
     public function destroy($id)
@@ -170,6 +170,6 @@ class CommentController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Comment deleted successfully.');
+        return back()->with('success', 'Comment deleted successfully');
     }
 }

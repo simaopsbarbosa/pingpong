@@ -53,6 +53,6 @@ class ReportController extends Controller
             'status' => 'Pending',
         ]);
 
-        return back()->with('success', 'Report submitted successfully.');
+        return back()->with('success', 'Report submitted successfully');
     }
 }

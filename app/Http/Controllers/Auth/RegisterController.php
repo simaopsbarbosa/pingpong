@@ -58,6 +58,6 @@ class RegisterController extends Controller
 
         // Redirect to home page with a success message.
         return redirect()->route('home')
-            ->withSuccess('You have successfully registered & logged in!');
+            ->withSuccess('You have successfully registered & logged in');
     }
 }

@@ -18,7 +18,7 @@ class ModeratorWarningTest extends TestCase
             ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('success', 'User warned successfully.');
+        $response->assertSessionHas('success', 'User warned successfully');
 
         $this->assertDatabaseHas('warnings', [
             'user_id' => $userToWarn->id,

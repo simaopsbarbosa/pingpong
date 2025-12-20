@@ -314,19 +314,19 @@
         <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
             <div class="max-w-7xl mx-auto w-full">
                 @if (session('success'))
-                    <x-alert type="success" :message="session('success')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('success')), 'success'));</script>
                 @endif
 
                 @if (session('error'))
-                    <x-alert type="error" :message="session('error')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('error')), 'error'));</script>
                 @endif
 
                 @if (session('warning'))
-                    <x-alert type="warning" :message="session('warning')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('warning')), 'warning'));</script>
                 @endif
 
                 @if (session('info'))
-                    <x-alert type="info" :message="session('info')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('info')), 'info'));</script>
                 @endif
 
                 @yield('content')

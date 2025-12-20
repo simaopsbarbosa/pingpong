@@ -1,6 +1,8 @@
 import "./bootstrap";
 import "./ajax";
+import "./toast";
 import "./modal";
+
 import "./notifications";
 import "./answers";
 import "./comments";

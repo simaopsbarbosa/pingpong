@@ -84,7 +84,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $user)
-            ->with('success', "User '{$user->username}' created successfully.");
+            ->with('success', "User '{$user->username}' created successfully");
     }
 
     /**
@@ -163,7 +163,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $user)
-            ->with('success', "User '{$user->username}' updated successfully.");
+            ->with('success', "User '{$user->username}' updated successfully");
     }
 
     /**

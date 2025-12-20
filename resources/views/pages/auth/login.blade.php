@@ -59,10 +59,9 @@
                         </div>
                     </div>
 
-                    @if (session('status'))
-                        <x-alert type="success" :message="session('status')" />
-                    @endif
-                </form>
+                                    @if (session('status'))
+                                        <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('status')), 'success'));</script>
+                                    @endif                </form>
             </x-card>
 
             <div class="relative my-6">

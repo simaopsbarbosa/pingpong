@@ -12,7 +12,7 @@
                 </div>
 
                 @if (session('status'))
-                    <x-alert type="success" :message="session('status')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('status')), 'success'));</script>
                 @endif
 
                 <form method="POST" action="{{ route('password.email') }}" class="space-y-6">
