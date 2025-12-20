@@ -229,9 +229,6 @@ CREATE INDEX ON "question_tag" ("tag_id");
 -- IDX03: For US27/US111 (View My Answers / View Public User Profiles)
 CREATE INDEX ON "answer" ("author_id");
 
--- IDX04: For reputation history queries
-CREATE INDEX ON "reputation_history" ("user_id", "created_at" DESC);
-
 -----------------------------------------
 -- Full-Text Search Setup (A6)
 -----------------------------------------
