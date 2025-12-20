@@ -204,14 +204,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Relationship: Reputation history entries for this user.
-     */
-    public function reputationHistory(): HasMany
-    {
-        return $this->hasMany(ReputationHistory::class, 'user_id');
-    }
-
-    /**
      * Get recent questions followed by the user.
      *
      * @return \Illuminate\Database\Eloquent\Collection

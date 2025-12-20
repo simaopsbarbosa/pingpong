@@ -124,34 +124,6 @@ class ProfileController extends Controller
     }
 
     /**
-     * Show reputation history for a user.
-     *
-     * @param  int  $id
-     * @return \Illuminate\View\View
-     */
-    public function showReputation($id)
-    {
-        $user = User::findOrFail($id);
-
-        // Get all reputation history for chart (not paginated)
-        $allHistory = $user->reputationHistory()
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-        // Get paginated history for the timeline (5 per page)
-        $history = $user->reputationHistory()
-            ->with(['question', 'answer.question'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(5);
-
-        return view('pages.reputation-history', [
-            'user' => $user,
-            'history' => $history,
-            'allHistory' => $allHistory,
-        ]);
-    }
-
-    /**
      * Delete the user's account.
      *
      * @return \Illuminate\Http\RedirectResponse
