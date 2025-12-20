@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class Tag extends Model
 {
@@ -35,18 +34,21 @@ class Tag extends Model
     }
 
     /**
+     * Relationship: Tag has many synonyms.
+     */
+    public function synonyms()
+    {
+        return $this->hasMany(TagSynonym::class);
+    }
+
+    /**
      * Get all synonyms for this tag.
-     * Synonyms are stored in the tag_synonym table.
      *
      * @return \Illuminate\Support\Collection
      */
     public function getSynonyms()
     {
-        return DB::table('tag_synonym')
-            ->where('tag_id', $this->id)
-            ->select('name')
-            ->get()
-            ->pluck('name');
+        return $this->synonyms()->pluck('name');
     }
 
     /**
@@ -71,9 +73,7 @@ class Tag extends Model
         }
 
         // Check if synonym already exists for this or another tag
-        $existingSynonym = DB::table('tag_synonym')
-            ->where('name', $synonym)
-            ->first();
+        $existingSynonym = TagSynonym::where('name', $synonym)->first();
 
         if ($existingSynonym) {
             if ($existingSynonym->tag_id === $this->id) {
@@ -84,11 +84,8 @@ class Tag extends Model
             }
         }
 
-        // Insert the synonym
-        DB::table('tag_synonym')->insert([
-            'tag_id' => $this->id,
-            'name' => $synonym,
-        ]);
+        // Create the synonym using Eloquent
+        $this->synonyms()->create(['name' => $synonym]);
     }
 
     /**
@@ -101,8 +98,7 @@ class Tag extends Model
     {
         $synonym = strtolower(trim($synonym));
 
-        $deleted = DB::table('tag_synonym')
-            ->where('tag_id', $this->id)
+        $deleted = $this->synonyms()
             ->where('name', $synonym)
             ->delete();
 
@@ -122,8 +118,6 @@ class Tag extends Model
      */
     public function getSynonymsCount(): int
     {
-        return DB::table('tag_synonym')
-            ->where('tag_id', $this->id)
-            ->count();
+        return $this->synonyms()->count();
     }
 }

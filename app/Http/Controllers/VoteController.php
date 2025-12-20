@@ -11,7 +11,7 @@ use App\Models\QuestionVote;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+
 use Illuminate\Support\Facades\Gate;
 
 class VoteController extends Controller
@@ -80,117 +80,105 @@ class VoteController extends Controller
 
         $NotifyReceiver = false;
 
-        try {
-            DB::beginTransaction();
+        $existingVote = $voteClass::where('user_id', $userId)
+            ->where($foreignKey, $id)
+            ->first();
 
-            $existingVote = $voteClass::where('user_id', $userId)
-                ->where($foreignKey, $id)
-                ->first();
+        // Define reputation points based on content type
+        $upvotePoints = $type === 'question' ? 5 : 10;
+        $downvotePoints = 2;
 
-            // Define reputation points based on content type
-            $upvotePoints = $type === 'question' ? 5 : 10;
-            $downvotePoints = 2;
+        // Get the content author
+        $author = $model->author;
 
-            // Get the content author
-            $author = $model->author;
+        if ($existingVote) {
+            // If clicking the same vote type, remove the vote
+            if ((bool) $existingVote->is_positive === (bool) $request->is_positive) {
+                $voteClass::where('user_id', $userId)
+                    ->where($foreignKey, $id)
+                    ->delete();
 
-            if ($existingVote) {
-                // If clicking the same vote type, remove the vote
-                if ((bool) $existingVote->is_positive === (bool) $request->is_positive) {
-                    $voteClass::where('user_id', $userId)
-                        ->where($foreignKey, $id)
-                        ->delete();
-
-                    // Reverse reputation change when vote is removed
-                    if ($existingVote->is_positive) {
-                        $author->removeReputation($upvotePoints);
-                    } else {
-                        $author->addReputation($downvotePoints);
-                    }
+                // Reverse reputation change when vote is removed
+                if ($existingVote->is_positive) {
+                    $author->removeReputation($upvotePoints);
                 } else {
-                    // Update the vote (downvote permission already checked by policy)
-                    $voteClass::where('user_id', $userId)
-                        ->where($foreignKey, $id)
-                        ->update(['is_positive' => $request->is_positive]);
-
-                    // Update reputation: remove old vote's effect, add new vote's effect
-                    if ($existingVote->is_positive) {
-                        // Was upvote, now downvote
-                        $author->removeReputation($upvotePoints);
-                        $author->removeReputation($downvotePoints);
-                    } else {
-                        // Was downvote, now upvote
-                        $author->addReputation($downvotePoints);
-                        $author->addReputation($upvotePoints);
-                    }
+                    $author->addReputation($downvotePoints);
                 }
             } else {
-                // Create new vote
-                $voteClass::create([
-                    'user_id' => $userId,
-                    $foreignKey => $id,
-                    'is_positive' => $request->is_positive,
-                ]);
+                // Update the vote (downvote permission already checked by policy)
+                $voteClass::where('user_id', $userId)
+                    ->where($foreignKey, $id)
+                    ->update(['is_positive' => $request->is_positive]);
 
-                // Add reputation for new vote
-                if ($request->is_positive) {
-                    $author->addReputation($upvotePoints);
-                } else {
+                // Update reputation: remove old vote's effect, add new vote's effect
+                if ($existingVote->is_positive) {
+                    // Was upvote, now downvote
+                    $author->removeReputation($upvotePoints);
                     $author->removeReputation($downvotePoints);
-                }
-            }
-
-            if ($request->is_positive) {
-                $NotifyReceiver = true;
-            }
-
-            DB::commit();
-
-            if ($NotifyReceiver) {
-
-                $link = $type === 'question'
-                    ? route('questions.show', $id)
-                    : route('questions.show', $model->question_id).'#answer-'.$id;
-
-                $existingNotif = Notification::where('user_id', $model->author_id)
-                    ->where('link', $link)
-                    ->where('type', 'Vote Received')
-                    ->where('is_read', false)
-                    ->first();
-
-                if ($existingNotif) {
-                    $existingNotif->update(['created_at' => now()]);
                 } else {
-                    $notification = Notification::create([
-                        'user_id' => $model->author_id,
-                        'content' => "Your $type received an upvote.",
-                        'type' => 'Vote Received',
-                        'link' => $link,
-                        'is_read' => false,
-                        'created_at' => now(),
-                    ]);
-
-                    // Trigger Real-time Event
-                    event(new NotificationSend($notification));
+                    // Was downvote, now upvote
+                    $author->addReputation($downvotePoints);
+                    $author->addReputation($upvotePoints);
                 }
             }
-
-            // Calculate new vote score and total votes
-            $freshModel = $model->fresh();
-            $voteScore = $freshModel->vote_score;
-            $totalVotes = $freshModel->total_votes;
-
-            return response()->json([
-                'success' => true,
-                'vote_score' => $voteScore,
-                'total_votes' => $totalVotes,
-                'user_vote' => $freshModel->userVote($userId),
+        } else {
+            // Create new vote
+            $voteClass::create([
+                'user_id' => $userId,
+                $foreignKey => $id,
+                'is_positive' => $request->is_positive,
             ]);
 
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return response()->json(['error' => $e->getMessage()], 500);
+            // Add reputation for new vote
+            if ($request->is_positive) {
+                $author->addReputation($upvotePoints);
+            } else {
+                $author->removeReputation($downvotePoints);
+            }
         }
+
+        if ($request->is_positive) {
+            $NotifyReceiver = true;
+        }
+
+        if ($NotifyReceiver) {
+            $link = $type === 'question'
+                ? route('questions.show', $id)
+                : route('questions.show', $model->question_id).'#answer-'.$id;
+
+            $existingNotif = Notification::where('user_id', $model->author_id)
+                ->where('link', $link)
+                ->where('type', 'Vote Received')
+                ->where('is_read', false)
+                ->first();
+
+            if ($existingNotif) {
+                $existingNotif->update(['created_at' => now()]);
+            } else {
+                $notification = Notification::create([
+                    'user_id' => $model->author_id,
+                    'content' => "Your $type received an upvote.",
+                    'type' => 'Vote Received',
+                    'link' => $link,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                // Trigger Real-time Event
+                event(new NotificationSend($notification));
+            }
+        }
+
+        // Calculate new vote score and total votes
+        $freshModel = $model->fresh();
+        $voteScore = $freshModel->vote_score;
+        $totalVotes = $freshModel->total_votes;
+
+        return response()->json([
+            'success' => true,
+            'vote_score' => $voteScore,
+            'total_votes' => $totalVotes,
+            'user_vote' => $freshModel->userVote($userId),
+        ]);
     }
 }

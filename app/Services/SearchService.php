@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Answer;
 use App\Models\Question;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class SearchService
@@ -161,11 +160,11 @@ class SearchService
             }
 
             // Add vote score calculation (addSelect to avoid overriding existing columns)
-            $ftsQuestionsQuery->addSelect([
-                DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
-                       FROM question_vote 
-                       WHERE question_vote.question_id = question.id) as vote_score'),
-            ]);
+            $ftsQuestionsQuery->selectRaw('
+                (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
+                FROM question_vote 
+                WHERE question_vote.question_id = question.id) as vote_score
+            ');
 
             $ftsQuestions = $ftsQuestionsQuery->limit($limit)->get();
 
@@ -221,11 +220,11 @@ class SearchService
             }
 
             // Add vote score for answers (addSelect to avoid overriding existing columns)
-            $ftsAnswersQuery->addSelect([
-                DB::raw('(SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
-                       FROM answer_vote 
-                       WHERE answer_vote.answer_id = answer.id) as vote_score'),
-            ]);
+            $ftsAnswersQuery->selectRaw('
+                (SELECT COALESCE(SUM(CASE WHEN is_positive THEN 1 ELSE -1 END), 0) 
+                FROM answer_vote 
+                WHERE answer_vote.answer_id = answer.id) as vote_score
+            ');
 
             $ftsAnswers = $ftsAnswersQuery->limit($limit)->get();
 

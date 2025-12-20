@@ -8,7 +8,7 @@ use App\Models\Tag;
 use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -171,29 +171,25 @@ class QuestionController extends Controller
 
         $validated = $this->validateQuestion($request);
 
-        $question = DB::transaction(function () use ($validated, $request) {
-            $question = new Question;
-            $question->title = $validated['title'];
-            $question->body = $validated['body'];
-            $question->author_id = Auth::id();
-            $question->save();
+        $question = new Question;
+        $question->title = $validated['title'];
+        $question->body = $validated['body'];
+        $question->author_id = Auth::id();
+        $question->save();
 
-            if ($request->has('tags')) {
-                $question->tags()->attach($request->input('tags'));
-            }
+        if ($request->has('tags')) {
+            $question->tags()->attach($request->input('tags'));
+        }
 
-            if ($request->hasFile('attachment')) {
-                $this->storeAttachment($question, $request->file('attachment'));
-            }
+        if ($request->hasFile('attachment')) {
+            $this->storeAttachment($question, $request->file('attachment'));
+        }
 
-            // Badge logic: check after question creation
-            $user = Auth::user();
-            if ($user) {
-                app(BadgeService::class)->checkAndAwardBadges($user);
-            }
-
-            return $question;
-        });
+        // Badge logic: check after question creation
+        $user = Auth::user();
+        if ($user) {
+            app(BadgeService::class)->checkAndAwardBadges($user);
+        }
 
         return redirect()->route('questions.show', $question->id)
             ->with('success', 'Question posted successfully');
@@ -270,20 +266,18 @@ class QuestionController extends Controller
 
         $validated = $this->validateQuestion($request);
 
-        DB::transaction(function () use ($question, $validated, $request) {
-            $question->title = $validated['title'];
-            $question->body = $validated['body'];
-            $question->save();
+        $question->title = $validated['title'];
+        $question->body = $validated['body'];
+        $question->save();
 
-            // Sync tags
-            $question->tags()->sync($request->input('tags', []));
+        // Sync tags
+        $question->tags()->sync($request->input('tags', []));
 
-            // Handle attachment replacement
-            if ($request->hasFile('attachment')) {
-                $this->deleteAttachments($question);
-                $this->storeAttachment($question, $request->file('attachment'));
-            }
-        });
+        // Handle attachment replacement
+        if ($request->hasFile('attachment')) {
+            $this->deleteAttachments($question);
+            $this->storeAttachment($question, $request->file('attachment'));
+        }
 
         return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully');
     }
@@ -297,10 +291,8 @@ class QuestionController extends Controller
 
         Gate::authorize('delete', $question);
 
-        DB::transaction(function () use ($question) {
-            $this->deleteAttachments($question);
-            $question->delete();
-        });
+        $this->deleteAttachments($question);
+        $question->delete();
 
         if (request()->wantsJson()) {
             return response()->json([
