@@ -360,9 +360,9 @@ CREATE TRIGGER ts_answer_update
 -- R01: users
 -- Passwords are placeholders (e.g., '1234' hashed)
 INSERT INTO users (username, email, "password", display_name, bio, avatar_url, reputation, "role") VALUES
-('admin_user', 'admin@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('admin', 'admin@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Admin', 'Site Administrator', NULL, 9999, 'Admin'),
-('mod_user', 'mod@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('mod', 'mod@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Moderator', 'Community Moderator. Keeping things clean.', NULL, 1000, 'Moderator'),
 ('simao', 'simao@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Simão Barbosa', 'Backend dev @ FEUP. PingPong enthusiast.', NULL, 150, 'Member'),
@@ -464,11 +464,6 @@ INSERT INTO tag_synonym (tag_id, name) VALUES
 (1, 'laravel-10'),
 (2, 'postgres'),
 (2, 'pgsql');
-
--- R16: attachment
-INSERT INTO attachment (question_id, file_path) VALUES
-(1, '/uploads/attachments/csrf_error_screenshot.png'),
-(1, '/uploads/attachments/my_api_routes.txt');
 
 -- R17: reputation_history (sample data showing historical reputation changes)
 INSERT INTO reputation_history (user_id, change_amount, reputation_after, reason, question_id, created_at) 
