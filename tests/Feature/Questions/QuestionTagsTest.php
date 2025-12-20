@@ -236,7 +236,8 @@ class QuestionTagsTest extends TestCase
             'tags' => $tags->pluck('id')->toArray(),
         ]);
 
-        $response->assertRedirect(route('home'));
+        $question = Question::where('title', 'New Question with Tags')->first();
+        $response->assertRedirect(route('questions.show', $question->id));
 
         $question = Question::where('title', 'New Question with Tags')->first();
         $this->assertNotNull($question);
@@ -250,7 +251,8 @@ class QuestionTagsTest extends TestCase
             'body' => 'This is a question body.',
         ]);
 
-        $response->assertRedirect(route('home'));
+        $question = Question::where('title', 'New Question without Tags')->first();
+        $response->assertRedirect(route('questions.show', $question->id));
 
         $question = Question::where('title', 'New Question without Tags')->first();
         $this->assertNotNull($question);
