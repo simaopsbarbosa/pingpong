@@ -175,7 +175,7 @@ class QuestionController extends Controller
 
         $validated = $this->validateQuestion($request);
 
-        DB::transaction(function () use ($validated, $request) {
+        $question = DB::transaction(function () use ($validated, $request) {
             $question = new Question;
             $question->title = $validated['title'];
             $question->body = $validated['body'];
@@ -195,9 +195,12 @@ class QuestionController extends Controller
             if ($user) {
                 app(BadgeService::class)->checkAndAwardBadges($user);
             }
+
+            return $question;
         });
 
-        return redirect()->route('home')->with('success', 'Question posted successfully');
+        return redirect()->route('questions.show', $question->id)
+            ->with('success', 'Question posted successfully');
     }
 
     /**
@@ -307,11 +310,12 @@ class QuestionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Question deleted successfully',
-                'redirect' => route('home'),
+                'redirect' => route('questions.mine'),
             ]);
         }
 
-        return redirect()->route('home')->with('success', 'Question deleted successfully');
+        return redirect()->route('questions.mine')
+            ->with('success', 'Question deleted successfully');
     }
 
     /*

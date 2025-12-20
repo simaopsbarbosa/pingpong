@@ -56,8 +56,8 @@ class RegisterController extends Controller
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        // Redirect to home page with a success message.
-        return redirect()->route('home')
-            ->withSuccess('You have successfully registered & logged in');
+        // Redirect to profile page with a success message.
+        return redirect()->route('profile')
+            ->withSuccess('Welcome! Complete your profile to get started.');
     }
 }
