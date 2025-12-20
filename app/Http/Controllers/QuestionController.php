@@ -8,9 +8,7 @@ use App\Models\Tag;
 use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class QuestionController extends Controller
 {
@@ -331,11 +329,15 @@ class QuestionController extends Controller
      */
     private function storeAttachment(Question $question, $file)
     {
-        $path = $file->store('attachments', 'public');
+        $result = FileController::upload('attachment', $question->id, $file);
+
+        if (! $result['success']) {
+            return;
+        }
 
         $attachment = new Attachment;
         $attachment->question_id = $question->id;
-        $attachment->file_path = $path;
+        $attachment->file_path = $result['fileName'];
         $attachment->save();
     }
 
@@ -345,7 +347,7 @@ class QuestionController extends Controller
     private function deleteAttachments(Question $question)
     {
         foreach ($question->attachments as $attachment) {
-            Storage::disk('public')->delete($attachment->file_path);
+            FileController::delete('attachment', $attachment->file_path);
             $attachment->delete();
         }
     }

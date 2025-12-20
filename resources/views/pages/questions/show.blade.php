@@ -193,8 +193,8 @@
                                     <div
                                         class="border border-surface-highlight bg-zinc-950 p-1 group hover:border-accent/50 transition-colors">
                                         @if($isImage)
-                                            <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank">
-                                                <img src="{{ asset('storage/' . $attachment->file_path) }}" alt="Attachment"
+                                            <a href="{{ $attachment->file_url }}" target="_blank">
+                                                <img src="{{ $attachment->file_url }}" alt="Attachment"
                                                     class="w-full h-48 object-contain bg-zinc-950">
                                             </a>
                                         @else
@@ -206,7 +206,7 @@
                                                     </path>
                                                 </svg>
                                                 <div class="flex-1 truncate">
-                                                    <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank"
+                                                    <a href="{{ $attachment->file_url }}" target="_blank"
                                                         class="text-text-primary hover:text-accent font-medium text-sm transition-colors block truncate">
                                                         {{ basename($attachment->file_path) }}
                                                     </a>

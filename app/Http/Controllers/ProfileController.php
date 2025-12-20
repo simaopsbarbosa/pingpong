@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -87,14 +86,17 @@ class ProfileController extends Controller
 
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if it exists
-            if ($user->getRawOriginal('avatar_url') && Storage::disk('public')->exists($user->getRawOriginal('avatar_url'))) {
-                Storage::disk('public')->delete($user->getRawOriginal('avatar_url'));
-            }
+            $file = $request->file('avatar');
+            $result = FileController::upload('avatar', $user->id, $file);
 
-            // Store new avatar
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = $path;
+            if ($result['success']) {
+                // Delete old avatar if exists
+                $oldAvatar = $user->getRawOriginal('avatar_url');
+                if ($oldAvatar) {
+                    FileController::delete('avatar', $oldAvatar);
+                }
+                $user->avatar_url = $result['fileName'];
+            }
         }
 
         $user->save();

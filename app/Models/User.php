@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\FileController;
 use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 // Import Eloquent relationship classes.
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
@@ -90,7 +91,26 @@ class User extends Authenticatable
             return $value;
         }
 
-        return Storage::disk('public')->url($value);
+        return Storage::disk('public')->url('avatars/'.$value);
+    }
+
+    /**
+     * Get the user's profile image using FileController.
+     * Returns null if no avatar, allowing views to show initial letter.
+     */
+    public function getProfileImage(): ?string
+    {
+        $avatar = $this->getRawOriginal('avatar_url');
+
+        if (! $avatar) {
+            return null;
+        }
+
+        if (str_starts_with($avatar, 'http')) {
+            return $avatar;
+        }
+
+        return Storage::disk('public')->url('avatars/'.$avatar);
     }
 
     /**
