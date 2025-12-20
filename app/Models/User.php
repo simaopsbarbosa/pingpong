@@ -258,8 +258,7 @@ class User extends Authenticatable
     /**
      * Add reputation points to the user.
      *
-     * @param int $points Points to add (can be negative to subtract)
-     * @return void
+     * @param  int  $points  Points to add (can be negative to subtract)
      */
     public function addReputation(int $points): void
     {
@@ -270,8 +269,7 @@ class User extends Authenticatable
     /**
      * Remove reputation points from the user.
      *
-     * @param int $points Points to remove
-     * @return void
+     * @param  int  $points  Points to remove
      */
     public function removeReputation(int $points): void
     {

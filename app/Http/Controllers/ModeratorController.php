@@ -22,9 +22,7 @@ class ModeratorController extends Controller
 
     public function index(Request $request)
     {
-        if (! Auth::check() || ! Auth::user()->canModerate()) {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('viewReports');
 
         $filters = $request->only(['status', 'type']);
         $moderationCases = $this->moderationService->getModerationCases($filters);
@@ -64,9 +62,7 @@ class ModeratorController extends Controller
 
     public function warnUser(Request $request, $userId)
     {
-        if (! Auth::check() || ! Auth::user()->canModerate()) {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('warnUser');
 
         $user = \App\Models\User::findOrFail($userId);
 
@@ -96,9 +92,7 @@ class ModeratorController extends Controller
 
     public function suspendUser(Request $request, $userId)
     {
-        if (! Auth::check() || ! Auth::user()->canModerate()) {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('suspendUser');
 
         $user = \App\Models\User::findOrFail($userId);
 
@@ -137,9 +131,7 @@ class ModeratorController extends Controller
 
     public function unsuspendUser(Request $request, $userId)
     {
-        if (! Auth::check() || ! Auth::user()->canModerate()) {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('unsuspendUser');
 
         $user = \App\Models\User::findOrFail($userId);
 

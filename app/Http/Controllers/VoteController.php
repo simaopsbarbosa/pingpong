@@ -8,9 +8,11 @@ use App\Models\AnswerVote;
 use App\Models\Notification;
 use App\Models\Question;
 use App\Models\QuestionVote;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class VoteController extends Controller
 {
@@ -39,12 +41,6 @@ class VoteController extends Controller
             'is_positive' => 'required|boolean',
         ]);
 
-        $user = Auth::user();
-
-        if ($user->isBlocked()) {
-            return back()->with('error', 'Your account is blocked. You cannot vote.');
-        }
-
         $userId = Auth::id();
 
         // Get the model and vote class based on type
@@ -52,25 +48,34 @@ class VoteController extends Controller
             $model = Question::findOrFail($id);
             $voteClass = QuestionVote::class;
             $foreignKey = 'question_id';
-            $authorKey = 'author_id';
-            $errorMessage = 'You cannot vote on your own question';
         } else {
             $model = Answer::findOrFail($id);
             $voteClass = AnswerVote::class;
             $foreignKey = 'answer_id';
-            $authorKey = 'author_id';
-            $errorMessage = 'You cannot vote on your own answer';
         }
 
-        // Check if user is trying to vote on their own content
-        if ($userId === $model->$authorKey) {
-            return response()->json(['error' => $errorMessage], 403);
+        // Authorize voting on content (checks blocked status and self-vote)
+        try {
+            Gate::authorize('vote', $model);
+        } catch (AuthorizationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => $e->getMessage()], 403);
+            }
+
+            return back()->with('error', $e->getMessage());
         }
 
-        // Check if user has enough reputation to downvote
-        $user = Auth::user();
-        if (! $request->is_positive && $user->reputation < 50) {
-            return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
+        // Check downvote permission if applicable
+        if (! $request->is_positive) {
+            try {
+                Gate::authorize('downvote');
+            } catch (AuthorizationException $e) {
+                if ($request->expectsJson()) {
+                    return response()->json(['error' => $e->getMessage()], 403);
+                }
+
+                return back()->with('error', $e->getMessage());
+            }
         }
 
         $NotifyReceiver = false;
@@ -103,13 +108,7 @@ class VoteController extends Controller
                         $author->addReputation($downvotePoints);
                     }
                 } else {
-                    // If clicking opposite vote type, check reputation for downvote
-                    if (! $request->is_positive && $user->reputation < 50) {
-                        DB::rollBack();
-
-                        return response()->json(['error' => 'You need at least 50 reputation to downvote.'], 403);
-                    }
-                    // Update the vote
+                    // Update the vote (downvote permission already checked by policy)
                     $voteClass::where('user_id', $userId)
                         ->where($foreignKey, $id)
                         ->update(['is_positive' => $request->is_positive]);
@@ -153,7 +152,7 @@ class VoteController extends Controller
                     ? route('questions.show', $id)
                     : route('questions.show', $model->question_id).'#answer-'.$id;
 
-                $existingNotif = Notification::where('user_id', $model->$authorKey)
+                $existingNotif = Notification::where('user_id', $model->author_id)
                     ->where('link', $link)
                     ->where('type', 'Vote Received')
                     ->where('is_read', false)
@@ -163,7 +162,7 @@ class VoteController extends Controller
                     $existingNotif->update(['created_at' => now()]);
                 } else {
                     $notification = Notification::create([
-                        'user_id' => $model->$authorKey,
+                        'user_id' => $model->author_id,
                         'content' => "Your $type received an upvote.",
                         'type' => 'Vote Received',
                         'link' => $link,

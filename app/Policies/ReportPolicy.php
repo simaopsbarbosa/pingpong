@@ -9,6 +9,19 @@ use Illuminate\Auth\Access\Response;
 class ReportPolicy
 {
     /**
+     * Determine whether the user can create a report for the given content.
+     */
+    public function create(User $user, $reportable): Response
+    {
+        // Check if user is trying to report their own content
+        if ($user->id === $reportable->author_id) {
+            return Response::deny('You cannot report your own content.');
+        }
+
+        return Response::allow();
+    }
+
+    /**
      * Determine whether the user can update the status of a report case.
      */
     public function updateCaseStatus(User $user, Report $report): Response

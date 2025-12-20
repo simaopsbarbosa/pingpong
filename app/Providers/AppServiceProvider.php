@@ -45,6 +45,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\Answer::class, \App\Policies\AnswerPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
 
+        // Define gates for VotePolicy (not tied to a specific model)
+        Gate::define('vote', [\App\Policies\VotePolicy::class, 'vote']);
+        Gate::define('downvote', [\App\Policies\VotePolicy::class, 'downvote']);
+
+        // Define gates for ModerationPolicy
+        Gate::define('viewReports', [\App\Policies\ModerationPolicy::class, 'viewReports']);
+        Gate::define('warnUser', [\App\Policies\ModerationPolicy::class, 'warnUser']);
+        Gate::define('suspendUser', [\App\Policies\ModerationPolicy::class, 'suspendUser']);
+        Gate::define('unsuspendUser', [\App\Policies\ModerationPolicy::class, 'unsuspendUser']);
+
         View::composer('layouts.app', function ($view) {
             if (Auth::check()) {
 

@@ -161,7 +161,7 @@ class BlockedUserAccessTest extends TestCase
         $question = Question::factory()->create();
 
         $response = $this->actingAs($blockedUser)->get(route('questions.show', $question->id));
-        $response->assertSee('You are blocked and cannot answer.');
+        $response->assertSee('You are forbidden from answering questions.');
         $response->assertDontSee('Post Answer');
     }
 
@@ -171,7 +171,7 @@ class BlockedUserAccessTest extends TestCase
         $question = Question::factory()->create();
 
         $response = $this->actingAs($blockedUser)->get(route('questions.show', $question->id));
-        $response->assertSee('You are blocked and cannot comment.');
+        $response->assertSee('You are forbidden from commenting.');
         $response->assertDontSee('Add a comment...');
     }
 

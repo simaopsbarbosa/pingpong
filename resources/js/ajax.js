@@ -1,12 +1,30 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Helper to handle fetch responses and 401s
+    // Helper to handle fetch responses and errors
 
     async function handleFetchResponse(response) {
         if (response.status === 401 || response.status === 419) {
             window.location.href = '/login';
             return null;
         }
+
+        // Handle authorization errors (403)
+        if (response.status === 403) {
+            try {
+                const data = await response.json();
+                if (data.error) {
+                    showToast(data.error, 'error');
+                } else if (data.message) {
+                    showToast(data.message, 'error');
+                } else {
+                    showToast('You are not authorized to perform this action.', 'error');
+                }
+            } catch (e) {
+                showToast('You are not authorized to perform this action.', 'error');
+            }
+            return null;
+        }
+
         return response.json();
     }
 
@@ -310,30 +328,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await handleFetchResponse(response);
                 if (data && data.success) {
                     showToast(data.message);
-                    textarea.value = ''; 
-                    
+                    textarea.value = '';
+
                     const containerDiv = form.closest('.mt-6');
                     const list = containerDiv.querySelector('ul');
-                    
+
                     if (list) {
                         // Append new comment HTML
                         const temp = document.createElement('div');
                         temp.innerHTML = data.html;
                         const newComment = temp.firstElementChild;
                         list.prepend(newComment);
-                        
+
                         // Attach listeners to the new comment
                         attachCommentListeners(newComment);
                     } else {
-                        
+
                         window.location.reload(); //No comments exist
                     }
                 }
-            } catch (error) { 
+            } catch (error) {
                 console.error('Error:', error);
-                showToast('Error posting comment', 'error'); 
-            } finally { 
-                button.disabled = false; 
+                showToast('Error posting comment', 'error');
+            } finally {
+                button.disabled = false;
             }
         });
     });
@@ -357,9 +375,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({ 
-                            _method: 'PUT', 
-                            body: textarea.value 
+                        body: JSON.stringify({
+                            _method: 'PUT',
+                            body: textarea.value
                         })
                     });
 
@@ -368,20 +386,20 @@ document.addEventListener('DOMContentLoaded', function () {
                         showToast(data.message);
                         // Update the display div
                         const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
-                        if(textContainer) textContainer.innerHTML = data.body;
-                        
+                        if (textContainer) textContainer.innerHTML = data.body;
+
                         const timeSpan = document.querySelector(`#comment-display-${commentId} .comment-timestamp`);
-                        
+
                         if (timeSpan && data.edited_at_html) {
                             // Update the text to show the new time and "Edited" status
                             timeSpan.innerHTML = data.edited_at_html;
                         }
                         window.toggleCommentEdit(commentId);
-                        
+
                     }
-                } catch (error) { 
+                } catch (error) {
                     console.error('Error:', error);
-                    showToast('Error updating comment', 'error'); 
+                    showToast('Error updating comment', 'error');
                 } finally {
                     button.disabled = false;
                 }
@@ -393,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 if (!confirm('Delete this comment?')) return;
-                
+
                 const commentId = form.dataset.commentId;
                 const listItem = document.getElementById('comment-' + commentId);
 
@@ -413,9 +431,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         showToast(data.message);
                         if (listItem) listItem.remove();
                     }
-                } catch (error) { 
+                } catch (error) {
                     console.error('Error:', error);
-                    showToast('Error deleting comment', 'error'); 
+                    showToast('Error deleting comment', 'error');
                 }
             });
         });
@@ -424,7 +442,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Initial attachment
     attachCommentListeners();
 
-     // Initial attachment for existing answers
+    // Initial attachment for existing answers
     const answersList = document.getElementById('answers-list');
     if (answersList) {
         attachAnswerListeners(answersList);
@@ -440,13 +458,13 @@ document.addEventListener('DOMContentLoaded', function () {
         voteButtons.forEach(button => {
             button.addEventListener('click', async function (e) {
                 e.preventDefault();
-                
+
                 // Add click animation
                 button.style.transform = 'scale(0.85)';
                 setTimeout(() => {
                     button.style.transform = 'scale(1)';
                 }, 150);
-                
+
                 // Check if user is logged in
                 if (!document.querySelector('meta[name="csrf-token"]')) {
                     window.location.href = '/login';
@@ -559,7 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Handle Accept Answer
-    document.addEventListener('click', async function(e) {
+    document.addEventListener('click', async function (e) {
         const acceptBtn = e.target.closest('.accept-answer-btn');
         if (!acceptBtn) return;
 
