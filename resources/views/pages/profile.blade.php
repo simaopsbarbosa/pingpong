@@ -15,6 +15,15 @@
                     </p>
                 @endif
             </div>
+        @elseif($user->isSuspended())
+            <!-- Suspended User Warning -->
+            <div class="bg-orange-900/20 border border-orange-900 p-4 text-orange-400 text-sm">
+                @if(Auth::id() === $user->id)
+                    <p>Your account is currently suspended{{ $user->suspended_until ? ' until ' . $user->suspended_until->format('F j, Y, g:i a') : '' }}. You cannot publish new content, update existing content, or vote during this period.</p>
+                @else
+                    <p>This account is currently suspended{{ $user->suspended_until ? ' until ' . $user->suspended_until->format('F j, Y, g:i a') : '' }}. This user cannot publish new content, update existing content, or vote during this period.</p>
+                @endif
+            </div>
         @endif
 
         <div class="flex items-center justify-between">
@@ -46,9 +55,21 @@
                         Logout
                     </button>
                 </form>
-                {{-- Suspend button (moderator only) --}}
+                {{-- Moderation buttons (moderator/admin only) --}}
             @elseif(Auth::user() != null && (Auth::user()->isModerator() || Auth::user()->isAdmin()))
-                @if($user->isSuspended())
+                @if($user->isBlocked())
+                    {{-- Show unblock button for blocked users (admin only) --}}
+                    @if(Auth::user()->isAdmin())
+                        <form action="{{ route('admin.users.unblock', $user) }}" method="POST" class="absolute top-4 right-4">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit"
+                                class="px-4 py-2 bg-transparent border border-green-600 text-green-600 text-sm font-bold rounded hover:bg-green-700 hover:text-white">
+                                Unblock User
+                            </button>
+                        </form>
+                    @endif
+                @elseif($user->isSuspended())
                     <form action="{{ route('moderator.users.unsuspend', $user->id) }}" method="POST" class="absolute top-4 right-4">
                         @csrf
                         @method('PUT')
@@ -58,48 +79,56 @@
                         </button>
                     </form>
                 @else
-                    <div class="absolute top-4 right-4">
-                                                    <x-button variant="danger" size="sm" class="flex items-center gap-1"
-                                                        onclick="openModal('suspendModal')">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ban"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
-                                                        Suspend
-                                                    </x-button>                    </div>
+                    <div class="absolute top-4 right-4 flex gap-2">
+                        <x-button variant="danger" size="sm" class="flex items-center gap-1"
+                            onclick="openModal('suspendModal')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Suspend
+                        </x-button>
+                        @if(Auth::user()->isAdmin())
+                            <x-button variant="danger" size="sm" class="flex items-center gap-1 !bg-red-600 hover:!bg-red-700"
+                                onclick="openModal('blockModal')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ban"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                                Block
+                            </x-button>
+                        @endif
+                    </div>
+
+                    {{-- Suspend Modal --}}
                     <x-modal id="suspendModal"
                              title="Suspend {{ $user->display_name }}"
                              submitLabel="Confirm Suspension"
                              variant="danger"
                              submitAction="{{ route('moderator.users.suspend', $user) }}"
                              method="PUT">
-
-                        <!-- Reason -->
                         <div class="mb-4">
-                            <label class="block text-sm text-text-secondary mb-1">
-                                Reason
-                            </label>
-                            <textarea
-                                name="reason"
-                                rows="3"
-                                required
-                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"
-                            ></textarea>
+                            <label class="block text-sm text-text-secondary mb-1">Reason</label>
+                            <textarea name="reason" rows="3" required
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"></textarea>
                         </div>
-
-                        <!-- Duration -->
                         <div class="mb-6">
-                            <label class="block text-sm text-text-secondary mb-1">
-                                Suspension duration (days)
-                            </label>
-                            <input
-                                type="number"
-                                name="duration"
-                                min="1"
-                                max="365"
-                                required
-                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"
-                            >
+                            <label class="block text-sm text-text-secondary mb-1">Suspension duration (days)</label>
+                            <input type="number" name="duration" min="1" max="365" required
+                                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm">
                         </div>
-
                     </x-modal>
+
+                    {{-- Block Modal (admin only) --}}
+                    @if(Auth::user()->isAdmin())
+                        <x-modal id="blockModal"
+                                 title="Block {{ $user->display_name }}"
+                                 submitLabel="Confirm Block"
+                                 variant="danger"
+                                 submitAction="{{ route('admin.users.block', $user) }}"
+                                 method="PUT">
+                            <p class="text-text-secondary mb-4">
+                                Are you sure you want to block this user? They will not be able to publish new content, update existing content, or vote.
+                            </p>
+                            <p class="text-red-400 text-sm">
+                                This is a permanent action until manually unblocked by an admin.
+                            </p>
+                        </x-modal>
+                    @endif
                 @endif
             @endif
 
@@ -119,12 +148,7 @@
 
                 <!-- User Info -->
                 <div class="flex-1 min-w-0">
-                    <div class="flex flex-row items-center">
-                        <h3 class="text-3xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h3>
-                        @if($user->isSuspended())
-                            <span class="ml-2 px-2 py-1 bg-red-600 text-white text-xs font-semibold rounded">Suspended</span>
-                        @endif
-                    </div>
+                    <h3 class="text-3xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h3>
                     <p class="text-lg text-text-tertiary font-mono mb-6">@<span class="">{{ $user->username }}</span></p>
 
                     @if($user->bio)

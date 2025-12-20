@@ -158,17 +158,30 @@
                                                 </button>
                                             </form>
                                         @endcan
+                                    @elseif($user->isSuspended())
+                                        <form action="{{ route('moderator.users.unsuspend', $user) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" class="block px-4 py-2 text-sm text-green-400 hover:bg-zinc-800 hover:text-green-300 text-left w-full">
+                                                Unsuspend User
+                                            </button>
+                                        </form>
                                     @else
                                         @can('block', $user)
                                             <form action="{{ route('admin.users.block', $user) }}" method="POST"
                                                   onsubmit="return confirm('Are you sure you want to block this user?');">
                                                 @csrf
                                                 @method('PUT')
-                                                <button type="submit" class="block px-4 py-2 text-sm text-yellow-500 hover:bg-zinc-800 hover:text-yellow-400 text-left w-full">
+                                                <button type="submit" class="block px-4 py-2 text-sm text-red-400 hover:bg-zinc-800 hover:text-red-300 text-left w-full">
                                                     Block User
                                                 </button>
                                             </form>
                                         @endcan
+                                        <button type="button" 
+                                                onclick="openModal('suspendModal-{{ $user->id }}')"
+                                                class="block px-4 py-2 text-sm text-orange-400 hover:bg-zinc-800 hover:text-orange-300 text-left w-full">
+                                            Suspend User
+                                        </button>
                                     @endif
 
                                     @can('delete', $user)
@@ -202,4 +215,27 @@
         {{ $users->withQueryString()->links() }}
     </div>
 </div>
+
+{{-- Suspend Modals for each user --}}
+@foreach($users as $user)
+    @if(!$user->isBlocked() && !$user->isSuspended())
+        <x-modal id="suspendModal-{{ $user->id }}"
+                 title="Suspend {{ $user->display_name }}"
+                 submitLabel="Confirm Suspension"
+                 variant="danger"
+                 submitAction="{{ route('moderator.users.suspend', $user) }}"
+                 method="PUT">
+            <div class="mb-4">
+                <label class="block text-sm text-text-secondary mb-1">Reason</label>
+                <textarea name="reason" rows="3" required
+                    class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"></textarea>
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm text-text-secondary mb-1">Suspension duration (days)</label>
+                <input type="number" name="duration" min="1" max="365" required
+                    class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm">
+            </div>
+        </x-modal>
+    @endif
+@endforeach
 @endsection

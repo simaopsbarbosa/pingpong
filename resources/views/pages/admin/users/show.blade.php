@@ -14,7 +14,7 @@
             <x-button href="{{ route('admin.users.edit', $user) }}" variant="primary">
                 Edit User
             </x-button>
-            @if ($user->is_blocked)
+            @if ($user->isBlocked())
                 <form action="{{ route('admin.users.unblock', $user) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -22,7 +22,18 @@
                         Unblock User
                     </x-button>
                 </form>
+            @elseif($user->isSuspended())
+                <form action="{{ route('moderator.users.unsuspend', $user) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <x-button type="submit" variant="success">
+                        Unsuspend User
+                    </x-button>
+                </form>
             @else
+                <x-button type="button" variant="warning" onclick="openModal('suspendModal')">
+                    Suspend User
+                </x-button>
                 <form action="{{ route('admin.users.block', $user) }}" method="POST"
                       onsubmit="return confirm('Are you sure you want to block this user? They will not be able to publish new content, update existing content, or vote.');">
                     @csrf
@@ -174,4 +185,25 @@
         </div>
     @endif
 </div>
+
+{{-- Suspend Modal --}}
+@if(!$user->isBlocked() && !$user->isSuspended())
+    <x-modal id="suspendModal"
+             title="Suspend {{ $user->display_name }}"
+             submitLabel="Confirm Suspension"
+             variant="danger"
+             submitAction="{{ route('moderator.users.suspend', $user) }}"
+             method="PUT">
+        <div class="mb-4">
+            <label class="block text-sm text-text-secondary mb-1">Reason</label>
+            <textarea name="reason" rows="3" required
+                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm"></textarea>
+        </div>
+        <div class="mb-6">
+            <label class="block text-sm text-text-secondary mb-1">Suspension duration (days)</label>
+            <input type="number" name="duration" min="1" max="365" required
+                class="w-full bg-zinc-950 border border-zinc-700 rounded-md p-2 text-sm">
+        </div>
+    </x-modal>
+@endif
 @endsection
