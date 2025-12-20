@@ -11,14 +11,14 @@
                 $user = Auth::user();
                 $canAccept = $isQuestionAuthor || $user->canModerate();
             }
-            $isBlocked = Auth::check() && Auth::user()->isBlocked();
+            $isRestricted = Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended());
         @endphp
 
         <div class="flex flex-col items-center pt-1" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
             @if(Auth::check())
                 <button
-                    class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
-                    data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
+                    class="vote-btn upvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
+                    data-vote-positive="true" {{ $isRestricted ? 'disabled' : '' }}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" class="w-7 h-7">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
@@ -29,8 +29,8 @@
                     <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
                 </div>
                 <button
-                    class="vote-btn downvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
-                    data-vote-positive="false" {{ $isBlocked ? 'disabled' : '' }}>
+                    class="vote-btn downvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
+                    data-vote-positive="false" {{ $isRestricted ? 'disabled' : '' }}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" class="w-7 h-7">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -137,7 +137,7 @@
                         <x-button type="button" onclick="openReportModal('{{ route('answers.report', $answer->id) }}')"
                             variant="ghost"
                             class="!p-0 !text-xs !font-medium !uppercase !tracking-wide !text-text-secondary hover:!text-red-500"
-                            :disabled="$isBlocked">
+                            :disabled="$isRestricted">
                             Report
                         </x-button>
                     @endif
@@ -145,7 +145,7 @@
                     @if(Auth::id() === $answer->author_id || optional(Auth::user())->canModerate())
                         <x-button type="button" onclick="toggleAnswerEdit({{ $answer->id }})" variant="ghost"
                             class="!p-0 !text-xs !font-medium !uppercase !tracking-wide hover:!text-accent"
-                            :disabled="$isBlocked">
+                            :disabled="$isRestricted">
                             Edit
                         </x-button>
 
@@ -156,7 +156,7 @@
                             @method('DELETE')
                             <x-button type="submit" variant="ghost"
                                 class="!p-0 !text-xs !font-medium !uppercase !tracking-wide !text-red-500 hover:!text-red-400"
-                                :disabled="$isBlocked">
+                                :disabled="$isRestricted">
                                 Delete
                             </x-button>
                         </form>

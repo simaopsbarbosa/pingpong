@@ -242,7 +242,7 @@
 
             <div class="flex items-center gap-4 ml-4 flex-wrap">
                 @auth
-                    @if(!Auth::user()->isBlocked())
+                    @if(!Auth::user()->isBlocked() && !Auth::user()->isSuspended())
                         <x-button href="{{ route('questions.create') }}" variant="primary" class="inline-flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                             <svg class="shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />

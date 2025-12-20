@@ -11,7 +11,7 @@
         </div>
     @endif
 
-    @if(Auth::check() && !Auth::user()->isBlocked())
+    @if(Auth::check() && !Auth::user()->isBlocked() && !Auth::user()->isSuspended())
         <form action="{{ $storeRoute }}" method="POST" class="mt-2 ajax-post-comment">
             @csrf
             <div class="flex gap-2 items-start">
@@ -23,9 +23,9 @@
                 </button>
             </div>
         </form>
-    @elseif(Auth::check() && Auth::user()->isBlocked())
+    @elseif(Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended()))
         <div class="mt-2 text-xs text-red-400">
-            You are blocked and cannot comment.
+            You are forbidden from commenting.
         </div>
     @else
         <div class="mt-2 text-xs text-text-tertiary">

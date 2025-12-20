@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSend;
 use App\Models\Notification;
 use App\Models\Report;
 use App\Models\Warning;
@@ -107,13 +108,29 @@ class ModeratorController extends Controller
             'duration' => 'required|integer|min:1|max:365',
         ]);
 
+        $duration = $request->input('duration');
+        $reason = $request->input('reason');
+
         // Create a suspension record
         \App\Models\Suspension::create([
             'user_id' => $user->id,
             'moderator_id' => $request->user()->id,
-            'reason' => $request->input('reason'),
-            'duration' => $request->input('duration'),
+            'reason' => $reason,
+            'duration' => $duration,
         ]);
+
+        // Create notification for the suspended user
+        $dayText = $duration == 1 ? 'day' : 'days';
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'content' => "You have been suspended for {$duration} {$dayText}. Reason: {$reason}",
+            'type' => 'General',
+            'link' => '#',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        event(new NotificationSend($notification));
 
         return redirect()->back()->with('success', 'User suspended successfully');
     }
@@ -133,6 +150,18 @@ class ModeratorController extends Controller
 
         if ($activeSuspension) {
             $activeSuspension->delete();
+
+            // Create notification for the unsuspended user
+            $notification = Notification::create([
+                'user_id' => $user->id,
+                'content' => 'Your suspension has been lifted. You can now participate again.',
+                'type' => 'General',
+                'link' => '#',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
 
             return redirect()->back()->with('success', 'User has been unsuspended successfully');
         }

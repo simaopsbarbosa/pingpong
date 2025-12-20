@@ -19,10 +19,6 @@ class AnswerController extends Controller
     {
         $user = $request->user();
 
-        if ($user->isSuspended()) {
-            return redirect()->back()->with('error', 'You are suspended and cannot post answers.');
-        }
-
         Gate::authorize('create', Answer::class);
 
         $validated = $request->validate([

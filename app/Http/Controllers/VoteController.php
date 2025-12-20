@@ -45,10 +45,6 @@ class VoteController extends Controller
             return back()->with('error', 'Your account is blocked. You cannot vote.');
         }
 
-        if ($user->isSuspended()) {
-            return response()->json(['error' => 'You are suspended and cannot vote.'], 403);
-        }
-
         $userId = Auth::id();
 
         // Get the model and vote class based on type

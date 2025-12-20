@@ -30,19 +30,19 @@
                     </div>
                     @php
                         $userVote = Auth::check() ? $question->userVote(Auth::id()) : null;
-                        $isBlocked = Auth::check() && Auth::user()->isBlocked();
+                        $isRestricted = Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended());
                     @endphp
                     @if(Auth::check())
                         <div class="flex flex-col items-center mt-2 w-12" data-vote-type="question" data-vote-id="{{ $question->id }}">
-                            <button class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
-                                data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
+                            <button class="vote-btn upvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="true" {{ $isRestricted ? 'disabled' : '' }}>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
                                 </svg>
                             </button>
                             <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
-                            <button class="vote-btn downvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
-                                data-vote-positive="false" {{ $isBlocked ? 'disabled' : '' }}>
+                            <button class="vote-btn downvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="false" {{ $isRestricted ? 'disabled' : '' }}>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                 </svg>
@@ -122,7 +122,7 @@
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
                                     class="py-1! px-3! text-xs! flex items-center gap-1"
-                                    :disabled="$isBlocked">
+                                    :disabled="$isRestricted">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-2.828 0L9 13zm-6 6h6" /></svg>
                                     Edit
                                 </x-button>
@@ -133,7 +133,7 @@
                                     @method('DELETE')
                                     <button type="submit"
                                         class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full gap-1"
-                                        :disabled="$isBlocked">
+                                        :disabled="$isRestricted">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
                                         Delete
                                     </button>
@@ -249,7 +249,7 @@
         <div class="mt-8 border-t border-surface-highlight pt-8">
             <h3 class="text-lg font-bold text-text-primary mb-4">Your Answer</h3>
 
-            @if(Auth::check() && !Auth::user()->isBlocked())
+            @if(Auth::check() && !Auth::user()->isBlocked() && !Auth::user()->isSuspended())
                 <form action="{{ route('answers.store', $question->id) }}" method="POST" class="ajax-post-answer">
                     @csrf
                     <div class="mb-4">
@@ -267,9 +267,9 @@
                         </x-button>
                     </div>
                 </form>
-            @elseif(Auth::check() && Auth::user()->isBlocked())
+            @elseif(Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended()))
                 <div class="bg-red-900/20 border border-red-900 p-4 text-red-400 text-sm">
-                    You are blocked and cannot answer.
+                    You are forbidden from answering questions.
                 </div>
             @else
                 <div class="bg-surface-highlight/20 border border-surface-highlight p-6 text-center">

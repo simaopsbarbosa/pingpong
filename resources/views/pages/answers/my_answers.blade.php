@@ -37,7 +37,7 @@
                             @method('DELETE')
                             <x-button type="submit" variant="danger"
                                 class="py-1! px-3! text-sm! !bg-transparent !text-red-400 !border-red-500/30 hover:!bg-red-500/10"
-                                :disabled="Auth::user()->isBlocked()">
+                                :disabled="Auth::user()->isBlocked() || Auth::user()->isSuspended()">
                                 Delete
                             </x-button>
                         </form>

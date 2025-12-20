@@ -50,7 +50,7 @@
 
                             <div class="flex flex-col gap-2 shrink-0 ml-2">
                                 <x-button :href="route('questions.edit', $question->id)" variant="secondary"
-                                    class="py-1! px-2! text-xs!" :disabled="Auth::user()->isBlocked()">
+                                    class="py-1! px-2! text-xs!" :disabled="Auth::user()->isBlocked() || Auth::user()->isSuspended()">
                                     Edit
                                 </x-button>
 
