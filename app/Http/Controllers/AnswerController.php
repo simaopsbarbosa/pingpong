@@ -157,14 +157,31 @@ class AnswerController extends Controller
 
         $question = $answer->question;
 
+        // Track the old accepted answer (if any)
+        $oldAcceptedAnswerId = $question->accepted_answer_id;
+
         // If this answer is already accepted, unaccept it
         if ($question->accepted_answer_id === $answer->id) {
             $question->accepted_answer_id = null;
             $message = 'Answer unmarked as accepted';
+
+            // Remove reputation from the answer author
+            $answer->author->removeReputation(20);
         } else {
-            // Otherwise, accept this answer
+            // If there was a previously accepted answer, remove its reputation
+            if ($oldAcceptedAnswerId) {
+                $oldAnswer = Answer::find($oldAcceptedAnswerId);
+                if ($oldAnswer && $oldAnswer->author) {
+                    $oldAnswer->author->removeReputation(20);
+                }
+            }
+
+            // Accept this answer
             $question->accepted_answer_id = $answer->id;
             $message = 'Answer marked as accepted';
+
+            // Add reputation to the answer author
+            $answer->author->addReputation(20);
         }
 
         $question->save();

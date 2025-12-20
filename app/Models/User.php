@@ -254,4 +254,28 @@ class User extends Authenticatable
 
         return ! empty($changes['attached']);
     }
+
+    /**
+     * Add reputation points to the user.
+     *
+     * @param int $points Points to add (can be negative to subtract)
+     * @return void
+     */
+    public function addReputation(int $points): void
+    {
+        $this->reputation = max(0, $this->reputation + $points);
+        $this->save();
+    }
+
+    /**
+     * Remove reputation points from the user.
+     *
+     * @param int $points Points to remove
+     * @return void
+     */
+    public function removeReputation(int $points): void
+    {
+        $this->reputation = max(0, $this->reputation - $points);
+        $this->save();
+    }
 }

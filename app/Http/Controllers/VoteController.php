@@ -86,12 +86,26 @@ class VoteController extends Controller
                 ->where($foreignKey, $id)
                 ->first();
 
+            // Define reputation points based on content type
+            $upvotePoints = $type === 'question' ? 5 : 10;
+            $downvotePoints = 2;
+
+            // Get the content author
+            $author = $model->author;
+
             if ($existingVote) {
                 // If clicking the same vote type, remove the vote
                 if ((bool) $existingVote->is_positive === (bool) $request->is_positive) {
                     $voteClass::where('user_id', $userId)
                         ->where($foreignKey, $id)
                         ->delete();
+
+                    // Reverse reputation change when vote is removed
+                    if ($existingVote->is_positive) {
+                        $author->removeReputation($upvotePoints);
+                    } else {
+                        $author->addReputation($downvotePoints);
+                    }
                 } else {
                     // If clicking opposite vote type, check reputation for downvote
                     if (! $request->is_positive && $user->reputation < 50) {
@@ -103,6 +117,17 @@ class VoteController extends Controller
                     $voteClass::where('user_id', $userId)
                         ->where($foreignKey, $id)
                         ->update(['is_positive' => $request->is_positive]);
+
+                    // Update reputation: remove old vote's effect, add new vote's effect
+                    if ($existingVote->is_positive) {
+                        // Was upvote, now downvote
+                        $author->removeReputation($upvotePoints);
+                        $author->removeReputation($downvotePoints);
+                    } else {
+                        // Was downvote, now upvote
+                        $author->addReputation($downvotePoints);
+                        $author->addReputation($upvotePoints);
+                    }
                 }
             } else {
                 // Create new vote
@@ -111,6 +136,13 @@ class VoteController extends Controller
                     $foreignKey => $id,
                     'is_positive' => $request->is_positive,
                 ]);
+
+                // Add reputation for new vote
+                if ($request->is_positive) {
+                    $author->addReputation($upvotePoints);
+                } else {
+                    $author->removeReputation($downvotePoints);
+                }
             }
 
             if ($request->is_positive) {
