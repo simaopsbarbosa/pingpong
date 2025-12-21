@@ -14,7 +14,7 @@
                         <strong class="text-text-primary">"{{ $query }}"</strong>
                     </p>
                     @if(isset($isExact) && $isExact)
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800 border border-primary-200">
                             Exact Match
                         </span>
                     @endif

@@ -52,7 +52,7 @@ class QuestionController extends Controller
             ->take(10)
             ->get();
 
-        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
+        return view('pages.questions.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
     }
 
     /**
@@ -63,7 +63,7 @@ class QuestionController extends Controller
         $questions = $this->getFeedQuery()
             ->paginate(10);
 
-        return view('pages.feed', compact('questions'));
+        return view('pages.questions.feed', compact('questions'));
     }
 
     /**
@@ -108,7 +108,7 @@ class QuestionController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        return view('pages.top', compact('questions'));
+        return view('pages.questions.top', compact('questions'));
     }
 
     /**
@@ -121,7 +121,7 @@ class QuestionController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        return view('pages.recent', compact('questions'));
+        return view('pages.questions.recent', compact('questions'));
     }
 
     /**

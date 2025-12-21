@@ -42,7 +42,7 @@ class SearchControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('pages.search');
+        $response->assertViewIs('pages.search.index');
     }
 
     public function test_authenticated_user_can_access_search_api()

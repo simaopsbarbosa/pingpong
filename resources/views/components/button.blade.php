@@ -16,14 +16,6 @@
         'disabled' => '!bg-zinc-900 !text-zinc-600 !border-zinc-800 cursor-not-allowed',
     ];
 
-    // If disabled is true, we might want to force the 'disabled' variant style, 
-    // or just rely on disabled: opacity. 
-    // The user explicitly asked for a disabled variant or similar to avoid conditional tailwind.
-    // So if disabled is true, we override the variant class with the disabled one IF we want to strictly follow "variant".
-    // However, keeping the original variant (e.g. primary) visible but dimmed is often better UI.
-    // But the previous "gray" implementation suggests a specific look.
-    // I will adhere to the "gray" look for disabled buttons as implemented in previous turns (text-zinc-600, bg-zinc-900).
-    
     $variantClass = $disabled ? $variants['disabled'] : ($variants[$variant] ?? $variants['primary']);
     
     $classes = $baseClasses . ' ' . $variantClass;

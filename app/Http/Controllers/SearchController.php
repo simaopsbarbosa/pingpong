@@ -38,7 +38,7 @@ class SearchController extends Controller
         // Get all tags for the filter dropdown
         $allTags = Tag::orderBy('name')->get();
 
-        return view('pages.search', [
+        return view('pages.search.index', [
             'query' => $query,
             'results' => $searchData['results'],
             'totalResults' => $searchData['totalResults'],

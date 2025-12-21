@@ -40,7 +40,7 @@ class ProfileController extends Controller
             $followedTags = $user->getFollowedTagsWithStats();
         }
 
-        return view('pages.profile', [
+        return view('pages.profile.index', [
             'user' => $user,
             'answerCount' => $answerCount,
             'questionCount' => $questionCount,
@@ -58,7 +58,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        return view('pages.profile-edit', [
+        return view('pages.profile.edit', [
             'user' => $user,
         ]);
     }
@@ -120,7 +120,7 @@ class ProfileController extends Controller
             $query->orderByPivot('awarded_at', 'desc');
         }]);
 
-        return view('pages.badges', [
+        return view('pages.profile.badges', [
             'user' => $user,
         ]);
     }
