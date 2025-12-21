@@ -43,7 +43,8 @@ CREATE TABLE "users" (
   "reputation" INTEGER NOT NULL DEFAULT 0 CHECK ("reputation" >= 0),
   "role" "UserRole" NOT NULL DEFAULT 'Member',
   "is_blocked" BOOLEAN NOT NULL DEFAULT FALSE,
-  "remember_token" VARCHAR(100)
+  "remember_token" VARCHAR(100),
+  "notification_preferences" JSON DEFAULT NULL
 );
 
 CREATE TABLE "password_reset_tokens" (

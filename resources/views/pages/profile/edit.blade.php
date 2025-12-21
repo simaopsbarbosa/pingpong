@@ -98,6 +98,111 @@
                 </div>
             </div>
 
+            <!-- Notification Preferences -->
+            <div class="bg-surface border border-surface-highlight rounded-lg p-6 space-y-4">
+                <h3 class="text-lg font-semibold text-text-primary mb-4">Notification Preferences</h3>
+                <p class="text-sm text-text-secondary mb-4">Choose how you want to be notified about activity.</p>
+
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">New Answers</p>
+                            <p class="text-xs text-text-secondary">When someone posts an answer to your question</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative flex items-center">
+                                    <input type="hidden" name="preferences[answer][database]" value="0">
+                                    <input type="checkbox" name="preferences[answer][database]" value="1" 
+                                        {{ $user->wantsNotification('answer', 'database') ? 'checked' : '' }}
+                                        class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                </div>
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">In-App</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative flex items-center">
+                                    <input type="hidden" name="preferences[answer][mail]" value="0">
+                                    <input type="checkbox" name="preferences[answer][mail]" value="1" 
+                                        {{ $user->wantsNotification('answer', 'mail') ? 'checked' : '' }}
+                                        class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                </div>
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">Email</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-3">
+                        <div>
+                            <p class="font-medium text-text-primary">Followed Content</p>
+                            <p class="text-xs text-text-secondary">Updates on questions you follow</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="hidden" name="preferences[follow][database]" value="0">
+                                <input type="checkbox" name="preferences[follow][database]" value="1" 
+                                    {{ $user->wantsNotification('follow', 'database') ? 'checked' : '' }}
+                                    class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">In-App</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="hidden" name="preferences[follow][mail]" value="0">
+                                <input type="checkbox" name="preferences[follow][mail]" value="1" 
+                                    {{ $user->wantsNotification('follow', 'mail') ? 'checked' : '' }}
+                                    class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">Email</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                    <div>
+                        <p class="font-medium text-text-primary">New Comments</p>
+                        <p class="text-xs text-text-secondary">When someone comments on your posts</p>
+                    </div>
+                        <div class="flex gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative flex items-center">
+                                    <input type="hidden" name="preferences[comment][database]" value="0">
+                                    <input type="checkbox" name="preferences[comment][database]" value="1" 
+                                        {{ $user->wantsNotification('comment', 'database') ? 'checked' : '' }}
+                                        class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                </div>
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">In-App</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative flex items-center">
+                                    <input type="hidden" name="preferences[comment][mail]" value="0">
+                                    <input type="checkbox" name="preferences[comment][mail]" value="1" 
+                                        {{ $user->wantsNotification('comment', 'mail') ? 'checked' : '' }}
+                                        class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                </div>
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">Email</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">Upvotes</p>
+                            <p class="text-xs text-text-secondary">When someone upvotes your question or answer</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative flex items-center">
+                                    <input type="hidden" name="preferences[vote][database]" value="0">
+                                    <input type="checkbox" name="preferences[vote][database]" value="1" 
+                                        {{ $user->wantsNotification('vote', 'database') ? 'checked' : '' }}
+                                        class="peer h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-accent focus:ring-accent focus:ring-offset-zinc-950">
+                                </div>
+                                <span class="text-sm text-text-secondary group-hover:text-text-primary transition-colors">In-App</span>
+                            </label>
+                            
+                            </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Submit Button -->
             <div class="flex items-center justify-between">
                 <button type="submit"

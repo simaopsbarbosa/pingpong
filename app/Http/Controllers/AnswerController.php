@@ -43,16 +43,19 @@ class AnswerController extends Controller
         $owner = $question->author;
 
         if ($owner && $owner->id !== Auth::id()) {
-            $notification = Notification::create([
-                'user_id' => $owner->id,
-                'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
-                'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
 
-            event(new NotificationSend($notification)); // pusher
+            if ($owner->wantsNotification('answer', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $owner->id,
+                    'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'Answer Posted',
+                    'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                event(new NotificationSend($notification)); // pusher
+            }
 
             $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
@@ -63,17 +66,18 @@ class AnswerController extends Controller
             if ($follower->id === Auth::id() || ($owner && $follower->id === $owner->id)) {
                 continue;
             }
+            if ($follower->wantsNotification('follow', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $follower->id,
+                    'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'Answer Posted',
+                    'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
 
-            $notification = Notification::create([
-                'user_id' => $follower->id,
-                'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
-                'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
-
-            event(new NotificationSend($notification));
+                event(new NotificationSend($notification));
+            }
         }
 
         if ($request->wantsJson()) {

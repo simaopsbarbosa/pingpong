@@ -155,17 +155,19 @@ class VoteController extends Controller
             if ($existingNotif) {
                 $existingNotif->update(['created_at' => now()]);
             } else {
-                $notification = Notification::create([
-                    'user_id' => $model->author_id,
-                    'content' => "Your $type received an upvote.",
-                    'type' => 'Vote Received',
-                    'link' => $link,
-                    'is_read' => false,
-                    'created_at' => now(),
-                ]);
+                if ($author->wantsNotification('vote', 'database')) {
+                    $notification = Notification::create([
+                        'user_id' => $model->author_id,
+                        'content' => "Your $type received an upvote.",
+                        'type' => 'Vote Received',
+                        'link' => $link,
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
 
-                // Trigger Real-time Event
-                event(new NotificationSend($notification));
+                    // Trigger Real-time Event
+                    event(new NotificationSend($notification));
+                }
             }
         }
 

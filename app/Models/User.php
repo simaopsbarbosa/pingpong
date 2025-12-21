@@ -50,6 +50,7 @@ class User extends Authenticatable
         'role',
         'is_blocked',
         'is_suspended',
+        'notification_preferences',
     ];
 
     /**
@@ -74,6 +75,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
+            'notification_preferences' => 'array',
         ];
     }
 
@@ -220,6 +222,30 @@ class User extends Authenticatable
         return $this->belongsToMany(Badge::class, 'user_badge', 'user_id', 'badge_id')
             ->withPivot('awarded_at')
             ->orderByPivot('awarded_at', 'desc');
+    }
+
+    /**
+     * Helper to check if user wants a specific notification.
+     *
+     * @param string $type The notification type (e.g., 'answer', 'mention')
+     * @param string $channel The channel (e.g., 'database', 'mail')
+     * @return bool
+     */
+    public function wantsNotification($type, $channel)
+    {
+        $prefs = $this->notification_preferences;
+
+        $defaultValue = ($type === 'vote') ? false : true;
+        
+        if ($prefs === null) {
+            return true;
+        }
+        
+        if (isset($prefs[$type][$channel])) {
+            return filter_var($prefs[$type][$channel], FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return $defaultValue;
     }
 
     /**

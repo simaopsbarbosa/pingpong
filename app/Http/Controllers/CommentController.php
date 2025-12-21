@@ -37,16 +37,18 @@ class CommentController extends Controller
         // Notify question author
         $owner = $question->author;
         if ($owner && $owner->id !== Auth::id()) {
-            $notification = Notification::create([
-                'user_id' => $owner->id,
-                'content' => Auth::user()->display_name.' commented on your question: "'.Str::limit($question->title, 30).'"',
-                'type' => 'General',
-                'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
+            if ($owner->wantsNotification('comment', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $owner->id,
+                    'content' => Auth::user()->display_name.' commented on your question: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'General',
+                    'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
 
-            event(new NotificationSend($notification));
+                event(new NotificationSend($notification));
+            }
         }
 
         if ($request->wantsJson()) {
