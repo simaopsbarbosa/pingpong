@@ -260,7 +260,7 @@
         </div>
 
 
-        <div class="mt-8 border-t border-surface-highlight pt-8">
+        <div class="mt-8 border-t border-surface-highlight pt-8 pb-12">
             <h3 class="text-lg font-bold text-text-primary mb-4">Your Answer</h3>
 
             @if(Auth::check() && !Auth::user()->isBlocked() && !Auth::user()->isSuspended())
