@@ -669,12 +669,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (questionTitleContainer && !document.getElementById('solved-badge')) {
                         const solvedBadge = document.createElement('span');
                         solvedBadge.id = 'solved-badge';
-                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 flex items-center gap-1.5 shrink-0';
+                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0';
                         solvedBadge.innerHTML = `
+                            Solved
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
                             </svg>
-                            Solved
                         `;
                         questionTitleContainer.appendChild(solvedBadge);
                     }
