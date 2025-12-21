@@ -324,13 +324,6 @@
             </div>
         @endif
 
-        <!-- Recent Activity Section -->
-        <div class="pt-8">
-            <h3 class="text-lg font-bold text-text-primary mb-4 border-b border-surface-highlight pb-2">Recent Activity</h3>
-            <div class="bg-zinc-900/50 border border-zinc-800 p-4">
-                <p class="text-text-secondary text-sm">Activity feed coming soon...</p>
-            </div>
-        </div>
 
     </div>
 @endsection
