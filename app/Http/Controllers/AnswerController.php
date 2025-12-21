@@ -78,6 +78,8 @@ class AnswerController extends Controller
 
                 event(new NotificationSend($notification));
             }
+
+            $follower->notify(new AnswerInFollowedQuestion($question, Auth::user(), $answer->id));
         }
 
         if ($request->wantsJson()) {
@@ -182,6 +184,24 @@ class AnswerController extends Controller
 
             // Add reputation to the answer author
             $answer->author->addReputation(20);
+
+            $answerAuthor = $answer->author;
+
+            if ($answerAuthor->id !== Auth::id()) {
+                if ($answerAuthor->wantsNotification('accept', 'database')) {
+                    $notification = Notification::create([
+                        'user_id' => $answerAuthor->id,
+                        'content' => 'Your answer to "' . Str::limit($question->title, 20) . '" was accepted!',
+                        'type' => 'Answer Accepted',
+                        'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
+                    event(new NotificationSend($notification));
+                }
+                
+                $answerAuthor->notify(new \App\Notifications\AnswerAccepted($question, Auth::user()));
+            }
         }
 
         $question->save();

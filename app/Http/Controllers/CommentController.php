@@ -37,18 +37,22 @@ class CommentController extends Controller
         // Notify question author
         $owner = $question->author;
         if ($owner && $owner->id !== Auth::id()) {
+
+            $link =route('questions.show', $question->id).'#comment-'.$comment->id;
+
             if ($owner->wantsNotification('comment', 'database')) {
                 $notification = Notification::create([
                     'user_id' => $owner->id,
                     'content' => Auth::user()->display_name.' commented on your question: "'.Str::limit($question->title, 30).'"',
                     'type' => 'General',
-                    'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
+                    'link' => $link,
                     'is_read' => false,
                     'created_at' => now(),
                 ]);
 
                 event(new NotificationSend($notification));
             }
+            $owner->notify(new CommentPosted(Auth::user(), $comment->content, $link));
         }
 
         if ($request->wantsJson()) {
@@ -88,17 +92,25 @@ class CommentController extends Controller
         // Notify answer author
         $owner = $answer->author;
         if ($owner && $owner->id !== Auth::id()) {
+            
             $question = $answer->question;
-            $notification = Notification::create([
-                'user_id' => $owner->id,
-                'content' => Auth::user()->display_name.' commented on your answer to: "'.Str::limit($question->title, 30).'"',
-                'type' => 'General',
-                'link' => route('questions.show', $question->id).'#comment-'.$comment->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
+            $link =route('questions.show', $question->id).'#comment-'.$comment->id;
 
-            event(new NotificationSend($notification));
+            if ($owner->wantsNotification('comment', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $owner->id,
+                    'content' => Auth::user()->display_name.' commented on your answer to: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'General',
+                    'link' => $link,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                event(new NotificationSend($notification));
+            }
+
+
+            $owner->notify(new CommentPosted(Auth::user(), $comment->content, $link));
         }
 
         if ($request->wantsJson()) {

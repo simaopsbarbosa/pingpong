@@ -22,7 +22,7 @@ DROP TYPE IF EXISTS "UserRole", "NotificationType", "ReportStatus";
 -- Domains (ENUM Types)
 -----------------------------------------
 CREATE TYPE "UserRole" AS ENUM ('Member', 'Moderator', 'Admin');
-CREATE TYPE "NotificationType" AS ENUM ('Answer Posted', 'Vote Received', 'Badge Awarded', 'General');
+CREATE TYPE "NotificationType" AS ENUM ('Answer Posted', 'Vote Received', 'Badge Awarded', 'General','Answer Accepted');
 CREATE TYPE "ReportStatus" AS ENUM ('Pending', 'In Review', 'Resolved', 'Rejected');
 
 -----------------------------------------
