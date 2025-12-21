@@ -316,8 +316,8 @@
         </header>
 
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
-            <div class="max-w-7xl mx-auto w-full">
+        <main class="flex-1 overflow-y-auto @yield('main-padding', 'p-4 md:p-8') custom-scrollbar">
+            <div class="@yield('container-class', 'max-w-7xl mx-auto w-full')">
                 @if (session('success'))
                     <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('success')), 'success'));</script>
                 @endif
