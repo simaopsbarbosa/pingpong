@@ -714,3 +714,28 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (!location.hash) return;
+
+    const el = document.querySelector(location.hash);
+    if (!el) return;
+
+    el.focus({ preventScroll: true });
+
+    el.classList.add(
+        'ring-2',
+        'ring-accent',
+        'ring-offset-2',
+        'animate-pulse'
+    );
+
+    setTimeout(() => {
+        el.classList.remove(
+            'ring-2',
+            'ring-accent',
+            'ring-offset-2',
+            'animate-pulse'
+        );
+    }, 3000);
+});
