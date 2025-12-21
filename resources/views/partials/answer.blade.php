@@ -12,7 +12,7 @@
 @endphp
 
 <x-card id="answer-container{{ $answer->id }}"
-    class="animate-fade-in-up {{ $isAccepted ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}">
+    class="animate-fade-in-up {{ $isAccepted ? 'border-2 border-green-500/50' : '' }}">
 
     {{-- Header: Author + Accept Button --}}
     <div class="flex items-center justify-between mb-4 pb-4 border-b border-surface-highlight">
@@ -53,7 +53,7 @@
         {{-- Accept Button (for question author/moderators) --}}
         <div class="flex items-center gap-2">
             @if($isAccepted && !$canAccept)
-                <span class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-green-400 bg-green-900/30 rounded border border-green-500/50">
+                <span class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-green-400 rounded border border-green-500/50">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
                     </svg>
@@ -65,7 +65,7 @@
                 <button type="button"
                     class="accept-answer-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-200
                         {{ $isAccepted
-                            ? 'bg-green-900/30 text-green-400 border-green-500/50 hover:bg-green-900/50'
+                            ? 'text-green-400 border-green-500/50 hover:bg-green-500/10'
                             : 'bg-surface-highlight text-text-secondary border-surface-highlight hover:bg-accent/10 hover:text-accent hover:border-accent/50' }}"
                     data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">

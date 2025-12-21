@@ -59,7 +59,7 @@
                         <div class="flex items-center gap-3 text-sm">
                             <span class="font-bold text-text-secondary">Case #{{ $case->id }}</span>
                             <span
-                                class="{{ $case->status === 'Open' ? 'bg-yellow-900/30 text-yellow-400' : ($case->status === 'Closed' ? 'bg-surface-highlight text-text-secondary' : 'bg-blue-900/30 text-blue-400') }} py-0.5 px-2 rounded-full text-xs font-medium">
+                                class="{{ $case->status === 'Open' ? 'text-yellow-500 border border-yellow-500' : ($case->status === 'Closed' ? 'text-text-secondary border border-surface-highlight' : 'text-blue-500 border border-blue-500') }} py-0.5 px-2 rounded-full text-xs font-medium">
                                 {{ $case->status }}
                             </span>
                             <span class="text-text-tertiary">&bull;</span>
@@ -73,20 +73,20 @@
                             <div class="flex items-center gap-2 mb-1">
                                 @if($case->type === 'question')
                                     <span
-                                        class="bg-blue-900/30 text-blue-400 py-0.5 px-2 rounded text-xs font-semibold">Question</span>
+                                        class="text-blue-500 border border-blue-500 py-0.5 px-2 rounded text-xs font-semibold">Question</span>
                                     <a href="{{ route('questions.show', $case->content_id) }}"
                                         class="font-medium text-text-primary hover:text-accent hover:underline truncate">
                                         {{ $case->content->title ?? 'No Title' }}
                                     </a>
                                 @elseif($case->type === 'answer')
                                     <span
-                                        class="bg-blue-900/30 text-blue-400 py-0.5 px-2 rounded text-xs font-semibold">Answer</span>
+                                        class="text-blue-500 border border-blue-500 py-0.5 px-2 rounded text-xs font-semibold">Answer</span>
                                     <span class="text-text-tertiary text-sm">on question <a
                                             href="{{ route('questions.show', $case->content->question_id) }}"
                                             class="hover:underline hover:text-accent">{{ $case->content->question->title ?? '...' }}</a></span>
                                 @elseif($case->type === 'comment')
                                     <span
-                                        class="bg-blue-900/30 text-blue-400 py-0.5 px-2 rounded text-xs font-semibold">Comment</span>
+                                        class="text-blue-500 border border-blue-500 py-0.5 px-2 rounded text-xs font-semibold">Comment</span>
                                     @if($case->content->question_id)
                                          <span class="text-text-tertiary text-sm">on question <a href="{{ route('questions.show', $case->content->question_id) }}" class="hover:underline hover:text-accent">{{ $case->content->question->title ?? '...' }}</a></span>
                                     @elseif($case->content->answer_id)
@@ -153,7 +153,7 @@
                             </div>
 
                             <!-- User History -->
-                            <div class="bg-red-900/20 border border-red-500/30 p-2 rounded text-xs text-red-400">
+                            <div class="border border-red-500/50 p-2 rounded text-xs text-red-500">
                                 <span class="font-semibold block mb-1">History:</span>
                                 <div class="flex justify-between">
                                     <span>Total Reports:</span>

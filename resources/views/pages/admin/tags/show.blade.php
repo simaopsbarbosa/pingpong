@@ -31,53 +31,53 @@
 
     <!-- Success Message -->
     @if(session('success'))
-        <div class="bg-green-900/20 border-l-4 border-green-500/50 p-4">
-            <p class="text-green-300">{{ session('success') }}</p>
+        <div class="border-l-4 border-green-500 p-4 bg-surface">
+            <p class="text-green-500">{{ session('success') }}</p>
         </div>
     @endif
 
     <!-- Error Messages -->
     @if($errors->any())
-        <div class="bg-red-900/20 border-l-4 border-red-500/50 p-4">
+        <div class="border-l-4 border-red-500 p-4 bg-surface">
             @foreach($errors->all() as $error)
-                <p class="text-red-300">{{ $error }}</p>
+                <p class="text-red-500">{{ $error }}</p>
             @endforeach
         </div>
     @endif
 
     <!-- Tag Statistics -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-blue-900/20 border-l-4 border-blue-500/50 rounded-lg p-6">
+        <div class="bg-surface border-l-4 border-blue-500 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-blue-400 font-medium">Total Questions</p>
-                    <p class="text-3xl font-bold text-blue-200 mt-2">{{ $tag->questions_count }}</p>
+                    <p class="text-sm text-blue-500 font-medium">Total Questions</p>
+                    <p class="text-3xl font-bold text-text-primary mt-2">{{ $tag->questions_count }}</p>
                 </div>
-                <svg class="w-12 h-12 text-blue-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-12 h-12 text-blue-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
         </div>
 
-        <div class="bg-green-900/20 border-l-4 border-green-500/50 rounded-lg p-6">
+        <div class="bg-surface border-l-4 border-green-500 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-green-400 font-medium">Synonyms</p>
-                    <p class="text-3xl font-bold text-green-200 mt-2">{{ $tag->getSynonymsCount() }}</p>
+                    <p class="text-sm text-green-500 font-medium">Synonyms</p>
+                    <p class="text-3xl font-bold text-text-primary mt-2">{{ $tag->getSynonymsCount() }}</p>
                 </div>
-                <svg class="w-12 h-12 text-green-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-12 h-12 text-green-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
                 </svg>
             </div>
         </div>
 
-        <div class="bg-purple-900/20 border-l-4 border-purple-500/50 rounded-lg p-6">
+        <div class="bg-surface border-l-4 border-purple-500 p-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-purple-400 font-medium">Tag ID</p>
-                    <p class="text-3xl font-bold text-purple-200 mt-2">{{ $tag->id }}</p>
+                    <p class="text-sm text-purple-500 font-medium">Tag ID</p>
+                    <p class="text-3xl font-bold text-text-primary mt-2">{{ $tag->id }}</p>
                 </div>
-                <svg class="w-12 h-12 text-purple-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-12 h-12 text-purple-500/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
                 </svg>
             </div>
@@ -90,7 +90,7 @@
         <div class="space-y-3">
             <div>
                 <span class="text-sm font-medium text-text-secondary">Tag Name:</span>
-                <span class="ml-2 px-3 py-1 text-sm font-semibold bg-blue-900/50 text-blue-200 rounded-full">
+                <span class="ml-2 px-3 py-1 text-sm font-semibold text-blue-500 border border-blue-500 rounded-full">
                     {{ $tag->name }}
                 </span>
             </div>
@@ -102,7 +102,7 @@
                 @if($synonyms->isNotEmpty())
                     <div class="mt-2 flex flex-wrap gap-2">
                         @foreach($synonyms as $synonym)
-                            <span class="px-3 py-1 text-sm bg-zinc-800 text-text-primary rounded-full">
+                            <span class="px-3 py-1 text-sm bg-surface-highlight text-text-primary rounded-full">
                                 {{ $synonym }}
                             </span>
                         @endforeach
@@ -146,7 +146,7 @@
     </div>
 
     <!-- Danger Zone -->
-    <div class="bg-red-900/10 border border-red-900/30 rounded-lg p-6">
+    <div class="border border-red-500/50 rounded-lg p-6">
         <h3 class="text-xl font-semibold text-red-400 mb-4">Danger Zone</h3>
         <div class="space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">

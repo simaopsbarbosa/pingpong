@@ -41,7 +41,7 @@
                                     <span>Asked {{ $question->created_at->diffForHumans() }}</span>
                                     @if($question->accepted_answer_id)
                                         <span
-                                            class="bg-green-900/30 text-green-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-green-500/50 inline-flex items-center gap-1">
+                                            class="text-green-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-green-500/50 inline-flex items-center gap-1">
                                             Solved
                                         </span>
                                     @endif
