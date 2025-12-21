@@ -46,6 +46,9 @@ class NotificationTest extends TestCase
             'question_id' => $question->id,
         ]);
 
+        $author->notification_preferences = ['vote' => ['database' => true]];
+        $author->save();
+
         $this->actingAs($voter)
             ->postJson(route('answers.vote', $answer->id), [
                 'is_positive' => true,
@@ -68,6 +71,9 @@ class NotificationTest extends TestCase
             'author_id' => $author->id,
             'question_id' => $question->id,
         ]);
+
+        $author->notification_preferences = ['vote' => ['database' => true]];
+        $author->save();
 
         $this->actingAs($voter)
             ->postJson(route('answers.vote', $answer->id), [

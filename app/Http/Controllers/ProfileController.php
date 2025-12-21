@@ -84,6 +84,10 @@ class ProfileController extends Controller
         $user->bio = $validated['bio'] ?? null;
         $user->email = $validated['email'];
 
+        if ($request->has('preferences')) {
+            $user->notification_preferences = $request->input('preferences');
+        }
+        
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');

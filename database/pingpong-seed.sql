@@ -22,7 +22,7 @@ DROP TYPE IF EXISTS "UserRole", "NotificationType", "ReportStatus";
 -- Domains (ENUM Types)
 -----------------------------------------
 CREATE TYPE "UserRole" AS ENUM ('Member', 'Moderator', 'Admin');
-CREATE TYPE "NotificationType" AS ENUM ('Answer Posted', 'Vote Received', 'Badge Awarded', 'General');
+CREATE TYPE "NotificationType" AS ENUM ('Answer Posted', 'Vote Received', 'Badge Awarded', 'General','Answer Accepted');
 CREATE TYPE "ReportStatus" AS ENUM ('Pending', 'In Review', 'Resolved', 'Rejected');
 
 -----------------------------------------
@@ -43,7 +43,8 @@ CREATE TABLE "users" (
   "reputation" INTEGER NOT NULL DEFAULT 0 CHECK ("reputation" >= 0),
   "role" "UserRole" NOT NULL DEFAULT 'Member',
   "is_blocked" BOOLEAN NOT NULL DEFAULT FALSE,
-  "remember_token" VARCHAR(100)
+  "remember_token" VARCHAR(100),
+  "notification_preferences" JSON DEFAULT NULL
 );
 
 CREATE TABLE "password_reset_tokens" (

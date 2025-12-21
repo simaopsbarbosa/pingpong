@@ -6,6 +6,7 @@ use App\Events\NotificationSend;
 use App\Models\Answer;
 use App\Models\Notification;
 use App\Models\Question;
+use App\Notifications\AnswerInFollowedQuestion;
 use App\Notifications\AnswerPosted;
 use App\Services\BadgeService;
 use Illuminate\Http\Request;
@@ -43,16 +44,19 @@ class AnswerController extends Controller
         $owner = $question->author;
 
         if ($owner && $owner->id !== Auth::id()) {
-            $notification = Notification::create([
-                'user_id' => $owner->id,
-                'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
-                'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
 
-            event(new NotificationSend($notification)); // pusher
+            if ($owner->wantsNotification('answer', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $owner->id,
+                    'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'Answer Posted',
+                    'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                event(new NotificationSend($notification)); // pusher
+            }
 
             $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
@@ -63,17 +67,20 @@ class AnswerController extends Controller
             if ($follower->id === Auth::id() || ($owner && $follower->id === $owner->id)) {
                 continue;
             }
+            if ($follower->wantsNotification('follow', 'database')) {
+                $notification = Notification::create([
+                    'user_id' => $follower->id,
+                    'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
+                    'type' => 'Answer Posted',
+                    'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
 
-            $notification = Notification::create([
-                'user_id' => $follower->id,
-                'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
-                'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
-                'is_read' => false,
-                'created_at' => now(),
-            ]);
+                event(new NotificationSend($notification));
+            }
 
-            event(new NotificationSend($notification));
+            $follower->notify(new AnswerInFollowedQuestion($question, Auth::user(), $answer->id));
         }
 
         if ($request->wantsJson()) {
@@ -178,6 +185,24 @@ class AnswerController extends Controller
 
             // Add reputation to the answer author
             $answer->author->addReputation(20);
+
+            $answerAuthor = $answer->author;
+
+            if ($answerAuthor->id !== Auth::id()) {
+                if ($answerAuthor->wantsNotification('accept', 'database')) {
+                    $notification = Notification::create([
+                        'user_id' => $answerAuthor->id,
+                        'content' => 'Your answer to "'.Str::limit($question->title, 20).'" was accepted!',
+                        'type' => 'Answer Accepted',
+                        'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
+                    event(new NotificationSend($notification));
+                }
+
+                $answerAuthor->notify(new \App\Notifications\AnswerAccepted($question, Auth::user()));
+            }
         }
 
         $question->save();

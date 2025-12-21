@@ -98,6 +98,105 @@
                 </div>
             </div>
 
+            <!-- Notification Preferences -->
+            <div class="bg-surface border border-surface-highlight rounded-lg p-6 space-y-4">
+                <h3 class="text-lg font-semibold text-text-primary mb-4">Notification Preferences</h3>
+                <p class="text-sm text-text-secondary mb-4">Choose how you want to be notified about activity.</p>
+
+                <div class="space-y-4">
+                    
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">New Answers</p>
+                            <p class="text-xs text-text-secondary">When someone posts an answer to your question</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <x-toggle 
+                                name="preferences[answer][database]" 
+                                label="In-App" 
+                                :checked="$user->wantsNotification('answer', 'database')" 
+                            />
+                            <x-toggle 
+                                name="preferences[answer][mail]" 
+                                label="Email" 
+                                :checked="$user->wantsNotification('answer', 'mail')" 
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">New Comments</p>
+                            <p class="text-xs text-text-secondary">When someone comments on your posts</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <x-toggle 
+                                name="preferences[comment][database]" 
+                                label="In-App" 
+                                :checked="$user->wantsNotification('comment', 'database')" 
+                            />
+                            <x-toggle 
+                                name="preferences[comment][mail]" 
+                                label="Email" 
+                                :checked="$user->wantsNotification('comment', 'mail')" 
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">Answer Accepted</p>
+                            <p class="text-xs text-text-secondary">When your answer is marked as the best solution</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <x-toggle 
+                                name="preferences[accept][database]" 
+                                label="In-App" 
+                                :checked="$user->wantsNotification('accept', 'database')" 
+                            />
+                            <x-toggle 
+                                name="preferences[accept][mail]" 
+                                label="Email" 
+                                :checked="$user->wantsNotification('accept', 'mail')" 
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-3 border-b border-surface-highlight/50">
+                        <div>
+                            <p class="font-medium text-text-primary">Followed Questions</p>
+                            <p class="text-xs text-text-secondary">Updates on questions you follow</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <x-toggle 
+                                name="preferences[follow][database]" 
+                                label="In-App" 
+                                :checked="$user->wantsNotification('follow', 'database')" 
+                            />
+                            <x-toggle 
+                                name="preferences[follow][mail]" 
+                                label="Email" 
+                                :checked="$user->wantsNotification('follow', 'mail')" 
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-3">
+                        <div>
+                            <p class="font-medium text-text-primary">Upvotes</p>
+                            <p class="text-xs text-text-secondary">When someone upvotes your content</p>
+                        </div>
+                        <div class="flex gap-6">
+                            <x-toggle 
+                                name="preferences[vote][database]" 
+                                label="In-App" 
+                                :checked="$user->wantsNotification('vote', 'database')" 
+                            />
+                         </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Submit Button -->
             <div class="flex items-center justify-between">
                 <button type="submit"
