@@ -52,7 +52,7 @@ class CommentController extends Controller
 
                 event(new NotificationSend($notification));
             }
-            $owner->notify(new CommentPosted(Auth::user(), $comment->content, $link));
+            $owner->notify(new \App\Notifications\CommentPosted(Auth::user(), $comment->body, $link));
         }
 
         if ($request->wantsJson()) {
@@ -110,7 +110,7 @@ class CommentController extends Controller
             }
 
 
-            $owner->notify(new CommentPosted(Auth::user(), $comment->content, $link));
+            $owner->notify(new \App\Notifications\CommentPosted(Auth::user(), $comment->body, $link));
         }
 
         if ($request->wantsJson()) {

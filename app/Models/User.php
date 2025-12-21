@@ -238,7 +238,7 @@ class User extends Authenticatable
         $defaultValue = ($type === 'vote') ? false : true;
         
         if ($prefs === null) {
-            return true;
+            return $defaultValue;
         }
         
         if (isset($prefs[$type][$channel])) {
