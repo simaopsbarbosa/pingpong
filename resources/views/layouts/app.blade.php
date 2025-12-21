@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}" class="h-full bg-background">
 
 <head>
-    <script>document.documentElement.dataset.theme=localStorage.getItem('pingpong-theme')||'dark'</script>
+    <script>document.documentElement.dataset.theme=localStorage.getItem('pingpong-theme')||'dark';document.documentElement.dataset.accent=localStorage.getItem('pingpong-accent')||'blue'</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -222,6 +222,21 @@
                 </svg>
                 <span id="theme-toggle-text">Dark Theme</span>
             </button>
+            <div class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors w-full">
+                <svg class="mr-3 shrink-0 h-5 w-5 text-zinc-500 group-hover:text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+                <select id="accent-select" class="flex-1 bg-transparent text-text-secondary group-hover:text-text-primary text-sm font-medium uppercase tracking-wide focus:outline-none cursor-pointer appearance-none">
+                    <option value="blue">Blue</option>
+                    <option value="orange">Orange</option>
+                    <option value="green">Green</option>
+                    <option value="purple">Purple</option>
+                    <option value="red">Red</option>
+                </select>
+                <svg class="h-4 w-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
         </nav>
 
         @guest

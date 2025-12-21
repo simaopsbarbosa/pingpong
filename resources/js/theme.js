@@ -1,14 +1,18 @@
-const STORAGE_KEY = 'pingpong-theme';
+const THEME_KEY = 'pingpong-theme';
+const ACCENT_KEY = 'pingpong-accent';
 
 function getTheme() {
-    return localStorage.getItem(STORAGE_KEY) || 'dark';
+    return localStorage.getItem(THEME_KEY) || 'dark';
+}
+
+function getAccent() {
+    return localStorage.getItem(ACCENT_KEY) || 'blue';
 }
 
 function setTheme(theme) {
-    localStorage.setItem(STORAGE_KEY, theme);
+    localStorage.setItem(THEME_KEY, theme);
     document.documentElement.dataset.theme = theme;
 
-    // Update icons and text
     const sun = document.getElementById('theme-icon-sun');
     const moon = document.getElementById('theme-icon-moon');
     const text = document.getElementById('theme-toggle-text');
@@ -21,10 +25,23 @@ function setTheme(theme) {
     }
 }
 
-// Apply saved theme immediately
-setTheme(getTheme());
+function setAccent(accent) {
+    localStorage.setItem(ACCENT_KEY, accent);
+    document.documentElement.dataset.accent = accent;
 
-// Toggle handler
+    const select = document.getElementById('accent-select');
+    if (select) select.value = accent;
+}
+
+// Apply saved preferences immediately
+setTheme(getTheme());
+setAccent(getAccent());
+
+// Toggle handlers
 document.getElementById('theme-toggle')?.addEventListener('click', () => {
     setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+});
+
+document.getElementById('accent-select')?.addEventListener('change', (e) => {
+    setAccent(e.target.value);
 });

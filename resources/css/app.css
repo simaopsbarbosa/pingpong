@@ -36,9 +36,33 @@
     --color-text-secondary: #475569;
     --color-text-tertiary: #64748b;
     --color-text-muted: #64748b;
+}
 
+/* Accent color themes */
+[data-accent="blue"],
+:root {
     --color-accent: #2563eb;
     --color-accent-hover: #1d4ed8;
+}
+
+[data-accent="orange"] {
+    --color-accent: #ea580c;
+    --color-accent-hover: #c2410c;
+}
+
+[data-accent="green"] {
+    --color-accent: #16a34a;
+    --color-accent-hover: #15803d;
+}
+
+[data-accent="purple"] {
+    --color-accent: #9333ea;
+    --color-accent-hover: #7e22ce;
+}
+
+[data-accent="red"] {
+    --color-accent: #dc2626;
+    --color-accent-hover: #b91c1c;
 }
 
 /* Light mode overrides for hardcoded Tailwind classes */
