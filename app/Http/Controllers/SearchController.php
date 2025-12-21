@@ -26,7 +26,7 @@ class SearchController extends Controller
         $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
-        if (!is_array($tagIds)) {
+        if (! is_array($tagIds)) {
             $tagIds = $tagIds ? explode(',', $tagIds) : [];
         }
 
@@ -38,7 +38,7 @@ class SearchController extends Controller
         // Get all tags for the filter dropdown
         $allTags = Tag::orderBy('name')->get();
 
-        return view('pages.search', [
+        return view('pages.search.index', [
             'query' => $query,
             'results' => $searchData['results'],
             'totalResults' => $searchData['totalResults'],
@@ -61,7 +61,7 @@ class SearchController extends Controller
         $contentType = $request->input('type', 'all');
 
         // Ensure tagIds is an array
-        if (!is_array($tagIds)) {
+        if (! is_array($tagIds)) {
             $tagIds = $tagIds ? explode(',', $tagIds) : [];
         }
 

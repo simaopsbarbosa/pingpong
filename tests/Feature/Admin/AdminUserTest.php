@@ -16,7 +16,7 @@ class AdminUserTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHas('success');
-        
+
         $this->assertTrue($user->fresh()->isBlocked());
     }
 
@@ -29,7 +29,7 @@ class AdminUserTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHas('success');
-        
+
         $this->assertFalse($blockedUser->fresh()->isBlocked());
     }
 

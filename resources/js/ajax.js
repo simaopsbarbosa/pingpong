@@ -1,24 +1,44 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Helper to show toast/notification messages
-    function showMessage(message, type = 'success') {
-        const toast = document.createElement('div');
-        toast.className = `fixed top-20 left-1/2 -translate-x-1/2 px-6 py-3 shadow-lg text-white z-50 ${type === 'success' ? 'bg-blue-600' : 'bg-red-600'} transition-opacity duration-500 max-w-md text-center`;
-        toast.textContent = message;
-        document.body.appendChild(toast);
-        setTimeout(() => {
-            toast.style.opacity = '0';
-            setTimeout(() => toast.remove(), 500);
-        }, 3000);
-    }
+    // Helper to handle fetch responses and errors
 
-    // Helper to handle fetch responses and 401s
     async function handleFetchResponse(response) {
         if (response.status === 401 || response.status === 419) {
             window.location.href = '/login';
             return null;
         }
+
+        // Handle authorization errors (403)
+        if (response.status === 403) {
+            try {
+                const data = await response.json();
+                if (data.error) {
+                    showToast(data.error, 'error');
+                } else if (data.message) {
+                    showToast(data.message, 'error');
+                } else {
+                    showToast('You are not authorized to perform this action.', 'error');
+                }
+            } catch (e) {
+                showToast('You are not authorized to perform this action.', 'error');
+            }
+            return null;
+        }
+
         return response.json();
+    }
+
+    // Helper to update answer count on the page
+    function updateAnswerCount(delta) {
+        const countEl = document.getElementById('answers-count');
+        const labelEl = document.getElementById('answers-label');
+        if (countEl) {
+            const newCount = parseInt(countEl.textContent.trim(), 10) + delta;
+            countEl.textContent = newCount;
+            if (labelEl) {
+                labelEl.textContent = newCount === 1 ? 'Answer' : 'Answers';
+            }
+        }
     }
 
     // Handle Question Follow
@@ -44,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     // Update button state
                     if (data.following) {
                         button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors flex items-center gap-1.5";
@@ -70,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -99,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     // Update button state
                     if (data.following) {
                         button.className = "px-3 py-1.5 text-sm font-medium text-text-secondary bg-surface-highlight rounded hover:bg-surface-highlight/80 hover:text-text-primary transition-colors";
@@ -111,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -141,11 +161,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    window.location.href = data.redirect;
+                    showToast(data.message); // Show the success message
+                    setTimeout(() => {
+                        window.location.href = data.redirect; // Then redirect after a short delay
+                    }, 500); // Adjust delay as needed
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             }
         });
     });
@@ -176,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!data) return;
 
                 if (data.success) {
-                    showMessage(data.message);
+                    showToast(data.message);
                     textarea.value = '';
                     // Append new answer
                     const answersList = document.getElementById('answers-list');
@@ -185,12 +208,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     temp.innerHTML = data.html;
                     answersList.prepend(temp.firstElementChild);
 
+                    // Update answer count
+                    updateAnswerCount(1);
+
                     // Re-attach listeners to new elements (edit/delete buttons)
                     attachAnswerListeners(answersList.firstElementChild);
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('An error occurred', 'error');
+                showToast('An error occurred', 'error');
             } finally {
                 button.disabled = false;
             }
@@ -226,25 +252,29 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         // Update the display div
                         const displayDiv = document.getElementById('answer-display' + answerId);
                         const proseDiv = displayDiv.querySelector('.prose');
 
                         proseDiv.innerHTML = data.body.replace(/\n/g, '<br>');
 
-                        // Update edited timestamp
+                        // Update edited timestamp - find timestamp container in header
                         const container = document.getElementById('answer-container' + answerId);
-                        const timestampDiv = container.querySelector('.text-xs.text-text-secondary.flex.flex-col.items-end');
-                        if (timestampDiv) {
-                            // Check if edited span already exists
-                            let editedSpan = timestampDiv.querySelector('.text-text-tertiary');
-                            if (!editedSpan) {
-                                editedSpan = document.createElement('span');
-                                editedSpan.className = 'text-text-tertiary';
-                                timestampDiv.appendChild(editedSpan);
+                        const timestampContainer = container.querySelector('.text-xs.text-text-tertiary');
+                        if (timestampContainer) {
+                            // Find or create edited indicator
+                            let editedIndicator = timestampContainer.querySelector('.italic');
+                            if (!editedIndicator) {
+                                const separator = document.createElement('span');
+                                separator.className = 'text-zinc-600';
+                                separator.textContent = ' • ';
+                                editedIndicator = document.createElement('span');
+                                editedIndicator.className = 'italic';
+                                editedIndicator.textContent = 'edited';
+                                timestampContainer.appendChild(separator);
+                                timestampContainer.appendChild(editedIndicator);
                             }
-                            editedSpan.textContent = 'Edited ' + data.edited_at;
                         }
 
                         // Toggle back to view mode
@@ -252,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 } finally {
                     button.disabled = false;
                 }
@@ -285,12 +315,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         container.remove();
+                        // Update answer count
+                        updateAnswerCount(-1);
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 }
             });
         });
@@ -317,31 +349,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const data = await handleFetchResponse(response);
                 if (data && data.success) {
-                    showMessage(data.message);
-                    textarea.value = ''; 
-                    
+                    showToast(data.message);
+                    textarea.value = '';
+
                     const containerDiv = form.closest('.mt-6');
                     const list = containerDiv.querySelector('ul');
-                    
+
                     if (list) {
                         // Append new comment HTML
                         const temp = document.createElement('div');
                         temp.innerHTML = data.html;
                         const newComment = temp.firstElementChild;
                         list.prepend(newComment);
-                        
+
                         // Attach listeners to the new comment
                         attachCommentListeners(newComment);
                     } else {
-                        
+
                         window.location.reload(); //No comments exist
                     }
                 }
-            } catch (error) { 
+            } catch (error) {
                 console.error('Error:', error);
-                showMessage('Error posting comment', 'error'); 
-            } finally { 
-                button.disabled = false; 
+                showToast('Error posting comment', 'error');
+            } finally {
+                button.disabled = false;
             }
         });
     });
@@ -365,31 +397,31 @@ document.addEventListener('DOMContentLoaded', function () {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({ 
-                            _method: 'PUT', 
-                            body: textarea.value 
+                        body: JSON.stringify({
+                            _method: 'PUT',
+                            body: textarea.value
                         })
                     });
 
                     const data = await handleFetchResponse(response);
                     if (data && data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         // Update the display div
                         const textContainer = document.querySelector(`#comment-display-${commentId} .comment-content`);
-                        if(textContainer) textContainer.innerHTML = data.body;
-                        
+                        if (textContainer) textContainer.innerHTML = data.body;
+
                         const timeSpan = document.querySelector(`#comment-display-${commentId} .comment-timestamp`);
-                        
+
                         if (timeSpan && data.edited_at_html) {
                             // Update the text to show the new time and "Edited" status
                             timeSpan.innerHTML = data.edited_at_html;
                         }
                         window.toggleCommentEdit(commentId);
-                        
+
                     }
-                } catch (error) { 
+                } catch (error) {
                     console.error('Error:', error);
-                    showMessage('Error updating comment', 'error'); 
+                    showToast('Error updating comment', 'error');
                 } finally {
                     button.disabled = false;
                 }
@@ -401,7 +433,7 @@ document.addEventListener('DOMContentLoaded', function () {
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 if (!confirm('Delete this comment?')) return;
-                
+
                 const commentId = form.dataset.commentId;
                 const listItem = document.getElementById('comment-' + commentId);
 
@@ -418,12 +450,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const data = await handleFetchResponse(response);
                     if (data && data.success) {
-                        showMessage(data.message);
+                        showToast(data.message);
                         if (listItem) listItem.remove();
                     }
-                } catch (error) { 
+                } catch (error) {
                     console.error('Error:', error);
-                    showMessage('Error deleting comment', 'error'); 
+                    showToast('Error deleting comment', 'error');
                 }
             });
         });
@@ -432,7 +464,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Initial attachment
     attachCommentListeners();
 
-     // Initial attachment for existing answers
+    // Initial attachment for existing answers
     const answersList = document.getElementById('answers-list');
     if (answersList) {
         attachAnswerListeners(answersList);
@@ -448,13 +480,13 @@ document.addEventListener('DOMContentLoaded', function () {
         voteButtons.forEach(button => {
             button.addEventListener('click', async function (e) {
                 e.preventDefault();
-                
+
                 // Add click animation
                 button.style.transform = 'scale(0.85)';
                 setTimeout(() => {
                     button.style.transform = 'scale(1)';
                 }, 150);
-                
+
                 // Check if user is logged in
                 if (!document.querySelector('meta[name="csrf-token"]')) {
                     window.location.href = '/login';
@@ -479,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!data) return;
 
                     if (data.error) {
-                        showMessage(data.error, 'error');
+                        showToast(data.error, 'error');
                         return;
                     }
 
@@ -560,14 +592,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showMessage('An error occurred', 'error');
+                    showToast('An error occurred', 'error');
                 }
             });
         });
     });
 
     // Handle Accept Answer
-    document.addEventListener('click', async function(e) {
+    document.addEventListener('click', async function (e) {
         const acceptBtn = e.target.closest('.accept-answer-btn');
         if (!acceptBtn) return;
 
@@ -589,18 +621,18 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!data) return;
 
             if (data.success) {
-                showMessage(data.message);
+                showToast(data.message);
 
                 // Remove accepted state from all answers
                 document.querySelectorAll('.accept-answer-btn').forEach(btn => {
                     btn.dataset.accepted = 'false';
-                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50');
-                    btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
+                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
+                    btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
                     btn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
                         </svg>
-                        Mark as Accepted
+                        Accept
                     `;
                     // Remove accepted badge from all answers
                     const answerContainer = btn.closest('[id^="answer-container"]');
@@ -612,8 +644,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.is_accepted) {
                     // Set this answer as accepted
                     acceptBtn.dataset.accepted = 'true';
-                    acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'hover:bg-accent/10', 'hover:text-accent', 'border-surface-highlight');
-                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50');
+                    acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
+                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
                     acceptBtn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
@@ -637,12 +669,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (questionTitleContainer && !document.getElementById('solved-badge')) {
                         const solvedBadge = document.createElement('span');
                         solvedBadge.id = 'solved-badge';
-                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 flex items-center gap-1.5 shrink-0';
+                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0';
                         solvedBadge.innerHTML = `
+                            Solved
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
                             </svg>
-                            Solved
                         `;
                         questionTitleContainer.appendChild(solvedBadge);
                     }
@@ -678,7 +710,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } catch (error) {
             console.error('Error:', error);
-            showMessage('An error occurred', 'error');
+            showToast('An error occurred', 'error');
         }
     });
 });

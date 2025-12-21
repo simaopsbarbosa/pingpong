@@ -1,7 +1,7 @@
 <li id="comment-{{ $comment->id }}"
     class="text-sm group border-b border-surface-highlight/50 pb-2 last:border-0 last:pb-0">
     @php
-        $isBlocked = Auth::check() && Auth::user()->isBlocked();
+        $isRestricted = Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended());
     @endphp
     <div id="comment-display-{{ $comment->id }}" class="flex justify-between items-baseline">
         <div class="text-text-primary">
@@ -28,7 +28,7 @@
                     <x-button type="button" onclick="openReportModal('{{ route('comments.report', $comment->id) }}')"
                         variant="ghost"
                         class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-text-tertiary hover:!text-red-500"
-                        :disabled="$isBlocked">
+                        :disabled="$isRestricted">
                         Report
                     </x-button>
                 @endif
@@ -36,7 +36,7 @@
                 @if(Auth::id() === $comment->author_id || Auth::user()->canModerate())
                     <x-button type="button" onclick="toggleCommentEdit({{ $comment->id }})" variant="ghost"
                         class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-text-tertiary hover:!text-accent"
-                        :disabled="$isBlocked">
+                        :disabled="$isRestricted">
                         Edit
                     </x-button>
 
@@ -46,7 +46,7 @@
                         @method('DELETE')
                         <x-button type="submit" variant="ghost"
                             class="!p-0 !text-xs !uppercase !font-bold !tracking-wide !text-red-500 hover:!text-red-400"
-                            :disabled="$isBlocked">
+                            :disabled="$isRestricted">
                             Delete
                         </x-button>
                     </form>

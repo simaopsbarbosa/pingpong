@@ -164,6 +164,24 @@
                                     <span class="font-bold">{{ $case->user_history['penalized'] }}</span>
                                 </div>
                             </div>
+
+                            <!-- Warn Action -->
+                            @if($case->reported_user)
+                                <details class="group">
+                                    <summary class="cursor-pointer text-xs text-yellow-500 font-bold hover:text-yellow-400 transition-colors mb-2 select-none">
+                                        Warn User &darr;
+                                    </summary>
+                                    <form action="{{ route('moderator.users.warn', $case->reported_user->id) }}" method="POST" class="space-y-2 bg-surface-highlight/10 p-2 rounded border border-surface-highlight">
+                                        @csrf
+                                        @method('PUT')
+                                        <textarea name="reason" rows="2" placeholder="Reason for warning..." required
+                                            class="w-full bg-background border border-surface-highlight rounded px-2 py-1 text-xs text-text-primary focus:outline-none focus:border-accent resize-none"></textarea>
+                                        <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-bold py-1.5 rounded transition-colors">
+                                            Send Warning
+                                        </button>
+                                    </form>
+                                </details>
+                            @endif
                         </div>
 
                         <div>

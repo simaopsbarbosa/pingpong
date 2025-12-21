@@ -1,9 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.primary')
 
 @section('title', $question->title)
 
-@section('content')
-    <div class="space-y-6">
+@section('main-title', 'Question Discussion')
+@section('main-subtitle', 'View details and contribute to the conversation')
+
+@section('main-content')
         <div class="flex items-center justify-between mb-6">
             <a href="{{ Auth::check() ? route('feed') : route('top') }}"
                 class="text-text-secondary hover:text-accent text-sm font-medium transition-colors uppercase tracking-wide flex items-center gap-2">
@@ -28,19 +30,19 @@
                     </div>
                     @php
                         $userVote = Auth::check() ? $question->userVote(Auth::id()) : null;
-                        $isBlocked = Auth::check() && Auth::user()->isBlocked();
+                        $isRestricted = Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended());
                     @endphp
                     @if(Auth::check())
                         <div class="flex flex-col items-center mt-2 w-12" data-vote-type="question" data-vote-id="{{ $question->id }}">
-                            <button class="vote-btn upvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
-                                data-vote-positive="true" {{ $isBlocked ? 'disabled' : '' }}>
+                            <button class="vote-btn upvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userVote && $userVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="true" {{ $isRestricted ? 'disabled' : '' }}>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
                                 </svg>
                             </button>
                             <span class="text-sm font-semibold text-text-primary vote-score">{{ $question->vote_score }}</span>
-                            <button class="vote-btn downvote {{ $isBlocked ? 'text-gray-400 cursor-not-allowed' : ($userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isBlocked ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
-                                data-vote-positive="false" {{ $isBlocked ? 'disabled' : '' }}>
+                            <button class="vote-btn downvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userVote && !$userVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150" 
+                                data-vote-positive="false" {{ $isRestricted ? 'disabled' : '' }}>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                 </svg>
@@ -69,7 +71,7 @@
                         <div class="flex items-center gap-3 flex-wrap">
                             <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
                             @if($question->accepted_answer_id)
-                                <span class="bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0 -mb-1" id="solved-badge">
+                                <span class="bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0 mb-1" id="solved-badge">
                                     Solved
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
@@ -120,7 +122,7 @@
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
                                     class="py-1! px-3! text-xs! flex items-center gap-1"
-                                    :disabled="$isBlocked">
+                                    :disabled="$isRestricted">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-2.828 0L9 13zm-6 6h6" /></svg>
                                     Edit
                                 </x-button>
@@ -131,7 +133,7 @@
                                     @method('DELETE')
                                     <button type="submit"
                                         class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-red-500 border border-red-900/30 hover:bg-red-900/20 transition-colors uppercase tracking-wider h-full gap-1"
-                                        :disabled="$isBlocked">
+                                        :disabled="$isRestricted">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
                                         Delete
                                     </button>
@@ -152,11 +154,11 @@
                                 <span class="font-medium text-text-tertiary">[deleted]</span>
                             @endif
                         </span>
-                        <div class="flex flex-col gap-0.5 text-text-tertiary">
-                            <span>Created {{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                        <div class="flex items-center gap-2 text-text-tertiary">
+                            <span>{{ $question->created_at->diffForHumans() }}</span>
                             @if($question->edited_at && $question->edited_at->ne($question->created_at))
-                                <span>Edited
-                                    {{ $question->edited_at->format('F j, Y, g:i a') }}</span>
+                                <span class="text-zinc-600">•</span>
+                                <span class="italic">edited {{ $question->edited_at->diffForHumans() }}</span>
                             @endif
                         </div>
                     </div>
@@ -191,8 +193,8 @@
                                     <div
                                         class="border border-surface-highlight bg-zinc-950 p-1 group hover:border-accent/50 transition-colors">
                                         @if($isImage)
-                                            <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank">
-                                                <img src="{{ asset('storage/' . $attachment->file_path) }}" alt="Attachment"
+                                            <a href="{{ $attachment->file_url }}" target="_blank">
+                                                <img src="{{ $attachment->file_url }}" alt="Attachment"
                                                     class="w-full h-48 object-contain bg-zinc-950">
                                             </a>
                                         @else
@@ -204,7 +206,7 @@
                                                     </path>
                                                 </svg>
                                                 <div class="flex-1 truncate">
-                                                    <a href="{{ asset('storage/' . $attachment->file_path) }}" target="_blank"
+                                                    <a href="{{ $attachment->file_url }}" target="_blank"
                                                         class="text-text-primary hover:text-accent font-medium text-sm transition-colors block truncate">
                                                         {{ basename($attachment->file_path) }}
                                                     </a>
@@ -229,11 +231,10 @@
 
         <div class="mt-12">
             <div class="flex items-center gap-2 mb-6">
-                <h3 class="text-xl font-bold text-text-primary">
+                <h3 class="text-xl font-bold text-text-primary" id="answers-count">
                     {{ $question->answers->count() }}
                 </h3>
-                <span
-                    class="text-lg text-text-secondary font-normal">{{ Str::plural('Answer', $question->answers->count()) }}</span>
+                <span class="text-lg text-text-secondary font-normal" id="answers-label">{{ Str::plural('Answer', $question->answers->count()) }}</span>
             </div>
 
             <div class="space-y-6" id="answers-list">
@@ -247,7 +248,7 @@
         <div class="mt-8 border-t border-surface-highlight pt-8">
             <h3 class="text-lg font-bold text-text-primary mb-4">Your Answer</h3>
 
-            @if(Auth::check() && !Auth::user()->isBlocked())
+            @if(Auth::check() && !Auth::user()->isBlocked() && !Auth::user()->isSuspended())
                 <form action="{{ route('answers.store', $question->id) }}" method="POST" class="ajax-post-answer">
                     @csrf
                     <div class="mb-4">
@@ -265,9 +266,9 @@
                         </x-button>
                     </div>
                 </form>
-            @elseif(Auth::check() && Auth::user()->isBlocked())
+            @elseif(Auth::check() && (Auth::user()->isBlocked() || Auth::user()->isSuspended()))
                 <div class="bg-red-900/20 border border-red-900 p-4 text-red-400 text-sm">
-                    You are blocked and cannot answer.
+                    You are forbidden from answering questions.
                 </div>
             @else
                 <div class="bg-surface-highlight/20 border border-surface-highlight p-6 text-center">
@@ -279,5 +280,4 @@
                 </div>
             @endif
         </div>
-    </div>
 @endsection

@@ -63,7 +63,8 @@ class QuestionTest extends TestCase
             'body' => 'This is the body of the new question.',
         ]);
 
-        $response->assertRedirect(route('home'));
+        $question = Question::where('title', 'New Question')->first();
+        $response->assertRedirect(route('questions.show', $question->id));
         $this->assertDatabaseHas('question', [
             'title' => 'New Question',
             'author_id' => $user->id,
@@ -82,7 +83,8 @@ class QuestionTest extends TestCase
             'attachment' => $file,
         ]);
 
-        $response->assertRedirect(route('home'));
+        $question = Question::where('title', 'Question with Image')->first();
+        $response->assertRedirect(route('questions.show', $question->id));
 
         $question = Question::where('title', 'Question with Image')->first();
         $this->assertNotNull($question);
@@ -93,7 +95,7 @@ class QuestionTest extends TestCase
 
         // Get the attachment path from DB to verify storage
         $attachment = $question->attachments()->first();
-        $this->assertTrue(Storage::disk('public')->exists($attachment->file_path));
+        $this->assertTrue(Storage::disk('public')->exists('attachments/'.$attachment->file_path));
     }
 
     public function test_user_cannot_upload_non_image_attachment()
@@ -132,19 +134,20 @@ class QuestionTest extends TestCase
 
         // Add an attachment to verify it gets deleted
         $file = UploadedFile::fake()->image('photo.jpg');
-        $path = $file->store('attachments', 'public');
+        $fileName = $file->hashName();
+        $file->storeAs('attachments', $fileName, 'public');
 
         $attachment = new Attachment;
         $attachment->question_id = $question->id;
-        $attachment->file_path = $path;
+        $attachment->file_path = $fileName;
         $attachment->save();
 
         $response = $this->actingAs($user)->delete(route('questions.destroy', $question->id));
 
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('questions.mine'));
         $this->assertDatabaseMissing('question', ['id' => $question->id]);
         $this->assertDatabaseMissing('attachment', ['id' => $attachment->id]);
-        $this->assertFalse(Storage::disk('public')->exists($path));
+        $this->assertFalse(Storage::disk('public')->exists('attachments/'.$fileName));
     }
 
     public function test_user_cannot_delete_others_question()

@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Attachment;
 use App\Models\Question;
 use App\Models\Tag;
+use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use App\Services\BadgeService;
 
 class QuestionController extends Controller
 {
@@ -54,7 +52,7 @@ class QuestionController extends Controller
             ->take(10)
             ->get();
 
-        return view('pages.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
+        return view('pages.questions.home', compact('topQuestions', 'recentQuestions', 'popularTags', 'feedQuestions', 'followedTags'));
     }
 
     /**
@@ -65,7 +63,7 @@ class QuestionController extends Controller
         $questions = $this->getFeedQuery()
             ->paginate(10);
 
-        return view('pages.feed', compact('questions'));
+        return view('pages.questions.feed', compact('questions'));
     }
 
     /**
@@ -86,6 +84,7 @@ class QuestionController extends Controller
                 // If user follows nothing, show nothing (feed should be empty)
                 if ($followedTagIds->isEmpty() && $followedQuestionIds->isEmpty()) {
                     $q->whereRaw('1 = 0');
+
                     return;
                 }
 
@@ -99,17 +98,38 @@ class QuestionController extends Controller
     }
 
     /**
-     * Display top questions ordered by answer count.
+     * Display top questions ordered by vote score, then answer count.
      */
     public function top()
     {
         $questions = Question::with('author')
             ->withCount(['answers', 'attachments'])
-            ->orderBy('answers_count', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->withCount(['votes as upvotes' => fn ($q) => $q->where('is_positive', true)])
+            ->withCount(['votes as downvotes' => fn ($q) => $q->where('is_positive', false)])
+            ->get()
+            ->map(function ($q) {
+                $q->vote_score = ($q->upvotes ?? 0) - ($q->downvotes ?? 0);
 
-        return view('pages.top', compact('questions'));
+                return $q;
+            })
+            ->sortBy([
+                ['vote_score', 'desc'],
+                ['answers_count', 'desc'],
+            ])
+            ->values();
+
+        // Manual pagination
+        $page = request()->get('page', 1);
+        $perPage = 20;
+        $questions = new \Illuminate\Pagination\LengthAwarePaginator(
+            $questions->forPage($page, $perPage),
+            $questions->count(),
+            $perPage,
+            $page,
+            ['path' => request()->url()]
+        );
+
+        return view('pages.questions.top', compact('questions'));
     }
 
     /**
@@ -122,7 +142,7 @@ class QuestionController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        return view('pages.recent', compact('questions'));
+        return view('pages.questions.recent', compact('questions'));
     }
 
     /**
@@ -166,37 +186,32 @@ class QuestionController extends Controller
     {
         $user = $request->user();
 
-        if ($user->isSuspended()) {
-            return redirect()->back()->with('error', 'You are suspended and cannot post questions.');
-        }
-
         Gate::authorize('create', Question::class);
 
         $validated = $this->validateQuestion($request);
 
-        DB::transaction(function () use ($validated, $request) {
-            $question = new Question;
-            $question->title = $validated['title'];
-            $question->body = $validated['body'];
-            $question->author_id = Auth::id();
-            $question->save();
+        $question = new Question;
+        $question->title = $validated['title'];
+        $question->body = $validated['body'];
+        $question->author_id = Auth::id();
+        $question->save();
 
-            if ($request->has('tags')) {
-                $question->tags()->attach($request->input('tags'));
-            }
+        if ($request->has('tags')) {
+            $question->tags()->attach($request->input('tags'));
+        }
 
-            if ($request->hasFile('attachment')) {
-                $this->storeAttachment($question, $request->file('attachment'));
-            }
+        if ($request->hasFile('attachment')) {
+            $this->storeAttachment($question, $request->file('attachment'));
+        }
 
-            // Badge logic: check after question creation
-            $user = Auth::user();
-            if ($user) {
-                app(BadgeService::class)->checkAndAwardBadges($user);
-            }
-        });
+        // Badge logic: check after question creation
+        $user = Auth::user();
+        if ($user) {
+            app(BadgeService::class)->checkAndAwardBadges($user);
+        }
 
-        return redirect()->route('home')->with('success', 'Question posted successfully!');
+        return redirect()->route('questions.show', $question->id)
+            ->with('success', 'Question posted successfully');
     }
 
     /**
@@ -212,15 +227,17 @@ class QuestionController extends Controller
             ->latest()
             ->paginate(6, ['*'], 'q_page');
 
-
         $answersQuery = $question->answers()
             ->with(['author', 'comments.author', 'votes']);
 
         $acceptedId = $question->accepted_answer_id;
         $answers = $answersQuery->get();
 
-        $answers = $answers->sortByDesc(function($a) use ($acceptedId) {
-            if ($a->id === $acceptedId) return PHP_INT_MAX;
+        $answers = $answers->sortByDesc(function ($a) use ($acceptedId) {
+            if ($a->id === $acceptedId) {
+                return PHP_INT_MAX;
+            }
+
             return $a->vote_score;
         })->values();
 
@@ -268,22 +285,20 @@ class QuestionController extends Controller
 
         $validated = $this->validateQuestion($request);
 
-        DB::transaction(function () use ($question, $validated, $request) {
-            $question->title = $validated['title'];
-            $question->body = $validated['body'];
-            $question->save();
+        $question->title = $validated['title'];
+        $question->body = $validated['body'];
+        $question->save();
 
-            // Sync tags
-            $question->tags()->sync($request->input('tags', []));
+        // Sync tags
+        $question->tags()->sync($request->input('tags', []));
 
-            // Handle attachment replacement
-            if ($request->hasFile('attachment')) {
-                $this->deleteAttachments($question);
-                $this->storeAttachment($question, $request->file('attachment'));
-            }
-        });
+        // Handle attachment replacement
+        if ($request->hasFile('attachment')) {
+            $this->deleteAttachments($question);
+            $this->storeAttachment($question, $request->file('attachment'));
+        }
 
-        return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully!');
+        return redirect()->route('questions.show', $question->id)->with('success', 'Question updated successfully');
     }
 
     /**
@@ -295,20 +310,19 @@ class QuestionController extends Controller
 
         Gate::authorize('delete', $question);
 
-        DB::transaction(function () use ($question) {
-            $this->deleteAttachments($question);
-            $question->delete();
-        });
+        $this->deleteAttachments($question);
+        $question->delete();
 
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Question deleted successfully.',
-                'redirect' => route('home'),
+                'message' => 'Question deleted successfully',
+                'redirect' => route('questions.mine'),
             ]);
         }
 
-        return redirect()->route('home')->with('success', 'Question deleted successfully.');
+        return redirect()->route('questions.mine')
+            ->with('success', 'Question deleted successfully');
     }
 
     /*
@@ -336,11 +350,15 @@ class QuestionController extends Controller
      */
     private function storeAttachment(Question $question, $file)
     {
-        $path = $file->store('attachments', 'public');
+        $result = FileController::upload('attachments', $question->id, $file);
+
+        if (! $result['success']) {
+            return;
+        }
 
         $attachment = new Attachment;
         $attachment->question_id = $question->id;
-        $attachment->file_path = $path;
+        $attachment->file_path = $result['fileName'];
         $attachment->save();
     }
 
@@ -350,7 +368,7 @@ class QuestionController extends Controller
     private function deleteAttachments(Question $question)
     {
         foreach ($question->attachments as $attachment) {
-            Storage::disk('public')->delete($attachment->file_path);
+            FileController::delete('attachments', $attachment->file_path);
             $attachment->delete();
         }
     }

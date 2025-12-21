@@ -12,13 +12,13 @@ use Tests\TestCase;
 
 class DeleteAccountTest extends TestCase
 {
-    // Use RefreshDatabase to ensure a clean state, 
+    // Use RefreshDatabase to ensure a clean state,
     // but we need to be careful if the parent TestCase also seeds.
-    // Given the project structure, I will try without RefreshDatabase first 
+    // Given the project structure, I will try without RefreshDatabase first
     // and rely on the parent TestCase setup if it's doing full resets.
     // However, for safety in standard Laravel apps, RefreshDatabase is good.
     // Let's assume standard behavior + the seeded data from TestCase.
-    
+
     // use RefreshDatabase;
 
     public function test_user_can_delete_their_own_account_with_correct_password()
@@ -43,7 +43,7 @@ class DeleteAccountTest extends TestCase
 
         $response->assertRedirect('/');
         $response->assertSessionHas('success', 'Your account has been deleted.');
-        
+
         $this->assertGuest();
 
         // Verify user is deleted
@@ -54,7 +54,7 @@ class DeleteAccountTest extends TestCase
             'id' => $question->id,
             'author_id' => null,
         ]);
-        
+
         $this->assertDatabaseHas('answer', [
             'id' => $answer->id,
             'author_id' => null,
@@ -79,7 +79,7 @@ class DeleteAccountTest extends TestCase
         ]);
 
         $response->assertSessionHasErrorsIn('userDeletion', ['password']);
-        
+
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas('users', ['id' => $user->id]);
     }
@@ -99,7 +99,7 @@ class DeleteAccountTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseMissing('users', ['id' => $userToDelete->id]);
-        
+
         // Check anonymization
         $this->assertDatabaseHas('question', [
             'id' => $question->id,

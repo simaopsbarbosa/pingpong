@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\NotificationSend;
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-
-use App\Models\Notification;
-use App\Events\NotificationSend;
 
 class AdminUserController extends Controller
 {
@@ -85,7 +84,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $user)
-            ->with('success', "User '{$user->username}' created successfully.");
+            ->with('success', "User '{$user->username}' created successfully");
     }
 
     /**
@@ -164,7 +163,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.show', $user)
-            ->with('success', "User '{$user->username}' updated successfully.");
+            ->with('success', "User '{$user->username}' updated successfully");
     }
 
     /**

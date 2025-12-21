@@ -2,9 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Answer;
 use App\Models\User;
-use App\Models\Question;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +18,7 @@ class NotificationFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(), 
+            'user_id' => User::factory(),
             'content' => $this->faker->sentence(),
             'type' => $this->faker->randomElement(['Answer Posted', 'Vote Received', 'General']),
             'link' => '/some/random/url',

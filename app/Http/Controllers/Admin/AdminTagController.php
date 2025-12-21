@@ -81,7 +81,7 @@ class AdminTagController extends Controller
 
             return redirect()
                 ->route('admin.tags.show', $tag)
-                ->with('success', "Tag '{$tag->name}' created successfully.");
+                ->with('success', "Tag '{$tag->name}' created successfully");
         } catch (\Exception $e) {
             return back()
                 ->withInput()
@@ -137,7 +137,7 @@ class AdminTagController extends Controller
 
         return redirect()
             ->route('admin.tags.show', $tag)
-            ->with('success', "Tag '{$tag->name}' updated successfully.");
+            ->with('success', "Tag '{$tag->name}' updated successfully");
     }
 
     /**
@@ -231,7 +231,7 @@ class AdminTagController extends Controller
         try {
             $this->tagService->addSynonym($tag, $validated['synonym']);
 
-            return back()->with('success', "Synonym '{$validated['synonym']}' added successfully.");
+            return back()->with('success', "Synonym '{$validated['synonym']}' added successfully");
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
@@ -253,7 +253,7 @@ class AdminTagController extends Controller
             $removed = $this->tagService->removeSynonym($tag, $validated['synonym']);
 
             if ($removed) {
-                return back()->with('success', "Synonym '{$validated['synonym']}' removed successfully.");
+                return back()->with('success', "Synonym '{$validated['synonym']}' removed successfully");
             } else {
                 return back()->withErrors(['error' => "Synonym '{$validated['synonym']}' not found."]);
             }

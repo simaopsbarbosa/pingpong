@@ -5,7 +5,7 @@
 @section('content')
     <div class="flex flex-col lg:flex-row gap-8">
         {{-- Main Content Column --}}
-        <div class="flex-1 space-y-8">
+        <div class="flex-1 space-y-8 min-w-0">
             {{-- Welcome / Hero --}}
             <div class="border-b border-surface-highlight pb-6">
                 @php
@@ -107,7 +107,7 @@
         </div>
 
         {{-- Sidebar Column (Right) --}}
-        <aside class="hidden lg:block lg:w-80 shrink-0 space-y-6 sticky top-16 self-start">
+        <aside class="w-full lg:w-80 shrink-0 space-y-6 lg:sticky  lg:self-start">
             {{-- Popular Tags Section --}}
             <section>
                 <div class="flex items-center justify-between mb-4">

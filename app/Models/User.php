@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\FileController;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+// Import Eloquent relationship classes.
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-// Import Eloquent relationship classes.
-use Illuminate\Support\Facades\Storage;
-
-use App\Notifications\ResetPasswordNotification;
 
 class User extends Authenticatable
 {
@@ -91,7 +90,26 @@ class User extends Authenticatable
             return $value;
         }
 
-        return Storage::disk('public')->url($value);
+        return asset('avatars/'.$value);
+    }
+
+    /**
+     * Get the user's profile image using FileController.
+     * Returns null if no avatar, allowing views to show initial letter.
+     */
+    public function getProfileImage(): ?string
+    {
+        $avatar = $this->getRawOriginal('avatar_url');
+
+        if (! $avatar) {
+            return null;
+        }
+
+        if (str_starts_with($avatar, 'http')) {
+            return $avatar;
+        }
+
+        return asset('avatars/'.$avatar);
     }
 
     /**
@@ -153,7 +171,7 @@ class User extends Authenticatable
 
         return $activeSuspension;
     }
-    
+
     /**
      * Relationship: User has many notifications.
      */
@@ -202,14 +220,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Badge::class, 'user_badge', 'user_id', 'badge_id')
             ->withPivot('awarded_at')
             ->orderByPivot('awarded_at', 'desc');
-    }
-
-    /**
-     * Relationship: Reputation history entries for this user.
-     */
-    public function reputationHistory(): HasMany
-    {
-        return $this->hasMany(ReputationHistory::class, 'user_id');
     }
 
     /**
@@ -262,5 +272,27 @@ class User extends Authenticatable
         $changes = $this->followedTags()->toggle($tagId);
 
         return ! empty($changes['attached']);
+    }
+
+    /**
+     * Add reputation points to the user.
+     *
+     * @param  int  $points  Points to add (can be negative to subtract)
+     */
+    public function addReputation(int $points): void
+    {
+        $this->reputation = max(0, $this->reputation + $points);
+        $this->save();
+    }
+
+    /**
+     * Remove reputation points from the user.
+     *
+     * @param  int  $points  Points to remove
+     */
+    public function removeReputation(int $points): void
+    {
+        $this->reputation = max(0, $this->reputation - $points);
+        $this->save();
     }
 }

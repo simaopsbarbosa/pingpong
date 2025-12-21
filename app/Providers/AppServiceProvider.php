@@ -2,18 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\Notification;
 use App\Models\Question;
 use App\Models\Report;
 use App\Models\User;
-use App\Models\Notification;
-use App\Policies\AnswerPolicy;
 use App\Policies\QuestionPolicy;
 use App\Policies\ReportPolicy;
-use App\Policies\TagPolicy;
 use App\Policies\UserPolicy;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -39,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
      * Bootstrap any application services.
      */
     public function boot(): void
-    {   
+    {
         // Register User Policy
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Question::class, QuestionPolicy::class);
@@ -47,30 +45,40 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\Answer::class, \App\Policies\AnswerPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
 
+        // Define gates for VotePolicy (not tied to a specific model)
+        Gate::define('vote', [\App\Policies\VotePolicy::class, 'vote']);
+        Gate::define('downvote', [\App\Policies\VotePolicy::class, 'downvote']);
+
+        // Define gates for ModerationPolicy
+        Gate::define('viewReports', [\App\Policies\ModerationPolicy::class, 'viewReports']);
+        Gate::define('warnUser', [\App\Policies\ModerationPolicy::class, 'warnUser']);
+        Gate::define('suspendUser', [\App\Policies\ModerationPolicy::class, 'suspendUser']);
+        Gate::define('unsuspendUser', [\App\Policies\ModerationPolicy::class, 'unsuspendUser']);
+
         View::composer('layouts.app', function ($view) {
-        if (Auth::check()) {
-    
-            $notifications = Notification::where('user_id', Auth::id())
-                ->where(function($q) {
-                    $q->whereNull('snoozed_until')
-                    ->orWhere('snoozed_until', '<', now());
-                })
-                ->orderByRaw('COALESCE(snoozed_until, created_at) DESC')
-                ->limit(10)
-                ->get();
+            if (Auth::check()) {
 
-            $unreadCount = Notification::where('user_id', Auth::id())
-                ->where('is_read', false)
-                ->where(function($q) {
-                    $q->whereNull('snoozed_until')
-                    ->orWhere('snoozed_until', '<', now());
-                })
-                ->count();
+                $notifications = Notification::where('user_id', Auth::id())
+                    ->where(function ($q) {
+                        $q->whereNull('snoozed_until')
+                            ->orWhere('snoozed_until', '<', now());
+                    })
+                    ->orderByRaw('COALESCE(snoozed_until, created_at) DESC')
+                    ->limit(10)
+                    ->get();
 
-            $view->with('globalNotifications', $notifications)
-                 ->with('unreadCount', $unreadCount);
-        }
-    });
+                $unreadCount = Notification::where('user_id', Auth::id())
+                    ->where('is_read', false)
+                    ->where(function ($q) {
+                        $q->whereNull('snoozed_until')
+                            ->orWhere('snoozed_until', '<', now());
+                    })
+                    ->count();
+
+                $view->with('globalNotifications', $notifications)
+                    ->with('unreadCount', $unreadCount);
+            }
+        });
 
         // Global check: Blocked users cannot publish content.
         Gate::before(function ($user, $ability) {

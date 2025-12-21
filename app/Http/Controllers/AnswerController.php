@@ -2,26 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Answer;
-use App\Models\Question;
-use App\Models\Notification;
 use App\Events\NotificationSend;
-use App\Notifications\AnswerPosted; 
-use Illuminate\Support\Str;
+use App\Models\Answer;
+use App\Models\Notification;
+use App\Models\Question;
+use App\Notifications\AnswerPosted;
+use App\Services\BadgeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use App\Services\BadgeService;
+use Illuminate\Support\Str;
 
 class AnswerController extends Controller
 {
     public function store(Request $request, $question_id)
     {
         $user = $request->user();
-
-        if ($user->isSuspended()) {
-            return redirect()->back()->with('error', 'You are suspended and cannot post answers.');
-        }
 
         Gate::authorize('create', Answer::class);
 
@@ -36,7 +32,6 @@ class AnswerController extends Controller
         $answer->question_id = $question->id;
         $answer->author_id = Auth::id();
 
-
         $answer->save();
 
         // Badge attribution logic
@@ -48,18 +43,18 @@ class AnswerController extends Controller
         $owner = $question->author;
 
         if ($owner && $owner->id !== Auth::id()) {
-            $notification= Notification::create([
+            $notification = Notification::create([
                 'user_id' => $owner->id,
-                'content' => Auth::user()->display_name . ' answered to: "' . Str::limit($question->title, 30) . '"',
-                'type' => 'Answer Posted', 
-                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'content' => Auth::user()->display_name.' answered to: "'.Str::limit($question->title, 30).'"',
+                'type' => 'Answer Posted',
+                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
                 'is_read' => false,
                 'created_at' => now(),
-             ]);
+            ]);
 
-              event(new NotificationSend($notification)); //pusher
+            event(new NotificationSend($notification)); // pusher
 
-              $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
+            $owner->notify(new AnswerPosted($question, Auth::user(), $answer->id)); // mail
         }
 
         // Notify Followers
@@ -71,9 +66,9 @@ class AnswerController extends Controller
 
             $notification = Notification::create([
                 'user_id' => $follower->id,
-                'content' => Auth::user()->display_name . ' answered a question you follow: "' . Str::limit($question->title, 30) . '"',
+                'content' => Auth::user()->display_name.' answered a question you follow: "'.Str::limit($question->title, 30).'"',
                 'type' => 'Answer Posted',
-                'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
                 'is_read' => false,
                 'created_at' => now(),
             ]);
@@ -87,12 +82,12 @@ class AnswerController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Answer posted successfully!',
+                'message' => 'Answer posted successfully',
                 'html' => $html,
             ]);
         }
 
-        return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully!');
+        return redirect()->route('questions.show', $question->id)->with('success', 'Answer posted successfully');
     }
 
     public function update(Request $request, $id)
@@ -111,13 +106,13 @@ class AnswerController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer updated successfully!',
+                'message' => 'Answer updated successfully',
                 'body' => $answer->body,
                 'edited_at' => $answer->edited_at->format('F j, Y, g:i a'),
             ]);
         }
 
-        return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully!');
+        return redirect()->route('questions.show', $answer->question_id)->with('success', 'Answer updated successfully');
     }
 
     public function destroy($id)
@@ -131,11 +126,11 @@ class AnswerController extends Controller
         if (request()->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Answer deleted successfully.',
+                'message' => 'Answer deleted successfully',
             ]);
         }
 
-        return back()->with('success', 'Answer deleted successfully.');
+        return back()->with('success', 'Answer deleted successfully');
     }
 
     public function myAnswers()
@@ -153,19 +148,36 @@ class AnswerController extends Controller
     public function acceptAnswer($id)
     {
         $answer = Answer::findOrFail($id);
-        
+
         Gate::authorize('markAsAccepted', $answer);
 
         $question = $answer->question;
 
+        // Track the old accepted answer (if any)
+        $oldAcceptedAnswerId = $question->accepted_answer_id;
+
         // If this answer is already accepted, unaccept it
         if ($question->accepted_answer_id === $answer->id) {
             $question->accepted_answer_id = null;
-            $message = 'Answer unmarked as accepted.';
+            $message = 'Answer unmarked as accepted';
+
+            // Remove reputation from the answer author
+            $answer->author->removeReputation(20);
         } else {
-            // Otherwise, accept this answer
+            // If there was a previously accepted answer, remove its reputation
+            if ($oldAcceptedAnswerId) {
+                $oldAnswer = Answer::find($oldAcceptedAnswerId);
+                if ($oldAnswer && $oldAnswer->author) {
+                    $oldAnswer->author->removeReputation(20);
+                }
+            }
+
+            // Accept this answer
             $question->accepted_answer_id = $answer->id;
-            $message = 'Answer marked as accepted!';
+            $message = 'Answer marked as accepted';
+
+            // Add reputation to the answer author
+            $answer->author->addReputation(20);
         }
 
         $question->save();

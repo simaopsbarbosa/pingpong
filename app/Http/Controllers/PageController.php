@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 class PageController extends Controller
 {
     public function about()
@@ -21,8 +19,8 @@ class PageController extends Controller
         return view('pages.static.contact');
     }
 
-    public function faq() 
+    public function faq()
     {
-         return view('pages.static.faq');
+        return view('pages.static.faq');
     }
 }

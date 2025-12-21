@@ -5,7 +5,6 @@ namespace Tests\Feature\Questions;
 use App\Models\Question;
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class FeedTest extends TestCase
@@ -34,7 +33,7 @@ class FeedTest extends TestCase
         $tag = Tag::factory()->create();
         $question = Question::factory()->create();
         $question->tags()->attach($tag);
-        
+
         $otherQuestion = Question::factory()->create();
 
         $user->followedTags()->attach($tag);

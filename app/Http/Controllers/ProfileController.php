@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -41,7 +40,7 @@ class ProfileController extends Controller
             $followedTags = $user->getFollowedTagsWithStats();
         }
 
-        return view('pages.profile', [
+        return view('pages.profile.index', [
             'user' => $user,
             'answerCount' => $answerCount,
             'questionCount' => $questionCount,
@@ -59,7 +58,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        return view('pages.profile-edit', [
+        return view('pages.profile.edit', [
             'user' => $user,
         ]);
     }
@@ -87,20 +86,23 @@ class ProfileController extends Controller
 
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if it exists
-            if ($user->getRawOriginal('avatar_url') && Storage::disk('public')->exists($user->getRawOriginal('avatar_url'))) {
-                Storage::disk('public')->delete($user->getRawOriginal('avatar_url'));
-            }
+            $file = $request->file('avatar');
+            $result = FileController::upload('avatars', $user->id, $file);
 
-            // Store new avatar
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = $path;
+            if ($result['success']) {
+                // Delete old avatar if exists
+                $oldAvatar = $user->getRawOriginal('avatar_url');
+                if ($oldAvatar) {
+                    FileController::delete('avatars', $oldAvatar);
+                }
+                $user->avatar_url = $result['fileName'];
+            }
         }
 
         $user->save();
 
         return redirect()->route('profile')
-            ->with('success', 'Profile updated successfully!');
+            ->with('success', 'Profile updated successfully');
     }
 
     /**
@@ -118,36 +120,8 @@ class ProfileController extends Controller
             $query->orderByPivot('awarded_at', 'desc');
         }]);
 
-        return view('pages.badges', [
+        return view('pages.profile.badges', [
             'user' => $user,
-        ]);
-    }
-
-    /**
-     * Show reputation history for a user.
-     *
-     * @param  int  $id
-     * @return \Illuminate\View\View
-     */
-    public function showReputation($id)
-    {
-        $user = User::findOrFail($id);
-
-        // Get all reputation history for chart (not paginated)
-        $allHistory = $user->reputationHistory()
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-        // Get paginated history for the timeline (5 per page)
-        $history = $user->reputationHistory()
-            ->with(['question', 'answer.question'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(5);
-
-        return view('pages.reputation-history', [
-            'user' => $user,
-            'history' => $history,
-            'allHistory' => $allHistory,
         ]);
     }
 

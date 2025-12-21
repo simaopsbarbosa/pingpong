@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Answer;
-use App\Models\Question;
 use App\Models\Comment;
+use App\Models\Question;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -81,7 +81,7 @@ class CommentTest extends TestCase
         $comment = Comment::factory()->create([
             'author_id' => $user->id,
             'question_id' => $question->id,
-            'body' => 'Old content'
+            'body' => 'Old content',
         ]);
 
         $response = $this->actingAs($user)
@@ -101,11 +101,11 @@ class CommentTest extends TestCase
         $owner = User::factory()->create();
         $stranger = User::factory()->create();
         $question = Question::factory()->create();
-        
+
         $comment = Comment::factory()->create([
             'author_id' => $owner->id,
             'question_id' => $question->id,
-            'body' => 'Original content'
+            'body' => 'Original content',
         ]);
 
         $response = $this->actingAs($stranger)
@@ -125,11 +125,11 @@ class CommentTest extends TestCase
         $moderator = User::factory()->create(['role' => 'Moderator']);
         $user = User::factory()->create();
         $question = Question::factory()->create();
-        
+
         $comment = Comment::factory()->create([
             'author_id' => $user->id,
             'question_id' => $question->id,
-            'body' => 'Rude content'
+            'body' => 'Rude content',
         ]);
 
         $response = $this->actingAs($moderator)
@@ -154,7 +154,7 @@ class CommentTest extends TestCase
         $question = Question::factory()->create();
         $comment = Comment::factory()->create([
             'author_id' => $user->id,
-            'question_id' => $question->id
+            'question_id' => $question->id,
         ]);
 
         $response = $this->actingAs($user)
@@ -169,10 +169,10 @@ class CommentTest extends TestCase
         $owner = User::factory()->create();
         $stranger = User::factory()->create();
         $question = Question::factory()->create();
-        
+
         $comment = Comment::factory()->create([
             'author_id' => $owner->id,
-            'question_id' => $question->id
+            'question_id' => $question->id,
         ]);
 
         $response = $this->actingAs($stranger)
@@ -187,10 +187,10 @@ class CommentTest extends TestCase
         $moderator = User::factory()->create(['role' => 'Moderator']);
         $user = User::factory()->create();
         $question = Question::factory()->create();
-        
+
         $comment = Comment::factory()->create([
             'author_id' => $user->id,
-            'question_id' => $question->id
+            'question_id' => $question->id,
         ]);
 
         $response = $this->actingAs($moderator)
@@ -200,4 +200,3 @@ class CommentTest extends TestCase
         $this->assertDatabaseMissing('comment', ['id' => $comment->id]);
     }
 }
-

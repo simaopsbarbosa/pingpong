@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Illuminate\Http\Request;
+use Laravel\Socialite\Facades\Socialite;
 
 class GithubController extends Controller
 {
-    public function redirect() {
+    public function redirect()
+    {
         return Socialite::driver('github')->redirect();
     }
 
-    public function callbackGithub() {
+    public function callbackGithub()
+    {
         try {
             $githubUser = Socialite::driver('github')->stateless()->user();
         } catch (\Exception $e) {
@@ -23,21 +24,21 @@ class GithubController extends Controller
 
         $user = User::where('github_id', $githubUser->getId())->first();
 
-        if (!$user && $githubUser->getEmail()) {
+        if (! $user && $githubUser->getEmail()) {
             $user = User::where('email', $githubUser->getEmail())->first();
-            
+
             if ($user) {
                 $user->github_id = $githubUser->getId();
                 $user->save();
             }
         }
 
-        if (!$user) {
-            
+        if (! $user) {
+
             $autoUsername = $githubUser->getNickname() ?? explode('@', $githubUser->getEmail())[0];
-            
+
             if (User::where('username', $autoUsername)->exists()) {
-                $autoUsername .= '_' . Str::random(5);
+                $autoUsername .= '_'.Str::random(5);
             }
 
             $new_user = User::create([

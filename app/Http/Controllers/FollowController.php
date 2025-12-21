@@ -17,7 +17,7 @@ class FollowController extends Controller
         $question = Question::findOrFail($id);
 
         $following = $user->toggleFollowQuestion($id);
-        $message = $following ? 'Question followed successfully.' : 'Question unfollowed successfully.';
+        $message = $following ? 'Question followed successfully' : 'Question unfollowed successfully';
 
         if (request()->wantsJson()) {
             return response()->json([
@@ -39,7 +39,7 @@ class FollowController extends Controller
         $tag = Tag::findOrFail($id);
 
         $following = $user->toggleFollowTag($id);
-        $message = $following ? "Tag '{$tag->name}' followed successfully." : "Tag '{$tag->name}' unfollowed successfully.";
+        $message = $following ? "Tag '{$tag->name}' followed successfully" : "Tag '{$tag->name}' unfollowed successfully";
 
         if (request()->wantsJson()) {
             return response()->json([

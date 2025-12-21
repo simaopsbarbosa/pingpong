@@ -19,4 +19,12 @@ class Attachment extends Model
     {
         return $this->belongsTo(Question::class);
     }
+
+    /**
+     * Get the file URL for display.
+     */
+    public function getFileUrlAttribute(): string
+    {
+        return asset('attachments/'.$this->file_path);
+    }
 }

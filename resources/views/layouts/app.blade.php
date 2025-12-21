@@ -31,11 +31,24 @@
 
 <body class="h-full text-text-primary antialiased selection:bg-accent selection:text-white flex font-sans">
 
-    <aside class="hidden md:flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background">
-        <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background">
-            <h1 class="text-xl font-bold tracking-tight text-accent">
-                <a href="{{ route('home') }}">PingPong Q&A</a>
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity opacity-0" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background transition-transform duration-300 -translate-x-full md:translate-x-0">
+        <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background justify-between">
+            <h1 class="text-xl font-bold tracking-tight text-accent flex items-center gap-2">
+                <a href="{{ route('home') }}" class="flex items-center gap-2">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+                        <path d="M240 196a16 16 0 0 0-6.65-11.7l-38-27.15l17-16.95a39.67 39.67 0 0 0 11-35.79a99.52 99.52 0 0 0-35.4-57.89A101.93 101.93 0 0 0 122.58 24A100.29 100.29 0 0 0 24 122.58a102.12 102.12 0 0 0 22.55 65.28a99.52 99.52 0 0 0 57.89 35.4a39.68 39.68 0 0 0 35.79-11l16.95-17l27.15 38A16 16 0 0 0 196 240c.44 0 .88.05 1.32.05a16 16 0 0 0 11.31-4.69l26.64-26.64A16 16 0 0 0 240 196M59 177.83a86.09 86.09 0 0 1-19-55A84.27 84.27 0 0 1 122.8 40a86.28 86.28 0 0 1 55 19a85.08 85.08 0 0 1 18.78 21.1L80.1 196.58A85.08 85.08 0 0 1 59 177.83M197.35 224l-32.63-45.69a8 8 0 0 0-5.85-3.32h-.66a8 8 0 0 0-5.66 2.34l-23.63 23.63a23.68 23.68 0 0 1-21.36 6.63a80.3 80.3 0 0 1-12.3-3.5l108.8-108.8a80.63 80.63 0 0 1 3.5 12.3a23.67 23.67 0 0 1-6.63 21.36l-23.63 23.6a8 8 0 0 0 1 12.17l45.7 32.63Z" />
+                    </svg>
+                    PingPong Q&A
+                </a>
             </h1>
+            <button id="sidebar-close" class="md:hidden text-text-secondary hover:text-text-primary focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1 custom-scrollbar">
@@ -209,7 +222,7 @@
             class="h-16 border-b border-surface-highlight flex items-center justify-between px-4 md:px-8 bg-background sticky top-0 z-40">
 
             <div class="flex items-center gap-4 flex-1">
-                <button class="md:hidden text-text-secondary hover:text-text-primary">
+                <button id="sidebar-toggle" class="md:hidden text-text-secondary hover:text-text-primary focus:outline-none">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16"></path>
@@ -232,16 +245,15 @@
                 </form>
             </div>
 
-            <div class="flex items-center gap-4 ml-4">
+            <div class="flex items-center gap-4 ml-4 flex-wrap">
                 @auth
-                    @if(!Auth::user()->isBlocked())
-                        <a href="{{ route('questions.create') }}"
-                            class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium text-sm uppercase tracking-wide transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                            <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    @if(!Auth::user()->isBlocked() && !Auth::user()->isSuspended())
+                        <x-button href="{{ route('questions.create') }}" variant="primary" class="inline-flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            <svg class="shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
-                            Ask Question
-                        </a>
+                            <span class="hidden md:inline">Ask Question</span>
+                        </x-button>
                     @endif
 
                     <div class="relative">
@@ -289,10 +301,10 @@
                     <a href="{{ route('profile') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         @if(Auth::user()->avatar_url)
                             <img src="{{ Auth::user()->avatar_url }}"
-                                class="h-9 w-9 rounded-full bg-surface-highlight object-cover border border-surface-highlight">
+                                class="h-9 w-9 bg-surface-highlight object-cover border border-surface-highlight">
                         @else
                             <div
-                                class="h-9 w-9 rounded-full bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
+                                class="h-9 w-9 bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
                                 {{ strtoupper(substr(Auth::user()->username, 0, 1)) }}
                             </div>
                         @endif
@@ -300,27 +312,26 @@
                             class="hidden md:inline text-sm font-medium text-text-primary">{{ Auth::user()->display_name }}</span>
                     </a>
                 @endauth
-                <span class="md:hidden text-accent font-bold">PingPong</span>
             </div>
         </header>
 
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
-            <div class="max-w-7xl mx-auto w-full">
+        <main class="flex-1 overflow-y-auto @yield('main-padding', 'p-4 md:p-8') custom-scrollbar">
+            <div class="@yield('container-class', 'max-w-7xl mx-auto w-full')">
                 @if (session('success'))
-                    <x-alert type="success" :message="session('success')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('success')), 'success'));</script>
                 @endif
 
                 @if (session('error'))
-                    <x-alert type="error" :message="session('error')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('error')), 'error'));</script>
                 @endif
 
                 @if (session('warning'))
-                    <x-alert type="warning" :message="session('warning')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('warning')), 'warning'));</script>
                 @endif
 
                 @if (session('info'))
-                    <x-alert type="info" :message="session('info')" />
+                    <script>document.addEventListener('DOMContentLoaded', () => showToast(@json(session('info')), 'info'));</script>
                 @endif
 
                 @yield('content')
@@ -330,9 +341,63 @@
     </div>
 
     @auth
-        <x-report-modal />
+        <x-modal id="report-modal"
+                 title="Report Content"
+                 submitLabel="Submit Report"
+                 variant="danger">
+
+            <p class="text-sm text-text-secondary">
+                Please describe why this content is inappropriate or low-quality.
+            </p>
+            <div class="mt-4">
+                <textarea name="reason" id="report-reason" rows="4" required maxlength="1000"
+                    class="w-full bg-zinc-950 border border-zinc-800 text-text-primary p-3 focus:border-accent focus:ring-0 transition-colors text-sm placeholder-zinc-700"
+                    placeholder="Reason for reporting..."></textarea>
+            </div>
+
+        </x-modal>
     @endauth
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebarClose = document.getElementById('sidebar-close');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+            function toggleSidebar() {
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    // Open
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                    // distinct timeout to allow transition
+                    setTimeout(() => {
+                        sidebarOverlay.classList.remove('opacity-0');
+                    }, 10);
+                } else {
+                    // Close
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('opacity-0');
+                    setTimeout(() => {
+                        sidebarOverlay.classList.add('hidden');
+                    }, 300);
+                }
+            }
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', toggleSidebar);
+            }
+
+            if (sidebarClose) {
+                sidebarClose.addEventListener('click', toggleSidebar);
+            }
+
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', toggleSidebar);
+            }
+        });
+    </script>
 </body>
 
 </html>

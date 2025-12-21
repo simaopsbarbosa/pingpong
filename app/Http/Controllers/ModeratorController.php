@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSend;
+use App\Models\Notification;
 use App\Models\Report;
+use App\Models\Warning;
 use App\Services\ModerationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,9 +22,7 @@ class ModeratorController extends Controller
 
     public function index(Request $request)
     {
-        if (! Auth::check() || ! Auth::user()->canModerate()) {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('viewReports');
 
         $filters = $request->only(['status', 'type']);
         $moderationCases = $this->moderationService->getModerationCases($filters);
@@ -59,8 +60,40 @@ class ModeratorController extends Controller
         return redirect()->back()->with('success', 'Case status updated.');
     }
 
+    public function warnUser(Request $request, $userId)
+    {
+        Gate::authorize('warnUser');
+
+        $user = \App\Models\User::findOrFail($userId);
+
+        // Validate the request
+        $request->validate([
+            'reason' => 'required|string|max:1000',
+        ]);
+
+        // Create a warning record
+        Warning::create([
+            'user_id' => $user->id,
+            'moderator_id' => Auth::id(),
+            'reason' => $request->input('reason'),
+        ]);
+
+        // Create a notification for the user
+        Notification::create([
+            'user_id' => $user->id,
+            'content' => 'You have received a warning: '.$request->input('reason'),
+            'type' => 'General',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'User warned successfully');
+    }
+
     public function suspendUser(Request $request, $userId)
     {
+        Gate::authorize('suspendUser');
+
         $user = \App\Models\User::findOrFail($userId);
 
         // Validate the request
@@ -69,19 +102,37 @@ class ModeratorController extends Controller
             'duration' => 'required|integer|min:1|max:365',
         ]);
 
+        $duration = $request->input('duration');
+        $reason = $request->input('reason');
+
         // Create a suspension record
         \App\Models\Suspension::create([
             'user_id' => $user->id,
             'moderator_id' => $request->user()->id,
-            'reason' => $request->input('reason'),
-            'duration' => $request->input('duration'),
+            'reason' => $reason,
+            'duration' => $duration,
         ]);
 
-        return redirect()->back()->with('success', 'User suspended successfully.');
+        // Create notification for the suspended user
+        $dayText = $duration == 1 ? 'day' : 'days';
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'content' => "You have been suspended for {$duration} {$dayText}. Reason: {$reason}",
+            'type' => 'General',
+            'link' => '#',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        event(new NotificationSend($notification));
+
+        return redirect()->back()->with('success', 'User suspended successfully');
     }
 
     public function unsuspendUser(Request $request, $userId)
     {
+        Gate::authorize('unsuspendUser');
+
         $user = \App\Models\User::findOrFail($userId);
 
         // Check if the user is currently suspended
@@ -91,7 +142,20 @@ class ModeratorController extends Controller
 
         if ($activeSuspension) {
             $activeSuspension->delete();
-            return redirect()->back()->with('success', 'User has been unsuspended successfully.');
+
+            // Create notification for the unsuspended user
+            $notification = Notification::create([
+                'user_id' => $user->id,
+                'content' => 'Your suspension has been lifted. You can now participate again.',
+                'type' => 'General',
+                'link' => '#',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            event(new NotificationSend($notification));
+
+            return redirect()->back()->with('success', 'User has been unsuspended successfully');
         }
 
         return redirect()->back()->with('error', 'User is not currently suspended.');
