@@ -111,6 +111,10 @@ Route::post('/questions/{id}/answers', [AnswerController::class, 'store'])
     ->middleware('auth')
     ->name('answers.store');
 
+
+Route::get('/answers/{id}', [AnswerController::class, 'show'])
+    ->name('answers.show');
+
 Route::put('/answers/{id}', [AnswerController::class, 'update'])
     ->middleware('auth')
     ->name('answers.update');

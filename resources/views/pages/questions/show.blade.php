@@ -119,6 +119,21 @@
                                 </x-button>
                             @endif
 
+                            <x-button type="button" onclick="navigator.clipboard.writeText('{{ route('questions.show', $question->id) }}')
+                                .then(() => { 
+                                    window.showToast('Link copied!');
+                                })
+                                .catch(() => {
+                                    window.showToast('Failed to copy link', 'error');
+                                });"
+                                variant="secondary"
+                                class="py-1! px-3! text-xs! flex items-center gap-1">
+                                Share
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.79l-4.94-2.47a3 3 0 002.082-2.829z" />
+                                </svg>
+                            </x-button>
+
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
                                 <x-button href="{{ route('questions.edit', $question->id) }}" variant="secondary"
                                     class="py-1! px-3! text-xs! flex items-center gap-1"
