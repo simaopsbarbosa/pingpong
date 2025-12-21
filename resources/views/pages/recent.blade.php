@@ -9,7 +9,8 @@
     <div class="space-y-4">
             @forelse($questions as $question)
                 @include('partials.question-card', [
-                    'question' => $question
+                    'question' => $question,
+                    'showAnswerCount' => true
                 ])
             @empty
                 <div class="border border-dashed border-zinc-800 p-12 text-center">
