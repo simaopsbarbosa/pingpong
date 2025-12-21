@@ -73,7 +73,7 @@ class QuestionTest extends TestCase
 
     public function test_user_can_create_question_with_image_attachment()
     {
-        Storage::fake('public');
+        Storage::fake('pingpong');
         $user = User::factory()->create();
         $file = UploadedFile::fake()->image('photo.jpg');
 
@@ -95,12 +95,12 @@ class QuestionTest extends TestCase
 
         // Get the attachment path from DB to verify storage
         $attachment = $question->attachments()->first();
-        $this->assertTrue(Storage::disk('public')->exists('attachments/'.$attachment->file_path));
+        $this->assertTrue(Storage::disk('pingpong')->exists('attachments/'.$attachment->file_path));
     }
 
     public function test_user_cannot_upload_non_image_attachment()
     {
-        Storage::fake('public');
+        Storage::fake('pingpong');
         $user = User::factory()->create();
         $file = UploadedFile::fake()->create('document.pdf', 100);
 
@@ -128,14 +128,14 @@ class QuestionTest extends TestCase
 
     public function test_author_can_delete_own_question()
     {
-        Storage::fake('public');
+        Storage::fake('pingpong');
         $user = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $user->id]);
 
         // Add an attachment to verify it gets deleted
         $file = UploadedFile::fake()->image('photo.jpg');
         $fileName = $file->hashName();
-        $file->storeAs('attachments', $fileName, 'public');
+        $file->storeAs('attachments', $fileName, 'pingpong');
 
         $attachment = new Attachment;
         $attachment->question_id = $question->id;
@@ -147,7 +147,7 @@ class QuestionTest extends TestCase
         $response->assertRedirect(route('questions.mine'));
         $this->assertDatabaseMissing('question', ['id' => $question->id]);
         $this->assertDatabaseMissing('attachment', ['id' => $attachment->id]);
-        $this->assertFalse(Storage::disk('public')->exists('attachments/'.$fileName));
+        $this->assertFalse(Storage::disk('pingpong')->exists('attachments/'.$fileName));
     }
 
     public function test_user_cannot_delete_others_question()
