@@ -89,7 +89,7 @@ class QuestionController extends Controller
                 }
 
                 // Filter by followed tags or questions
-                $q->whereHas('tags', fn($subQ) => $subQ->whereIn('tag.id', $followedTagIds))
+                $q->whereHas('tags', fn ($subQ) => $subQ->whereIn('tag.id', $followedTagIds))
                     ->orWhereIn('question.id', $followedQuestionIds);
             });
         }
@@ -104,8 +104,8 @@ class QuestionController extends Controller
     {
         $questions = Question::with('author')
             ->withCount(['answers', 'attachments'])
-            ->withCount(['votes as upvotes' => fn($q) => $q->where('is_positive', true)])
-            ->withCount(['votes as downvotes' => fn($q) => $q->where('is_positive', false)])
+            ->withCount(['votes as upvotes' => fn ($q) => $q->where('is_positive', true)])
+            ->withCount(['votes as downvotes' => fn ($q) => $q->where('is_positive', false)])
             ->get()
             ->map(function ($q) {
                 $q->vote_score = ($q->upvotes ?? 0) - ($q->downvotes ?? 0);
@@ -143,6 +143,23 @@ class QuestionController extends Controller
             ->paginate(20);
 
         return view('pages.questions.recent', compact('questions'));
+    }
+
+    /**
+     * Redirect to a random question.
+     */
+    public function random()
+    {
+        // More efficient random selection for larger tables
+        $count = Question::count();
+
+        if ($count === 0) {
+            return redirect()->route('home')->with('error', 'No questions available yet.');
+        }
+
+        $question = Question::skip(rand(0, $count - 1))->first();
+
+        return redirect()->route('questions.show', ['id' => $question->id]);
     }
 
     /**
@@ -252,18 +269,18 @@ class QuestionController extends Controller
 
         foreach ($answers as $answer) {
             $comments = $answer->comments->sortByDesc('created_at');
-            $page = request()->get('a_page_' . $answer->id, 1);
+            $page = request()->get('a_page_'.$answer->id, 1);
             $perPage = 6;
             $answer->paginatedComments = new \Illuminate\Pagination\LengthAwarePaginator(
                 $comments->forPage($page, $perPage),
                 $comments->count(),
                 $perPage,
                 $page,
-                ['pageName' => 'a_page_' . $answer->id, 'path' => request()->url()]
+                ['pageName' => 'a_page_'.$answer->id, 'path' => request()->url()]
             );
         }
 
-        return view('pages.questions.show', compact('question', 'questionComments', 'answers','highlightedAnswerId'));
+        return view('pages.questions.show', compact('question', 'questionComments', 'answers', 'highlightedAnswerId'));
     }
 
     /**
@@ -359,7 +376,7 @@ class QuestionController extends Controller
     {
         $result = FileController::upload('attachments', $question->id, $file);
 
-        if (!$result['success']) {
+        if (! $result['success']) {
             return;
         }
 

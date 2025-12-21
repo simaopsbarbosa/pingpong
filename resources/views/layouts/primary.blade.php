@@ -7,6 +7,7 @@
                 <h2 class="text-xl font-bold text-text-primary tracking-tight">@yield('main-title')</h2>
                 <p class="text-text-secondary text-xs mt-1">@yield('main-subtitle')</p>
             </div>
+            @yield('header-actions')
         </div>
 
         <div class="space-y-4">

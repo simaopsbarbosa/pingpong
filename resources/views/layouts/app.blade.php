@@ -21,8 +21,9 @@
             {{-- Production mode: Built assets available --}}
             @vite(['resources/css/app.css', 'resources/js/app.js'])
         @else
-            {{-- Fallback: Use regular CSS if no Vite setup --}}
+            {{-- Fallback: Use regular CSS and JS if no Vite setup --}}
             <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+            <script src="{{ asset('js/app.js') }}" defer></script>
         @endif
     @endif
     @stack('styles')

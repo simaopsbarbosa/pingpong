@@ -85,13 +85,22 @@
                             </svg>
                             Recent Questions
                         </h2>
-                        <a href="{{ route('recent') }}"
-                            class="inline-flex items-center px-4 py-2 text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">
-                            View All
-                            <svg class="ml-2 w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('questions.random') }}"
+                                class="inline-flex items-center px-3 py-2 text-sm text-text-secondary hover:text-accent uppercase tracking-wide font-medium">
+                                <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                                </svg>
+                                Random
+                            </a>
+                            <a href="{{ route('recent') }}"
+                                class="inline-flex items-center px-4 py-2 text-sm text-accent hover:text-accent-hover uppercase tracking-wide font-medium">
+                                View All
+                                <svg class="ml-2 w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                     <div class="space-y-4">
                         @forelse($recentQuestions as $question)
