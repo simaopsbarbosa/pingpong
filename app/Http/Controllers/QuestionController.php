@@ -146,6 +146,20 @@ class QuestionController extends Controller
     }
 
     /**
+     * Redirect to a random question.
+     */
+    public function random()
+    {
+        $question = Question::inRandomOrder()->first();
+
+        if (!$question) {
+            return redirect()->route('home')->with('error', 'No questions available yet.');
+        }
+
+        return redirect()->route('questions.show', ['id' => $question->id]);
+    }
+
+    /**
      * Display the current user's questions.
      */
     public function myQuestions()

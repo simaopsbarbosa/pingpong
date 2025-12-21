@@ -95,6 +95,9 @@ Route::put('/questions/{id}', [QuestionController::class, 'update'])
     ->middleware('auth')
     ->name('questions.update');
 
+Route::get('/questions/random', [QuestionController::class, 'random'])
+    ->name('questions.random');
+
 Route::get('/questions/{id}', [QuestionController::class, 'show'])
     ->name('questions.show');
 
