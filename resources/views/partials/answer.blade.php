@@ -82,42 +82,33 @@
         {{-- Vote Controls --}}
         <div class="flex flex-col items-center shrink-0" data-vote-type="answer" data-vote-id="{{ $answer->id }}">
             @if(Auth::check())
-                <button
-                    class="vote-btn upvote p-1 rounded transition-all duration-150
-                        {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary hover:text-accent') }}"
+                <button class="vote-btn upvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && $userAnswerVote->is_positive ? 'text-green-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
                     data-vote-positive="true" {{ $isRestricted ? 'disabled' : '' }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
                     </svg>
                 </button>
-            @else
-                <button class="vote-btn upvote p-1 text-gray-400 cursor-not-allowed" disabled>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
-                    </svg>
-                </button>
-            @endif
-
-            <div class="flex flex-col items-center py-1">
-                <span class="text-base font-bold text-text-primary vote-score">{{ $answer->vote_score }}</span>
-                <span class="text-[10px] text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
-            </div>
-
-            @if(Auth::check())
-                <button
-                    class="vote-btn downvote p-1 rounded transition-all duration-150
-                        {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary hover:text-accent') }}"
+                <span class="text-sm font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
+                <button class="vote-btn downvote {{ $isRestricted ? 'text-gray-400 cursor-not-allowed' : ($userAnswerVote && !$userAnswerVote->is_positive ? 'text-red-500' : 'text-text-secondary') }} {{ !$isRestricted ? '[&:not(.no-hover)]:hover:text-blue-500' : '' }} transition-all duration-150"
                     data-vote-positive="false" {{ $isRestricted ? 'disabled' : '' }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
                 </button>
+                <span class="text-xs text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
             @else
-                <button class="vote-btn downvote p-1 text-gray-400 cursor-not-allowed" disabled>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                <button class="vote-btn upvote text-gray-400 cursor-not-allowed" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                    </svg>
+                </button>
+                <span class="text-sm font-semibold text-text-primary vote-score">{{ $answer->vote_score }}</span>
+                <button class="vote-btn downvote text-gray-400 cursor-not-allowed" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-8 h-8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
                 </button>
+                <span class="text-xs text-text-tertiary vote-total">{{ $answer->total_votes }} votes</span>
             @endif
         </div>
 
