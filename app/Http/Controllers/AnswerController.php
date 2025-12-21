@@ -6,6 +6,7 @@ use App\Events\NotificationSend;
 use App\Models\Answer;
 use App\Models\Notification;
 use App\Models\Question;
+use App\Notifications\AnswerInFollowedQuestion;
 use App\Notifications\AnswerPosted;
 use App\Services\BadgeService;
 use Illuminate\Http\Request;
@@ -191,15 +192,15 @@ class AnswerController extends Controller
                 if ($answerAuthor->wantsNotification('accept', 'database')) {
                     $notification = Notification::create([
                         'user_id' => $answerAuthor->id,
-                        'content' => 'Your answer to "' . Str::limit($question->title, 20) . '" was accepted!',
+                        'content' => 'Your answer to "'.Str::limit($question->title, 20).'" was accepted!',
                         'type' => 'Answer Accepted',
-                        'link' => route('questions.show', $question->id) . '#answer-' . $answer->id,
+                        'link' => route('questions.show', $question->id).'#answer-'.$answer->id,
                         'is_read' => false,
                         'created_at' => now(),
                     ]);
                     event(new NotificationSend($notification));
                 }
-                
+
                 $answerAuthor->notify(new \App\Notifications\AnswerAccepted($question, Auth::user()));
             }
         }
