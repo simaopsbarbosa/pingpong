@@ -27,7 +27,7 @@
         @endif
 
         <!-- Profile Card -->
-        <x-card class="!p-0 relative overflow-hidden">
+        <x-card class="!p-0 relative overflow-hidden animate-scale-in">
             @include('partials.badges.profile-display', ['user' => $user])
 
             {{-- Header Banner --}}

@@ -36,8 +36,13 @@
 
     <aside id="sidebar" class="flex flex-col w-64 border-r border-surface-highlight fixed inset-y-0 z-50 bg-background transition-transform duration-300 -translate-x-full md:translate-x-0">
         <div class="h-16 flex items-center px-6 border-b border-surface-highlight bg-background justify-between">
-            <h1 class="text-xl font-bold tracking-tight text-accent">
-                <a href="{{ route('home') }}">PingPong Q&A</a>
+            <h1 class="text-xl font-bold tracking-tight text-accent flex items-center gap-2">
+                <a href="{{ route('home') }}" class="flex items-center gap-2">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+                        <path d="M240 196a16 16 0 0 0-6.65-11.7l-38-27.15l17-16.95a39.67 39.67 0 0 0 11-35.79a99.52 99.52 0 0 0-35.4-57.89A101.93 101.93 0 0 0 122.58 24A100.29 100.29 0 0 0 24 122.58a102.12 102.12 0 0 0 22.55 65.28a99.52 99.52 0 0 0 57.89 35.4a39.68 39.68 0 0 0 35.79-11l16.95-17l27.15 38A16 16 0 0 0 196 240c.44 0 .88.05 1.32.05a16 16 0 0 0 11.31-4.69l26.64-26.64A16 16 0 0 0 240 196M59 177.83a86.09 86.09 0 0 1-19-55A84.27 84.27 0 0 1 122.8 40a86.28 86.28 0 0 1 55 19a85.08 85.08 0 0 1 18.78 21.1L80.1 196.58A85.08 85.08 0 0 1 59 177.83M197.35 224l-32.63-45.69a8 8 0 0 0-5.85-3.32h-.66a8 8 0 0 0-5.66 2.34l-23.63 23.63a23.68 23.68 0 0 1-21.36 6.63a80.3 80.3 0 0 1-12.3-3.5l108.8-108.8a80.63 80.63 0 0 1 3.5 12.3a23.67 23.67 0 0 1-6.63 21.36l-23.63 23.6a8 8 0 0 0 1 12.17l45.7 32.63Z" />
+                    </svg>
+                    PingPong Q&A
+                </a>
             </h1>
             <button id="sidebar-close" class="md:hidden text-text-secondary hover:text-text-primary focus:outline-none">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

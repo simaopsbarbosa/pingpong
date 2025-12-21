@@ -1,4 +1,4 @@
-<x-card class="hover:border-accent/50 transition-colors group">
+<x-card class="hover:border-accent/50 transition-colors group hover-lift animate-fade-in-up">
     <div class="flex items-start gap-4">
         <div class="shrink-0">
             <div class="flex flex-col items-center gap-2">

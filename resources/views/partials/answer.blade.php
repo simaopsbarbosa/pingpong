@@ -12,7 +12,7 @@
 @endphp
 
 <x-card id="answer-container{{ $answer->id }}"
-    class="{{ $isAccepted ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}">
+    class="animate-fade-in-up {{ $isAccepted ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}">
 
     {{-- Header: Author + Accept Button --}}
     <div class="flex items-center justify-between mb-4 pb-4 border-b border-surface-highlight">
