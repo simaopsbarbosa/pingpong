@@ -71,8 +71,8 @@
     </div>
 
     <!-- Users Table -->
-    <div class="bg-surface border border-surface-highlight rounded-lg overflow-hidden">
-        <table class="min-w-full divide-y divide-surface-highlight">
+    <div class="bg-surface border border-surface-highlight rounded-lg overflow-x-auto">
+        <table class="w-full divide-y divide-surface-highlight" style="min-width: 900px;">
             <thead class="bg-surface-highlight">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
@@ -104,8 +104,10 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-text-primary">
                             {{ $user->id }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">
-                            {{ $user->username }}
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{{ route('users.show', $user->id) }}" class="text-accent hover:text-accent-hover hover:underline">
+                                {{ $user->username }}
+                            </a>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-text-secondary">
                             {{ $user->email }}
