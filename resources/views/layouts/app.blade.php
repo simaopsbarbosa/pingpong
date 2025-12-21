@@ -296,10 +296,10 @@
                     <a href="{{ route('profile') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         @if(Auth::user()->avatar_url)
                             <img src="{{ Auth::user()->avatar_url }}"
-                                class="h-9 w-9 rounded-full bg-surface-highlight object-cover border border-surface-highlight">
+                                class="h-9 w-9 bg-surface-highlight object-cover border border-surface-highlight">
                         @else
                             <div
-                                class="h-9 w-9 rounded-full bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
+                                class="h-9 w-9 bg-surface-highlight flex items-center justify-center text-xs font-bold text-accent border border-surface-highlight">
                                 {{ strtoupper(substr(Auth::user()->username, 0, 1)) }}
                             </div>
                         @endif

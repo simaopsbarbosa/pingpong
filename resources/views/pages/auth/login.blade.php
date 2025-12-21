@@ -34,7 +34,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center">
                             <input type="checkbox" name="rememberMe" id="rememberMe" value="1" @checked(old('rememberMe'))
-                                class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                class="rounded border-gray-300 text-accent shadow-sm focus:border-accent focus:ring focus:ring-accent/30 focus:ring-opacity-50">
                             <label for="rememberMe" class="ml-2 text-sm text-text-secondary">Remember me</label>
                         </div>
 
