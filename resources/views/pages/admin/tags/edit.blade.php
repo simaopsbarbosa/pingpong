@@ -23,15 +23,15 @@
 
     <!-- Success Message -->
     @if(session('success'))
-        <div class="bg-green-900/20 border-l-4 border-green-500/50 p-4">
-            <p class="text-green-300">{{ session('success') }}</p>
+        <div class="border-l-4 border-green-500 p-4 bg-surface">
+            <p class="text-green-500">{{ session('success') }}</p>
         </div>
     @endif
 
     <!-- Error Messages -->
     @if($errors->any())
-        <div class="bg-red-900/20 border-l-4 border-red-500/50 p-4">
-            <ul class="list-disc list-inside text-red-300">
+        <div class="border-l-4 border-red-500 p-4 bg-surface">
+            <ul class="list-disc list-inside text-red-500">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -90,7 +90,7 @@
                 <h4 class="text-sm font-medium text-text-secondary mb-2">Current Synonyms</h4>
                 <div class="flex flex-wrap gap-2">
                     @foreach($synonyms as $synonym)
-                        <div class="bg-zinc-800 px-3 py-1 rounded-full flex items-center gap-2 border border-zinc-700">
+                        <div class="bg-surface-highlight px-3 py-1 rounded-full flex items-center gap-2 border border-surface-highlight">
                             <span class="text-sm text-text-primary">{{ $synonym }}</span>
                             <form method="POST" action="{{ route('admin.tags.synonyms.remove', $tag) }}" class="inline">
                                 @csrf

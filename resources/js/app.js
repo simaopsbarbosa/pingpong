@@ -1,4 +1,5 @@
 import "./bootstrap";
+import "./theme";
 import "./ajax";
 import "./toast";
 import "./modal";

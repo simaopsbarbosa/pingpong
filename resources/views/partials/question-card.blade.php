@@ -27,7 +27,7 @@
                         <a href="{{ route('questions.show', $question->id) }}">{{ $question->title }}</a>
                     </h3>
                     @if($question->accepted_answer_id)
-                        <span class="bg-green-900/30 text-green-400 text-xs font-bold px-2 py-0.5 rounded border border-green-500/50 inline-flex items-center gap-1 shrink-0 -mb-0.5 mr-4">
+                        <span class="text-green-400 text-xs font-bold px-2 py-0.5 rounded border border-green-500/50 inline-flex items-center gap-1 shrink-0 -mb-0.5 mr-4">
                             Solved
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />

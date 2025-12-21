@@ -19,32 +19,32 @@
         @endphp
 
         @if($followedTagsCount > 0 || $followedQuestionsCount > 0)
-            <div class="bg-blue-900/10 border border-blue-900/30 p-4">
+            <div class="bg-surface border-l-4 border-accent p-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-blue-400 font-medium text-sm">
+                        <p class="text-accent font-medium text-sm">
                             Personalized Feed Active
                         </p>
-                        <p class="text-blue-500/80 text-xs mt-1">
+                        <p class="text-text-secondary text-xs mt-1">
                             Showing questions from {{ $followedTagsCount }} followed
                             {{ Str::plural('tag', $followedTagsCount) }}
                             and {{ $followedQuestionsCount }} followed {{ Str::plural('question', $followedQuestionsCount) }}.
                         </p>
                     </div>
                     <a href="{{ route('tags.index') }}"
-                        class="text-blue-400 hover:text-blue-300 text-xs font-medium uppercase tracking-wide">
+                        class="text-accent hover:text-accent-hover text-xs font-medium uppercase tracking-wide">
                         Manage Tags →
                     </a>
                 </div>
             </div>
         @else
-            <div class="bg-yellow-900/10 border border-yellow-900/30 p-4">
+            <div class="bg-surface border-l-4 border-yellow-500 p-4">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-yellow-500 font-medium text-sm">
                             Personalize your feed
                         </p>
-                        <p class="text-yellow-600/80 text-xs mt-1">
+                        <p class="text-text-secondary text-xs mt-1">
                             Follow tags and questions to see relevant content.
                         </p>
                     </div>

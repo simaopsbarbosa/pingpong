@@ -626,7 +626,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Remove accepted state from all answers
                 document.querySelectorAll('.accept-answer-btn').forEach(btn => {
                     btn.dataset.accepted = 'false';
-                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
+                    btn.classList.remove('text-green-400', 'border-green-500/50', 'hover:bg-green-500/10');
                     btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
                     btn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
@@ -637,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     // Remove accepted badge from all answers
                     const answerContainer = btn.closest('[id^="answer-container"]');
                     if (answerContainer) {
-                        answerContainer.classList.remove('border-2', 'border-green-500/50', 'bg-green-900/5');
+                        answerContainer.classList.remove('border-2', 'border-green-500/50');
                     }
                 });
 
@@ -645,7 +645,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     // Set this answer as accepted
                     acceptBtn.dataset.accepted = 'true';
                     acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
-                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
+                    acceptBtn.classList.add('text-green-400', 'border-green-500/50', 'hover:bg-green-500/10');
                     acceptBtn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
@@ -656,7 +656,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     // Add border and background to answer card
                     const answerContainer = acceptBtn.closest('[id^="answer-container"]');
                     if (answerContainer) {
-                        answerContainer.classList.add('border-2', 'border-green-500/50', 'bg-green-900/5');
+                        answerContainer.classList.add('border-2', 'border-green-500/50');
                         // Move accepted answer to top
                         const answersList = document.getElementById('answers-list');
                         if (answersList && answerContainer.parentElement === answersList) {
@@ -669,7 +669,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (questionTitleContainer && !document.getElementById('solved-badge')) {
                         const solvedBadge = document.createElement('span');
                         solvedBadge.id = 'solved-badge';
-                        solvedBadge.className = 'bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0';
+                        solvedBadge.className = 'text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0';
                         solvedBadge.innerHTML = `
                             Solved
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">

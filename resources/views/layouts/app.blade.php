@@ -2,6 +2,7 @@
 <html lang="{{ app()->getLocale() }}" class="h-full bg-background">
 
 <head>
+    <script>document.documentElement.dataset.theme=localStorage.getItem('pingpong-theme')||'dark';document.documentElement.dataset.accent=localStorage.getItem('pingpong-accent')||'blue'</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -202,6 +203,40 @@
                     @endif
                 @endif
             @endauth
+
+            {{-- Theme Toggle --}}
+            <div class="mt-8 mb-2 px-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                Appearance
+            </div>
+            <button id="theme-toggle"
+                class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors w-full text-left">
+                <svg id="theme-icon-sun" class="mr-3 shrink-0 h-5 w-5 text-zinc-500 group-hover:text-text-primary"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg id="theme-icon-moon" class="mr-3 shrink-0 h-5 w-5 text-zinc-500 group-hover:text-text-primary hidden"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <span id="theme-toggle-text">Dark Theme</span>
+            </button>
+            <div class="text-text-secondary hover:bg-surface-highlight/50 hover:text-text-primary group flex items-center px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors w-full">
+                <svg class="mr-3 shrink-0 h-5 w-5 text-zinc-500 group-hover:text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+                <select id="accent-select" class="flex-1 bg-transparent text-text-secondary group-hover:text-text-primary text-sm font-medium uppercase tracking-wide focus:outline-none cursor-pointer appearance-none">
+                    <option value="blue">Blue</option>
+                    <option value="orange">Orange</option>
+                    <option value="green">Green</option>
+                    <option value="purple">Purple</option>
+                    <option value="red">Red</option>
+                </select>
+                <svg class="h-4 w-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
         </nav>
 
         @guest

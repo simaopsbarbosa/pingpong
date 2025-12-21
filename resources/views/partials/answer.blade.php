@@ -16,7 +16,6 @@
         {{ isset($highlightedAnswerId) && $highlightedAnswerId === $answer->id ?
     'ring-2 ring-accent ring-offset-2 bg-accent/10' : '' }}">
 
-
     {{-- Header: Author + Accept Button --}}
     <div class="flex items-center justify-between mb-4 pb-4 border-b border-surface-highlight">
         <div class="flex items-center gap-3">
@@ -69,18 +68,18 @@
             @endif
 
             @if($canAccept)
-                    <button type="button"
-                        class="accept-answer-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-200
+                <button type="button"
+                    class="accept-answer-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-200
                                                         {{ $isAccepted
                 ? 'bg-green-900/30 text-green-400 border-green-500/50 hover:bg-green-900/50'
                 : 'bg-surface-highlight text-text-secondary border-surface-highlight hover:bg-accent/10 hover:text-accent hover:border-accent/50' }}"
-                        data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" class="w-4 h-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
-                        </svg>
-                        {{ $isAccepted ? 'Accepted' : 'Accept' }}
-                    </button>
+                    data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
+                    </svg>
+                    {{ $isAccepted ? 'Accepted' : 'Accept' }}
+                </button>
             @endif
         </div>
     </div>
