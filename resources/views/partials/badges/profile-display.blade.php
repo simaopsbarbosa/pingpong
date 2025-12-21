@@ -1,6 +1,6 @@
-{{-- Badges Display for Profile Card Bottom Right - Pass $user --}}
+{{-- Badges Display for Profile Card - Pass $user --}}
 @if($user->badges->count() > 0)
-    <div class="absolute bottom-7 right-7 flex flex-col items-end gap-2">
+    <div class="flex flex-col items-end gap-2">
         <div class="flex">
             @foreach($user->badges->take(5) as $badge)
                 <div class="group relative">

@@ -393,6 +393,15 @@
         </x-modal>
     @endauth
 
+    <!-- Scroll to Top Button -->
+    <button id="scroll-to-top" 
+        class="fixed bottom-6 right-6 z-50 p-3 bg-accent hover:bg-accent-hover text-white rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 hover:scale-110"
+        aria-label="Scroll to top">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const sidebar = document.getElementById('sidebar');
@@ -430,6 +439,25 @@
 
             if (sidebarOverlay) {
                 sidebarOverlay.addEventListener('click', toggleSidebar);
+            }
+
+            // Scroll to top button
+            const scrollBtn = document.getElementById('scroll-to-top');
+            const mainContent = document.querySelector('main');
+            if (scrollBtn && mainContent) {
+                mainContent.addEventListener('scroll', () => {
+                    if (mainContent.scrollTop > 200) {
+                        scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+                        scrollBtn.classList.add('opacity-100');
+                    } else {
+                        scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+                        scrollBtn.classList.remove('opacity-100');
+                    }
+                });
+
+                scrollBtn.addEventListener('click', () => {
+                    mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+                });
             }
         });
     </script>
