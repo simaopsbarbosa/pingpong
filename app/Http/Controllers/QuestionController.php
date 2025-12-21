@@ -98,15 +98,36 @@ class QuestionController extends Controller
     }
 
     /**
-     * Display top questions ordered by answer count.
+     * Display top questions ordered by vote score, then answer count.
      */
     public function top()
     {
         $questions = Question::with('author')
             ->withCount(['answers', 'attachments'])
-            ->orderBy('answers_count', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->withCount(['votes as upvotes' => fn ($q) => $q->where('is_positive', true)])
+            ->withCount(['votes as downvotes' => fn ($q) => $q->where('is_positive', false)])
+            ->get()
+            ->map(function ($q) {
+                $q->vote_score = ($q->upvotes ?? 0) - ($q->downvotes ?? 0);
+
+                return $q;
+            })
+            ->sortBy([
+                ['vote_score', 'desc'],
+                ['answers_count', 'desc'],
+            ])
+            ->values();
+
+        // Manual pagination
+        $page = request()->get('page', 1);
+        $perPage = 20;
+        $questions = new \Illuminate\Pagination\LengthAwarePaginator(
+            $questions->forPage($page, $perPage),
+            $questions->count(),
+            $perPage,
+            $page,
+            ['path' => request()->url()]
+        );
 
         return view('pages.questions.top', compact('questions'));
     }
