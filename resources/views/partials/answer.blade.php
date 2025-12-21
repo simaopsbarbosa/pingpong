@@ -21,9 +21,9 @@
             <a href="{{ $answer->author ? route('users.show', $answer->author->id) : '#' }}" class="shrink-0">
                 @if($answer->author && $answer->author->avatar_url)
                     <img src="{{ $answer->author->avatar_url }}" alt="{{ $answer->author->username }}"
-                        class="w-10 h-10 rounded-full border border-surface-highlight object-cover hover:border-accent transition-colors">
+                        class="w-10 h-10 border border-surface-highlight object-cover hover:border-accent transition-colors">
                 @else
-                    <div class="w-10 h-10 rounded-full bg-surface-highlight flex items-center justify-center text-accent font-bold text-sm border border-surface-highlight hover:border-accent transition-colors">
+                    <div class="w-10 h-10 bg-surface-highlight flex items-center justify-center text-accent font-bold text-sm border border-surface-highlight hover:border-accent transition-colors">
                         {{ $answer->author ? strtoupper(substr($answer->author->username, 0, 1)) : '?' }}
                     </div>
                 @endif

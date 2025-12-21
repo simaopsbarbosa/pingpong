@@ -71,7 +71,7 @@
                         <div class="flex items-center gap-3 flex-wrap">
                             <h1 class="text-2xl font-bold text-text-primary leading-tight">{{ $question->title }}</h1>
                             @if($question->accepted_answer_id)
-                                <span class="bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0 -mb-1" id="solved-badge">
+                                <span class="bg-green-900/30 text-green-400 text-sm font-bold px-2.5 py-1 rounded border border-green-500/50 inline-flex items-center gap-1.5 shrink-0" id="solved-badge">
                                     Solved
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
@@ -154,11 +154,11 @@
                                 <span class="font-medium text-text-tertiary">[deleted]</span>
                             @endif
                         </span>
-                        <div class="flex flex-col gap-0.5 text-text-tertiary">
-                            <span>Created {{ $question->created_at->format('F j, Y, g:i a') }}</span>
+                        <div class="flex items-center gap-2 text-text-tertiary">
+                            <span>{{ $question->created_at->diffForHumans() }}</span>
                             @if($question->edited_at && $question->edited_at->ne($question->created_at))
-                                <span>Edited
-                                    {{ $question->edited_at->format('F j, Y, g:i a') }}</span>
+                                <span class="text-zinc-600">•</span>
+                                <span class="italic">edited {{ $question->edited_at->diffForHumans() }}</span>
                             @endif
                         </div>
                     </div>
