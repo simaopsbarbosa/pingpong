@@ -231,11 +231,10 @@
 
         <div class="mt-12">
             <div class="flex items-center gap-2 mb-6">
-                <h3 class="text-xl font-bold text-text-primary">
+                <h3 class="text-xl font-bold text-text-primary" id="answers-count">
                     {{ $question->answers->count() }}
                 </h3>
-                <span
-                    class="text-lg text-text-secondary font-normal">{{ Str::plural('Answer', $question->answers->count()) }}</span>
+                <span class="text-lg text-text-secondary font-normal" id="answers-label">{{ Str::plural('Answer', $question->answers->count()) }}</span>
             </div>
 
             <div class="space-y-6" id="answers-list">

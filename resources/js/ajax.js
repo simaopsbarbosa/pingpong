@@ -28,6 +28,19 @@ document.addEventListener('DOMContentLoaded', function () {
         return response.json();
     }
 
+    // Helper to update answer count on the page
+    function updateAnswerCount(delta) {
+        const countEl = document.getElementById('answers-count');
+        const labelEl = document.getElementById('answers-label');
+        if (countEl) {
+            const newCount = parseInt(countEl.textContent.trim(), 10) + delta;
+            countEl.textContent = newCount;
+            if (labelEl) {
+                labelEl.textContent = newCount === 1 ? 'Answer' : 'Answers';
+            }
+        }
+    }
+
     // Handle Question Follow
     document.querySelectorAll('.ajax-follow-question').forEach(form => {
         form.addEventListener('submit', async function (e) {
@@ -195,6 +208,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     temp.innerHTML = data.html;
                     answersList.prepend(temp.firstElementChild);
 
+                    // Update answer count
+                    updateAnswerCount(1);
+
                     // Re-attach listeners to new elements (edit/delete buttons)
                     attachAnswerListeners(answersList.firstElementChild);
                 }
@@ -243,18 +259,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         proseDiv.innerHTML = data.body.replace(/\n/g, '<br>');
 
-                        // Update edited timestamp
+                        // Update edited timestamp - find timestamp container in header
                         const container = document.getElementById('answer-container' + answerId);
-                        const timestampDiv = container.querySelector('.text-xs.text-text-secondary.flex.flex-col.items-end');
-                        if (timestampDiv) {
-                            // Check if edited span already exists
-                            let editedSpan = timestampDiv.querySelector('.text-text-tertiary');
-                            if (!editedSpan) {
-                                editedSpan = document.createElement('span');
-                                editedSpan.className = 'text-text-tertiary';
-                                timestampDiv.appendChild(editedSpan);
+                        const timestampContainer = container.querySelector('.text-xs.text-text-tertiary');
+                        if (timestampContainer) {
+                            // Find or create edited indicator
+                            let editedIndicator = timestampContainer.querySelector('.italic');
+                            if (!editedIndicator) {
+                                const separator = document.createElement('span');
+                                separator.className = 'text-zinc-600';
+                                separator.textContent = ' • ';
+                                editedIndicator = document.createElement('span');
+                                editedIndicator.className = 'italic';
+                                editedIndicator.textContent = 'edited';
+                                timestampContainer.appendChild(separator);
+                                timestampContainer.appendChild(editedIndicator);
                             }
-                            editedSpan.textContent = 'Edited ' + data.edited_at;
                         }
 
                         // Toggle back to view mode
@@ -297,6 +317,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (data.success) {
                         showToast(data.message);
                         container.remove();
+                        // Update answer count
+                        updateAnswerCount(-1);
                     }
                 } catch (error) {
                     console.error('Error:', error);
@@ -604,13 +626,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Remove accepted state from all answers
                 document.querySelectorAll('.accept-answer-btn').forEach(btn => {
                     btn.dataset.accepted = 'false';
-                    btn.classList.remove('!bg-green-900/30', '!text-green-400', '!border-green-500/50');
-                    btn.classList.add('!bg-surface-highlight', '!text-text-secondary', 'hover:!bg-accent/10', 'hover:!text-accent', '!border-surface-highlight');
+                    btn.classList.remove('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
+                    btn.classList.add('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
                     btn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
                         </svg>
-                        Mark as Accepted
+                        Accept
                     `;
                     // Remove accepted badge from all answers
                     const answerContainer = btn.closest('[id^="answer-container"]');
@@ -622,8 +644,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.is_accepted) {
                     // Set this answer as accepted
                     acceptBtn.dataset.accepted = 'true';
-                    acceptBtn.classList.remove('!bg-surface-highlight', '!text-text-secondary', 'hover:!bg-accent/10', 'hover:!text-accent', '!border-surface-highlight');
-                    acceptBtn.classList.add('!bg-green-900/30', '!text-green-400', '!border-green-500/50');
+                    acceptBtn.classList.remove('bg-surface-highlight', 'text-text-secondary', 'border-surface-highlight', 'hover:bg-accent/10', 'hover:text-accent', 'hover:border-accent/50');
+                    acceptBtn.classList.add('bg-green-900/30', 'text-green-400', 'border-green-500/50', 'hover:bg-green-900/50');
                     acceptBtn.innerHTML = `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" />
