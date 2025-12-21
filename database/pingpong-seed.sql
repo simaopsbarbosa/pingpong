@@ -15,7 +15,7 @@ $do$ LANGUAGE plpgsql;
 -----------------------------------------
 -- Drop existing schema
 -----------------------------------------
-DROP TABLE IF EXISTS "answer_vote", "question_vote", "tag_follow", "question_follow", "question_tag", "report", "comment", "attachment", "answer", "question", "notification", "user_badge", "tag_synonym", "tag", "badge", "users", "warnings", "suspensions" CASCADE;
+DROP TABLE IF EXISTS "password_reset_tokens", "answer_vote", "question_vote", "tag_follow", "question_follow", "question_tag", "report", "comment", "attachment", "answer", "question", "notification", "user_badge", "tag_synonym", "tag", "badge", "users", "warnings", "suspensions" CASCADE;
 DROP TYPE IF EXISTS "UserRole", "NotificationType", "ReportStatus";
 
 -----------------------------------------
