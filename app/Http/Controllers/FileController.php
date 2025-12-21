@@ -9,52 +9,35 @@ use Illuminate\Support\Facades\Storage;
 
 class FileController extends Controller
 {
-    /**
-     * Storage disk name.
-     */
-    public static $diskName = 'public';
+    public static $default = 'default.jpg';
 
-    /**
-     * Allowed file extensions per type.
-     */
+    public static $diskName = 'pingpong';
+
     public static $systemTypes = [
-        'avatar' => ['png', 'jpg', 'jpeg', 'gif', 'webp'],
-        'attachment' => ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+        'avatars' => ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+        'attachments' => ['png', 'jpg', 'jpeg', 'gif', 'webp'],
     ];
 
-    /**
-     * Check if a file type is valid.
-     */
-    private static function isValidType(string $type): bool
+    private static function isValidType(string $type)
     {
         return array_key_exists($type, self::$systemTypes);
     }
 
-    /**
-     * Check if a file extension is valid for a type.
-     */
-    private static function isValidExtension(string $type, string $extension): bool
+    private static function defaultAsset(string $type)
     {
-        if (! self::isValidType($type)) {
-            return false;
-        }
-
-        return in_array(strtolower($extension), self::$systemTypes[$type]);
+        return asset($type.'/'.self::$default);
     }
 
-    /**
-     * Get the filename for a given type and entity ID.
-     */
-    private static function getFileName(string $type, int $id): ?string
+    private static function getFileName(string $type, int $id)
     {
         $fileName = null;
 
         switch ($type) {
-            case 'avatar':
+            case 'avatars':
                 $user = User::find($id);
                 $fileName = $user ? $user->getRawOriginal('avatar_url') : null;
                 break;
-            case 'attachment':
+            case 'attachments':
                 $attachment = Attachment::where('question_id', $id)->first();
                 $fileName = $attachment ? $attachment->file_path : null;
                 break;
@@ -63,21 +46,12 @@ class FileController extends Controller
         return $fileName;
     }
 
-    /**
-     * Get the URL for a file.
-     *
-     * @param  string  $type  The file type (avatar, attachment)
-     * @param  int  $id  The entity ID
-     * @return string|null The file URL or null if not found
-     */
-    public static function get(string $type, int $id): ?string
+    public static function get(string $type, int $id)
     {
-        // Validation: upload type
         if (! self::isValidType($type)) {
-            return null;
+            return self::defaultAsset($type);
         }
 
-        // Get the filename from the database
         $fileName = self::getFileName($type, $id);
 
         if ($fileName) {
@@ -86,27 +60,17 @@ class FileController extends Controller
                 return $fileName;
             }
 
-            // Map type to folder name
-            $folder = $type === 'avatar' ? 'avatars' : 'attachments';
-
-            return Storage::disk(self::$diskName)->url($folder.'/'.$fileName);
+            return asset($type.'/'.$fileName);
         }
 
-        // Not found: return null (let views handle fallback)
-        return null;
+        return self::defaultAsset($type);
     }
 
     /**
-     * Upload a file.
-     *
-     * @param  string  $type  The file type (avatar, attachment)
-     * @param  int  $id  The entity ID
-     * @param  \Illuminate\Http\UploadedFile  $file  The uploaded file
-     * @return array{success: bool, fileName: string|null, error: string|null}
+     * Upload a file statically (for use by other controllers).
      */
     public static function upload(string $type, int $id, $file): array
     {
-        // Validate type
         if (! self::isValidType($type)) {
             return [
                 'success' => false,
@@ -115,9 +79,8 @@ class FileController extends Controller
             ];
         }
 
-        // Validate extension
         $extension = $file->getClientOriginalExtension();
-        if (! self::isValidExtension($type, $extension)) {
+        if (! in_array(strtolower($extension), self::$systemTypes[$type])) {
             return [
                 'success' => false,
                 'fileName' => null,
@@ -125,14 +88,8 @@ class FileController extends Controller
             ];
         }
 
-        // Generate hashed filename
         $fileName = $file->hashName();
-
-        // Map type to folder name
-        $folder = $type === 'avatar' ? 'avatars' : 'attachments';
-
-        // Store in the correct folder
-        $file->storeAs($folder, $fileName, self::$diskName);
+        $file->storeAs($type, $fileName, self::$diskName);
 
         return [
             'success' => true,
@@ -143,10 +100,6 @@ class FileController extends Controller
 
     /**
      * Delete a file.
-     *
-     * @param  string  $type  The file type (avatar, attachment)
-     * @param  string  $fileName  The filename to delete
-     * @return bool True if deleted successfully
      */
     public static function delete(string $type, string $fileName): bool
     {
@@ -155,9 +108,7 @@ class FileController extends Controller
             return true;
         }
 
-        // Map type to folder name
-        $folder = $type === 'avatar' ? 'avatars' : 'attachments';
-        $path = $folder.'/'.$fileName;
+        $path = $type.'/'.$fileName;
 
         if (Storage::disk(self::$diskName)->exists($path)) {
             return Storage::disk(self::$diskName)->delete($path);
@@ -172,19 +123,31 @@ class FileController extends Controller
     public function uploadFromRequest(Request $request)
     {
         $file = $request->file('file');
-        $type = $request->input('type');
-        $id = $request->input('id');
+        $type = $request->type;
+        $id = $request->id;
+        $extension = $file->getClientOriginalExtension();
 
-        if (! $file || ! $type || ! $id) {
-            return redirect()->back()->with('error', 'Missing required parameters');
+        if (! self::isValidType($type) || ! in_array(strtolower($extension), self::$systemTypes[$type])) {
+            return back()->withErrors(['file' => 'Invalid file type.']);
         }
 
-        $result = self::upload($type, $id, $file);
+        $fileName = $file->hashName();
 
-        if (! $result['success']) {
-            return redirect()->back()->with('error', $result['error']);
+        $request->file->storeAs($type, $fileName, self::$diskName);
+
+        switch ($type) {
+            case 'avatars':
+                $user = User::find($id);
+                if ($user) {
+                    $user->avatar_url = $fileName;
+                    $user->save();
+                }
+                break;
+            case 'attachments':
+                // Handle attachment upload if needed
+                break;
         }
 
-        return redirect()->back()->with('success', 'File uploaded successfully');
+        return redirect()->back()->with('status', 'file-uploaded');
     }
 }

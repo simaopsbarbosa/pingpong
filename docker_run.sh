@@ -10,8 +10,8 @@ set -euo pipefail
 cd /var/www
 
 # Ensure Laravel runtime directories exist
-mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
+mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache public/avatars public/attachments
+chown -R www-data:www-data storage bootstrap/cache public/avatars public/attachments
 
 # Clear and cache Laravel configuration for faster boot
 php artisan config:clear

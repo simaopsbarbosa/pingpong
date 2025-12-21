@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // Import Eloquent relationship classes.
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -91,7 +90,7 @@ class User extends Authenticatable
             return $value;
         }
 
-        return Storage::disk('public')->url('avatars/'.$value);
+        return asset('avatars/'.$value);
     }
 
     /**
@@ -110,7 +109,7 @@ class User extends Authenticatable
             return $avatar;
         }
 
-        return Storage::disk('public')->url('avatars/'.$avatar);
+        return asset('avatars/'.$avatar);
     }
 
     /**

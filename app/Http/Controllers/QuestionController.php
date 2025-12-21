@@ -350,7 +350,7 @@ class QuestionController extends Controller
      */
     private function storeAttachment(Question $question, $file)
     {
-        $result = FileController::upload('attachment', $question->id, $file);
+        $result = FileController::upload('attachments', $question->id, $file);
 
         if (! $result['success']) {
             return;
@@ -368,7 +368,7 @@ class QuestionController extends Controller
     private function deleteAttachments(Question $question)
     {
         foreach ($question->attachments as $attachment) {
-            FileController::delete('attachment', $attachment->file_path);
+            FileController::delete('attachments', $attachment->file_path);
             $attachment->delete();
         }
     }

@@ -87,13 +87,13 @@ class ProfileController extends Controller
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
-            $result = FileController::upload('avatar', $user->id, $file);
+            $result = FileController::upload('avatars', $user->id, $file);
 
             if ($result['success']) {
                 // Delete old avatar if exists
                 $oldAvatar = $user->getRawOriginal('avatar_url');
                 if ($oldAvatar) {
-                    FileController::delete('avatar', $oldAvatar);
+                    FileController::delete('avatars', $oldAvatar);
                 }
                 $user->avatar_url = $result['fileName'];
             }
