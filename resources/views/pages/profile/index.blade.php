@@ -28,8 +28,6 @@
 
         <!-- Profile Card -->
         <x-card class="!p-0 relative overflow-hidden animate-scale-in">
-            @include('partials.badges.profile-display', ['user' => $user])
-
             {{-- Header Banner --}}
             <div class="h-24 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent"></div>
 
@@ -155,9 +153,17 @@
                     <p class="text-text-tertiary font-mono">@<span>{{ $user->username }}</span></p>
                 </div>
 
-                @if($user->bio)
-                    <p class="text-text-secondary max-w-2xl leading-relaxed mb-6">{{ $user->bio }}</p>
-                @endif
+                {{-- Bio and Badges Row --}}
+                <div class="flex items-end gap-4 mb-6">
+                    <div class="flex-1">
+                        @if($user->bio)
+                            <p class="text-text-secondary max-w-2xl leading-relaxed">{{ $user->bio }}</p>
+                        @endif
+                    </div>
+                    <div class="shrink-0">
+                        @include('partials.badges.profile-display', ['user' => $user])
+                    </div>
+                </div>
 
                 {{-- Stats Row --}}
                 <div class="flex items-center gap-6 py-4 border-t border-surface-highlight">
