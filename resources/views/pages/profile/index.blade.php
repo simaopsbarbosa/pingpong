@@ -32,23 +32,23 @@
             <div class="h-24 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent"></div>
 
             {{-- Main Content --}}
-            <div class="px-8 pb-8">
+            <div class="px-4 sm:px-8 pb-6 sm:pb-8">
                 {{-- Avatar + Actions Row --}}
-                <div class="flex items-end justify-between -mt-16 mb-6">
+                <div class="flex flex-col items-center sm:flex-row sm:items-end sm:justify-between -mt-16 mb-6 gap-4">
                     {{-- Avatar --}}
                     <div class="shrink-0">
                         @if($user->avatar_url)
                             <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}"
-                                class="w-28 h-28 border-4 border-surface object-cover bg-zinc-950">
+                                class="w-24 h-24 sm:w-28 sm:h-28 border-4 border-surface object-cover bg-zinc-950">
                         @else
-                            <div class="w-28 h-28 bg-zinc-950 flex items-center justify-center text-accent text-4xl font-bold border-4 border-surface">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 bg-zinc-950 flex items-center justify-center text-accent text-3xl sm:text-4xl font-bold border-4 border-surface">
                                 {{ strtoupper(substr($user->username, 0, 1)) }}
                             </div>
                         @endif
                     </div>
 
                     {{-- Action Buttons --}}
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center justify-center sm:justify-end gap-2 flex-wrap w-full sm:w-auto">
                         @if(Auth::id() === $user->id)
                             <x-button href="{{ route('profile.edit') }}" variant="primary" class="flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -148,12 +148,12 @@
                 </div>
 
                 {{-- User Info, Bio, and Badges Row --}}
-                <div class="flex items-end gap-4 mb-6">
-                    <div class="flex-1">
-                        <h1 class="text-2xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h1>
-                        <p class="text-text-tertiary font-mono mb-3">@<span>{{ $user->username }}</span></p>
+                <div class="flex flex-col items-center sm:items-start lg:flex-row lg:items-end gap-4 mb-6 text-center sm:text-left">
+                    <div class="flex-1 min-w-0">
+                        <h1 class="text-xl sm:text-2xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h1>
+                        <p class="text-text-tertiary font-mono mb-3 text-sm sm:text-base">@<span>{{ $user->username }}</span></p>
                         @if($user->bio)
-                            <p class="text-text-secondary max-w-2xl leading-relaxed">{{ $user->bio }}</p>
+                            <p class="text-text-secondary max-w-2xl leading-relaxed text-sm sm:text-base">{{ $user->bio }}</p>
                         @endif
                     </div>
                     <div class="shrink-0">
@@ -162,51 +162,38 @@
                 </div>
 
                 {{-- Stats Row --}}
-                <div class="flex items-center gap-6 py-4 border-t border-surface-highlight">
-                    <div class="text-center px-4">
-                        <div class="text-2xl font-bold text-accent">{{ $user->reputation }}</div>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:justify-start gap-4 sm:gap-6 py-4 border-t border-surface-highlight">
+                    <div class="text-center">
+                        <div class="text-xl sm:text-2xl font-bold text-accent">{{ $user->reputation }}</div>
                         <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1">Reputation</div>
                     </div>
 
-                    <div class="w-px h-10 bg-surface-highlight"></div>
-
                     @if(Auth::id() === $user->id)
-                        <a href="{{ route('questions.mine') }}" class="text-center px-4 transition-colors cursor-pointer group">
-                            <div class="text-2xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $questionCount }}</div>
+                        <a href="{{ route('questions.mine') }}" class="text-center transition-colors cursor-pointer group">
+                            <div class="text-xl sm:text-2xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $questionCount }}</div>
                             <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1 group-hover:text-text-secondary">Questions →</div>
                         </a>
                     @else
-                        <div class="text-center px-4">
-                            <div class="text-2xl font-bold text-text-primary">{{ $questionCount }}</div>
+                        <div class="text-center">
+                            <div class="text-xl sm:text-2xl font-bold text-text-primary">{{ $questionCount }}</div>
                             <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1">Questions</div>
                         </div>
                     @endif
 
-                    <div class="w-px h-10 bg-surface-highlight"></div>
-
                     @if(Auth::id() === $user->id)
-                        <a href="{{ route('answers.mine') }}" class="text-center px-4 transition-colors cursor-pointer group">
-                            <div class="text-2xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $answerCount }}</div>
+                        <a href="{{ route('answers.mine') }}" class="text-center transition-colors cursor-pointer group">
+                            <div class="text-xl sm:text-2xl font-bold text-text-primary group-hover:text-accent transition-colors">{{ $answerCount }}</div>
                             <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1 group-hover:text-text-secondary">Answers →</div>
                         </a>
                     @else
-                        <div class="text-center px-4">
-                            <div class="text-2xl font-bold text-text-primary">{{ $answerCount }}</div>
+                        <div class="text-center">
+                            <div class="text-xl sm:text-2xl font-bold text-text-primary">{{ $answerCount }}</div>
                             <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1">Answers</div>
                         </div>
                     @endif
 
-                    @if(Auth::id() === $user->id)
-                        <div class="w-px h-10 bg-surface-highlight"></div>
-                        <div class="text-center px-4">
-                            <div class="text-sm text-text-secondary">{{ $user->email }}</div>
-                            <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1">Email</div>
-                        </div>
-                    @endif
-
-                    <div class="w-px h-10 bg-surface-highlight"></div>
-                    <div class="text-center px-4">
-                        <div class="text-sm text-text-secondary capitalize">{{ $user->role }}</div>
+                    <div class="text-center">
+                        <div class="text-sm sm:text-base text-text-secondary capitalize">{{ $user->role }}</div>
                         <div class="text-xs text-text-tertiary uppercase tracking-wider mt-1">Role</div>
                     </div>
                 </div>
@@ -226,7 +213,7 @@
                 </div>
 
                 @if($followedTags->count() > 0)
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         @foreach($followedTags as $tag)
                             <div
                                 class="bg-zinc-950 border border-surface-highlight p-4 hover:border-accent/50 transition-colors group flex items-center justify-between">
