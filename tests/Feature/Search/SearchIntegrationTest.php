@@ -98,21 +98,24 @@ class SearchIntegrationTest extends TestCase
 
     public function test_relevance_ranking_with_real_content()
     {
+        // Use unique term to avoid seeded data interference
+        $uniqueTerm = 'UniqueRelevanceRankingTest';
+
         // High relevance: term in body multiple times
         $highRelevance = Question::factory()->create([
             'title' => 'Question One',
-            'body' => 'authentication authentication authentication',
+            'body' => "{$uniqueTerm} {$uniqueTerm} {$uniqueTerm}",
             'author_id' => $this->user->id,
         ]);
 
         // Low relevance: term in body once
         $lowRelevance = Question::factory()->create([
             'title' => 'Question Two',
-            'body' => 'authentication',
+            'body' => $uniqueTerm,
             'author_id' => $this->user->id,
         ]);
 
-        $response = $this->actingAs($this->user)->get(route('search', ['q' => 'authentication']));
+        $response = $this->actingAs($this->user)->get(route('search', ['q' => $uniqueTerm]));
 
         $response->assertStatus(200);
         $response->assertViewHas('results', function ($results) use ($highRelevance) {

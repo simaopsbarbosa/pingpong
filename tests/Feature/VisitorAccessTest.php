@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Models\Question;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class VisitorAccessTest extends TestCase
 {
+    use DatabaseTransactions;
+
     public function test_visitor_can_view_home_page()
     {
         $response = $this->get('/');
@@ -27,7 +30,19 @@ class VisitorAccessTest extends TestCase
 
     public function test_visitor_can_view_top_questions()
     {
-        $question = Question::factory()->create();
+        // Create a question with high votes to ensure it appears on the first page
+        $question = Question::factory()->create([
+            'title' => 'UniqueVisitorTestQuestion'.uniqid(),
+        ]);
+
+        // Add votes to ensure it appears at the top
+        for ($i = 0; $i < 15; $i++) {
+            \App\Models\QuestionVote::create([
+                'user_id' => User::factory()->create()->id,
+                'question_id' => $question->id,
+                'is_positive' => true,
+            ]);
+        }
 
         $response = $this->get(route('top'));
 

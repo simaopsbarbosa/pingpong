@@ -23,47 +23,52 @@ class TopQuestionsSortTest extends TestCase
 
     public function test_top_questions_ordered_by_vote_score_desc()
     {
-        // High score question (Score: 2)
-        $high = Question::factory()->create(['title' => 'High Score']);
-        QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $high->id, 'is_positive' => true]);
-        QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $high->id, 'is_positive' => true]);
+        // High score question (Score: 10) - needs to be higher than seeded data
+        $high = Question::factory()->create(['title' => 'High Score Test Question']);
+        for ($i = 0; $i < 10; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $high->id, 'is_positive' => true]);
+        }
 
-        // Low score question (Score: 1)
-        $low = Question::factory()->create(['title' => 'Low Score']);
-        QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $low->id, 'is_positive' => true]);
-
-        // Negative score question (Score: -1)
-        $negative = Question::factory()->create(['title' => 'Negative Score']);
-        $downvoter = User::factory()->create(['reputation' => 100]);
-        QuestionVote::create(['user_id' => $downvoter->id, 'question_id' => $negative->id, 'is_positive' => false]);
+        // Low score question (Score: 5)
+        $low = Question::factory()->create(['title' => 'Low Score Test Question']);
+        for ($i = 0; $i < 5; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $low->id, 'is_positive' => true]);
+        }
 
         $response = $this->get(route('top'));
 
         $response->assertStatus(200);
         $questions = $response->viewData('questions');
+        $ids = $questions->pluck('id')->toArray();
 
-        // Filter to only our test questions to avoid interference from seeded data
-        $targetIds = [$high->id, $low->id, $negative->id];
-        $filteredQuestions = $questions->filter(function ($q) use ($targetIds) {
-            return in_array($q->id, $targetIds);
-        })->values();
+        // Both high and low should appear on first page
+        $posHigh = array_search($high->id, $ids);
+        $posLow = array_search($low->id, $ids);
 
-        $this->assertCount(3, $filteredQuestions);
-        $this->assertEquals($high->id, $filteredQuestions[0]->id);
-        $this->assertEquals($low->id, $filteredQuestions[1]->id);
-        $this->assertEquals($negative->id, $filteredQuestions[2]->id);
+        $this->assertNotFalse($posHigh, 'High score question should appear on first page');
+        $this->assertNotFalse($posLow, 'Low score question should appear on first page');
+        $this->assertLessThan($posLow, $posHigh, 'High score should come before low score');
     }
 
     public function test_top_questions_tiebreaker_ordered_by_answer_count_desc()
     {
-        // Same Score (0), but different answers
-        $manyAnswers = Question::factory()->create(['title' => 'Many Answers']);
-        Answer::factory()->count(3)->create(['question_id' => $manyAnswers->id]);
+        // Same high score (8), but different answers - needs to be higher than seeded data
+        $manyAnswers = Question::factory()->create(['title' => 'Many Answers Tiebreaker Test']);
+        for ($i = 0; $i < 8; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $manyAnswers->id, 'is_positive' => true]);
+        }
+        Answer::factory()->count(5)->create(['question_id' => $manyAnswers->id]);
 
-        $fewAnswers = Question::factory()->create(['title' => 'Few Answers']);
+        $fewAnswers = Question::factory()->create(['title' => 'Few Answers Tiebreaker Test']);
+        for ($i = 0; $i < 8; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $fewAnswers->id, 'is_positive' => true]);
+        }
         Answer::factory()->create(['question_id' => $fewAnswers->id]);
 
-        $noAnswers = Question::factory()->create(['title' => 'No Answers']);
+        $noAnswers = Question::factory()->create(['title' => 'No Answers Tiebreaker Test']);
+        for ($i = 0; $i < 8; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $noAnswers->id, 'is_positive' => true]);
+        }
 
         $response = $this->get(route('top'));
 
@@ -88,13 +93,18 @@ class TopQuestionsSortTest extends TestCase
 
     public function test_score_trumps_answer_count()
     {
-        // Low Score (0) but Many Answers
-        $lowScoreManyAnswers = Question::factory()->create(['title' => 'Low Score Many Answers']);
-        Answer::factory()->count(5)->create(['question_id' => $lowScoreManyAnswers->id]);
+        // Low Score (8) but Many Answers
+        $lowScoreManyAnswers = Question::factory()->create(['title' => 'Score Trump Test Low']);
+        for ($i = 0; $i < 8; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $lowScoreManyAnswers->id, 'is_positive' => true]);
+        }
+        Answer::factory()->count(10)->create(['question_id' => $lowScoreManyAnswers->id]);
 
-        // High Score (1) but No Answers
-        $highScoreNoAnswers = Question::factory()->create(['title' => 'High Score No Answers']);
-        QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $highScoreNoAnswers->id, 'is_positive' => true]);
+        // High Score (12) but No Answers
+        $highScoreNoAnswers = Question::factory()->create(['title' => 'Score Trump Test High']);
+        for ($i = 0; $i < 12; $i++) {
+            QuestionVote::create(['user_id' => User::factory()->create()->id, 'question_id' => $highScoreNoAnswers->id, 'is_positive' => true]);
+        }
 
         $response = $this->get(route('top'));
 

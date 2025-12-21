@@ -47,7 +47,8 @@ class SearchControllerTest extends TestCase
 
     public function test_authenticated_user_can_access_search_api()
     {
-        $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'test']));
+        // Use a unique term that won't match any seeded data
+        $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'xyznonexistent12345']));
 
         $response->assertStatus(200);
         $response->assertJson(['results' => [], 'total' => 0]);
@@ -290,19 +291,20 @@ class SearchControllerTest extends TestCase
 
     public function test_api_differentiates_question_and_answer_types()
     {
+        // Use unique terms to avoid seeded data interference
         $question = Question::factory()->create([
-            'title' => 'Laravel Question',
-            'body' => 'Laravel content',
+            'title' => 'UniqueApiTypeTest Question',
+            'body' => 'UniqueApiTypeTest content',
             'author_id' => $this->user->id,
         ]);
 
         $answer = Answer::factory()->create([
-            'body' => 'Laravel answer',
+            'body' => 'UniqueApiTypeTest answer',
             'question_id' => $question->id,
             'author_id' => $this->user->id,
         ]);
 
-        $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'laravel']));
+        $response = $this->actingAs($this->user)->get(route('search.api', ['q' => 'UniqueApiTypeTest']));
 
         $response->assertStatus(200);
 
