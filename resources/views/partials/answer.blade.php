@@ -13,8 +13,8 @@
 
 <x-card id="answer-{{ $answer->id }}" tabindex="-1" class="animate-fade-in-up scroll-mt-24 transition
         {{ $isAccepted ? 'border-2 border-green-500/50 bg-green-900/5' : '' }}
-        {{ isset($highlightedAnswerId) && $highlightedAnswerId === $answer->id ? 
-        'ring-2 ring-accent ring-offset-2 bg-accent/10' : '' }}">
+        {{ isset($highlightedAnswerId) && $highlightedAnswerId === $answer->id ?
+    'ring-2 ring-accent ring-offset-2 bg-accent/10' : '' }}">
 
 
     {{-- Header: Author + Accept Button --}}
@@ -71,7 +71,7 @@
             @if($canAccept)
                     <button type="button"
                         class="accept-answer-btn flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-200
-                                                {{ $isAccepted
+                                                        {{ $isAccepted
                 ? 'bg-green-900/30 text-green-400 border-green-500/50 hover:bg-green-900/50'
                 : 'bg-surface-highlight text-text-secondary border-surface-highlight hover:bg-accent/10 hover:text-accent hover:border-accent/50' }}"
                         data-answer-id="{{ $answer->id }}" data-accepted="{{ $isAccepted ? 'true' : 'false' }}">
@@ -175,11 +175,16 @@
                     @endif
 
                     {{-- Share Link Button --}}
-                    <button type="button"
-                        onclick="navigator.clipboard.writeText('{{ route('questions.show', $question->id) }}?answer#answer-{{ $answer->id }}').then(() => alert('Link copied!'))"
+                    <button type="button" onclick="navigator.clipboard.writeText('{{ route('questions.show', $question->id) }}#answer-{{ $answer->id }}')
+                 .then(() => window.showToast('Link copied!'))
+                 .catch(() => window.showToast('Failed to copy link', 'error'))"
                         class="flex items-center gap-1 text-xs font-medium text-text-tertiary hover:text-accent transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.79l-4.94-2.47a3 3 0 002.082-2.829z" />
+                                </svg>
                         Share
                     </button>
+
 
 
 

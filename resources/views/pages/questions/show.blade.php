@@ -119,20 +119,19 @@
                                 </x-button>
                             @endif
 
-                            <x-button type="button"
-                                onclick="navigator.clipboard.writeText('{{ route('questions.show', $question->id) }}').then(() => { 
-                                    window.dispatchEvent(new CustomEvent('copied-to-clipboard', { detail: { message: 'Link copied!' } })); 
-                                    const toast = document.createElement('div');
-                                    toast.textContent = 'Link copied!';
-                                    toast.className = 'copied-toast fixed top-12 left-1/2 -translate-x-1/2 bg-accent text-white px-4 py-2 rounded-lg shadow-lg z-50 opacity-100 transition-opacity duration-200';
-                                    document.body.appendChild(toast);
-                                    setTimeout(() => { toast.classList.add('opacity-0'); }, 1800);
-                                    setTimeout(() => { toast.remove(); }, 2000);
+                            <x-button type="button" onclick="navigator.clipboard.writeText('{{ route('questions.show', $question->id) }}')
+                                .then(() => { 
+                                    window.showToast('Link copied!');
+                                })
+                                .catch(() => {
+                                    window.showToast('Failed to copy link', 'error');
                                 });"
                                 variant="secondary"
                                 class="py-1! px-3! text-xs! flex items-center gap-1">
                                 Share
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.79l-4.94-2.47a3 3 0 002.082-2.829z" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.79l-4.94-2.47a3 3 0 002.082-2.829z" />
+                                </svg>
                             </x-button>
 
                             @if(Auth::id() === $question->author_id || optional(Auth::user())->canModerate())
