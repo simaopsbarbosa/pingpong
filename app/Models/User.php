@@ -227,20 +227,28 @@ class User extends Authenticatable
     /**
      * Helper to check if user wants a specific notification.
      *
-     * @param string $type The notification type (e.g., 'answer', 'mention')
-     * @param string $channel The channel (e.g., 'database', 'mail')
+     * @param  string  $type  The notification type (e.g., 'answer', 'mention')
+     * @param  string  $channel  The channel (e.g., 'database', 'mail')
      * @return bool
      */
     public function wantsNotification($type, $channel)
     {
         $prefs = $this->notification_preferences;
 
-        $defaultValue = ($type === 'vote') ? false : true;
-        
+        $defaults = [
+            'answer' => ['database' => true, 'mail' => true],
+            'comment' => ['database' => true, 'mail' => false],
+            'accept' => ['database' => true, 'mail' => true],
+            'follow' => ['database' => true, 'mail' => false],
+            'vote' => ['database' => false, 'mail' => false],
+        ];
+
+        $defaultValue = $defaults[$type][$channel] ?? false;
+
         if ($prefs === null) {
             return $defaultValue;
         }
-        
+
         if (isset($prefs[$type][$channel])) {
             return filter_var($prefs[$type][$channel], FILTER_VALIDATE_BOOLEAN);
         }
