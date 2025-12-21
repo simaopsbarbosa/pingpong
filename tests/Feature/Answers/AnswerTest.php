@@ -5,12 +5,14 @@ namespace Tests\Feature\Answers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AnswerTest extends TestCase
 {
     public function test_user_can_post_answer()
     {
+        Notification::fake();
 
         $user = User::factory()->create();
         $question = Question::factory()->create();

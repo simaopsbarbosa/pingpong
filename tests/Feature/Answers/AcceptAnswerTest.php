@@ -5,12 +5,15 @@ namespace Tests\Feature\Answers;
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AcceptAnswerTest extends TestCase
 {
     public function test_question_author_can_accept_answer()
     {
+        Notification::fake();
+
         $author = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $author->id]);
         $answer = Answer::factory()->create(['question_id' => $question->id]);
@@ -58,6 +61,8 @@ class AcceptAnswerTest extends TestCase
 
     public function test_only_one_answer_can_be_accepted()
     {
+        Notification::fake();
+
         $author = User::factory()->create();
         $question = Question::factory()->create(['author_id' => $author->id]);
         $answer1 = Answer::factory()->create(['question_id' => $question->id]);
