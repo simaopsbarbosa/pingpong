@@ -16,17 +16,17 @@
             @method('PUT')
 
             <!-- Current Avatar Display -->
-            <div class="bg-surface border border-surface-highlight rounded-lg p-6">
+            <div class="bg-surface border border-surface-highlight p-6">
                 <h3 class="text-lg font-semibold text-text-primary mb-4">Profile Picture</h3>
 
                 <div class="flex items-start gap-6">
                     <div class="shrink-0">
                         @if($user->avatar_url)
                             <img src="{{ $user->avatar_url }}" alt="{{ $user->username }}"
-                                class="w-24 h-24 rounded-full border-4 border-surface-highlight shadow-md object-cover bg-surface-highlight"
+                                class="w-28 h-28 border-4 border-surface-highlight object-cover bg-zinc-950"
                                 id="avatar-preview">
                         @else
-                            <div class="w-24 h-24 rounded-full bg-surface-highlight flex items-center justify-center text-accent text-3xl font-bold border-4 border-surface-highlight shadow-md"
+                            <div class="w-28 h-28 bg-zinc-950 flex items-center justify-center text-accent text-4xl font-bold border-4 border-surface-highlight"
                                 id="avatar-preview">
                                 {{ strtoupper(substr($user->username, 0, 1)) }}
                             </div>
@@ -34,11 +34,20 @@
                     </div>
 
                     <div class="flex-1">
-                        <label for="avatar" class="block mb-1 font-medium text-text-secondary">Upload New Picture</label>
-                        <input id="avatar" type="file" name="avatar" accept="image/*"
-                            class="w-full border-surface-highlight bg-background p-2 border text-text-primary rounded"
-                            onchange="previewAvatar(event)">
-                        <p class="text-sm text-text-tertiary mt-1">Supported formats: JPG, PNG, GIF. Max size: 2MB</p>
+                        <label for="avatar" class="block mb-2 text-sm font-medium text-text-secondary">Upload New Picture</label>
+                        <div class="relative">
+                            <input id="avatar" type="file" name="avatar" accept="image/*"
+                                class="hidden"
+                                onchange="previewAvatar(event)">
+                            <label for="avatar" 
+                                class="flex items-center gap-3 px-4 py-3 bg-zinc-950 border border-surface-highlight text-text-secondary cursor-pointer hover:border-accent hover:text-text-primary transition-colors group">
+                                <svg class="w-5 h-5 text-text-tertiary group-hover:text-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span class="text-sm" id="avatar-filename">Choose an image...</span>
+                            </label>
+                        </div>
+                        <p class="text-xs text-text-tertiary mt-2">JPG, PNG, GIF • Max 2MB</p>
                         @error('avatar')
                             <span class="text-red-400 text-sm mt-1 block">{{ $message }}</span>
                         @enderror
@@ -158,14 +167,19 @@
             function previewAvatar(event) {
                 const file = event.target.files[0];
                 if (file) {
+                    // Update filename display
+                    const filenameEl = document.getElementById('avatar-filename');
+                    if (filenameEl) {
+                        filenameEl.textContent = file.name;
+                    }
+                    
                     const reader = new FileReader();
                     reader.onload = function (e) {
                         const preview = document.getElementById('avatar-preview');
-                        // Recreating the img tag with new src but maintaining classes
                         const tempImg = document.createElement('img');
                         tempImg.src = e.target.result;
                         tempImg.alt = "Avatar preview";
-                        tempImg.className = "w-24 h-24 rounded-full border-4 border-surface-highlight shadow-md object-cover bg-surface-highlight";
+                        tempImg.className = "w-28 h-28 border-4 border-surface-highlight object-cover bg-zinc-950";
                         tempImg.id = "avatar-preview";
                         preview.replaceWith(tempImg);
                     }
