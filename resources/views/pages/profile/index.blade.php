@@ -147,15 +147,11 @@
                     </div>
                 </div>
 
-                {{-- User Info --}}
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h1>
-                    <p class="text-text-tertiary font-mono">@<span>{{ $user->username }}</span></p>
-                </div>
-
-                {{-- Bio and Badges Row --}}
+                {{-- User Info, Bio, and Badges Row --}}
                 <div class="flex items-end gap-4 mb-6">
                     <div class="flex-1">
+                        <h1 class="text-2xl font-bold text-text-primary mb-1">{{ $user->display_name }}</h1>
+                        <p class="text-text-tertiary font-mono mb-3">@<span>{{ $user->username }}</span></p>
                         @if($user->bio)
                             <p class="text-text-secondary max-w-2xl leading-relaxed">{{ $user->bio }}</p>
                         @endif
