@@ -68,7 +68,7 @@ class AdminUserController extends Controller
             'email' => 'required|email|max:250|unique:users',
             'display_name' => 'nullable|string|max:250',
             'role' => ['required', Rule::in(['Member', 'Moderator', 'Admin'])],
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8',
             'bio' => 'nullable|string',
         ]);
 
@@ -135,7 +135,7 @@ class AdminUserController extends Controller
             'role' => ['required', Rule::in(['Member', 'Moderator', 'Admin'])],
             'bio' => 'nullable|string',
             'reputation' => 'nullable|integer|min:0',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
         ]);
 
         // Check role change authorization

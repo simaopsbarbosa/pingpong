@@ -346,25 +346,25 @@ CREATE TRIGGER ts_answer_update
 -- R01: users
 -- Passwords are placeholders (e.g., '1234' hashed)
 INSERT INTO users (username, email, "password", display_name, bio, avatar_url, reputation, "role") VALUES
-('admin', 'admin@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('admin', 'admin@pingpong.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Admin', 'Site Administrator', NULL, 9999, 'Admin'),
-('mod', 'mod@pingpong.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('mod', 'mod@pingpong.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Moderator', 'Community Moderator. Keeping things clean.', NULL, 1000, 'Moderator'),
-('simao', 'simao@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('simao', 'simao@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Simão Barbosa', 'Backend dev @ FEUP. PingPong enthusiast.', NULL, 150, 'Member'),
-('alex', 'alex@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('alex', 'alex@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Alex Ferreira', 'Frontend developer. Here for the JS questions.', NULL, 40, 'Member'), -- Rep < 50, cannot downvote
-('dinis', 'dinis@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('dinis', 'dinis@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Dinis Lima', 'Docker and CI/CD expert.', NULL, 200, 'Member'),
-('raul', 'raul@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('raul', 'raul@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Raul Oliveira', 'Just trying to learn SQL.', NULL, 5, 'Member'),
-('maria', 'maria@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('maria', 'maria@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Maria Chen', 'React & TypeScript specialist. Building scalable frontends.', NULL, 450, 'Member'),
-('bruno', 'bruno@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('bruno', 'bruno@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Bruno Santos', 'DevOps engineer. Kubernetes and AWS enthusiast.', NULL, 280, 'Member'),
-('sofia', 'sofia@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('sofia', 'sofia@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Sofia Costa', 'Python developer exploring ML and data science.', NULL, 75, 'Member'),
-('tomas', 'tomas@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+('tomas', 'tomas@example.com', '$2y$12$VvHH5x3S.q7Lc6zswlk7L.9hIlDQcESmpCgvgVvhYrfrdP5YFHL1y', 
 'Tomas Rodrigues', 'Junior full-stack developer. Learning Laravel and Vue.', NULL, 25, 'Member');
 
 -- R05: tag
