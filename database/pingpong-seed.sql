@@ -357,7 +357,15 @@ INSERT INTO users (username, email, "password", display_name, bio, avatar_url, r
 ('dinis', 'dinis@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
 'Dinis Lima', 'Docker and CI/CD expert.', NULL, 200, 'Member'),
 ('raul', 'raul@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
-'Raul Oliveira', 'Just trying to learn SQL.', NULL, 5, 'Member'); -- Rep < 50, cannot downvote
+'Raul Oliveira', 'Just trying to learn SQL.', NULL, 5, 'Member'),
+('maria', 'maria@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+'Maria Chen', 'React & TypeScript specialist. Building scalable frontends.', NULL, 450, 'Member'),
+('bruno', 'bruno@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+'Bruno Santos', 'DevOps engineer. Kubernetes and AWS enthusiast.', NULL, 280, 'Member'),
+('sofia', 'sofia@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+'Sofia Costa', 'Python developer exploring ML and data science.', NULL, 75, 'Member'),
+('tomas', 'tomas@example.com', '$2y$12$ILtFzkkZDEsZGiZopk3kVeIaAqdQjEygIjekowucz7pln00o0mORi', 
+'Tomas Rodrigues', 'Junior full-stack developer. Learning Laravel and Vue.', NULL, 25, 'Member');
 
 -- R05: tag
 INSERT INTO tag (name) VALUES
@@ -380,43 +388,303 @@ INSERT INTO badge (name, description) VALUES
 INSERT INTO question (author_id, title, body, created_at, edited_at) VALUES
 (3, 'How to handle CSRF tokens in Laravel API?', 'I am building a Vue frontend with a Laravel backend. My API routes are protected by CSRF, but my Vue component gets a 419 "Page Expired" error. How do I properly send the X-CSRF-TOKEN?', '2025-10-27 10:00:00', '2025-10-27 10:00:00'),
 (5, 'What is the best way to deploy a Laravel + Postgres app with Docker?', 'I have a Dockerfile for my Laravel app and another for Postgres. What is the best practice to link them for development and production using docker-compose?', '2025-10-28 14:30:00', '2025-10-28 14:30:00'),
-(4, 'Why is my Postgres query slow?', 'My SELECT query with a JOIN on two large tables is taking over 5 seconds. How can I debug this? I think I need an index.', '2025-10-28 17:00:00', '2025-10-28 17:00:00');
+(4, 'Why is my Postgres query slow?', 'My SELECT query with a JOIN on two large tables is taking over 5 seconds. How can I debug this? I think I need an index.', '2025-10-28 17:00:00', '2025-10-28 17:00:00'),
+-- Featured Question (Q4) - will have most votes and rich discussion
+(7, 'How to structure a large-scale React application?', 'I am starting a new React project that will eventually grow to 50+ components and multiple feature modules. What is the recommended folder structure and architecture pattern? Should I use Redux, Context API, or something else for state management? How do you handle code splitting and lazy loading? Looking for battle-tested approaches from real production apps.', '2025-11-01 09:00:00', '2025-11-01 09:00:00'),
+-- More Backend Questions (Q5-Q9)
+(3, 'How to implement rate limiting in Laravel?', 'I need to protect my API endpoints from abuse. What is the best way to implement rate limiting in Laravel? Should I use middleware or a package?', '2025-11-02 11:00:00', '2025-11-02 11:00:00'),
+(10, 'Laravel Eloquent: belongsToMany vs hasManyThrough?', 'I am confused about when to use belongsToMany versus hasManyThrough relationships. Can someone explain with a practical example?', '2025-11-03 14:00:00', '2025-11-03 14:00:00'),
+(5, 'Best practices for Laravel API authentication?', 'I am building a REST API with Laravel. Should I use Passport, Sanctum, or JWT? What are the pros and cons of each approach?', '2025-11-04 16:00:00', '2025-11-04 16:00:00'),
+(3, 'How to handle file uploads in Laravel with validation?', 'I need to implement image uploads with size limits and type validation. What is the proper way to handle this in a Laravel controller?', '2025-11-05 10:00:00', '2025-11-05 10:00:00'),
+(10, 'Understanding Laravel Service Container', 'Can someone explain dependency injection and the service container in Laravel? I keep seeing bind() and singleton() but do not understand the difference.', '2025-11-06 13:00:00', '2025-11-06 13:00:00'),
+-- Frontend Questions (Q10-Q14)
+(4, 'React useEffect cleanup function explained', 'I keep getting the warning "Cannot perform a React state update on an unmounted component". When and how should I use cleanup functions in useEffect?', '2025-11-07 09:30:00', '2025-11-07 09:30:00'),
+(7, 'TypeScript generics in React components', 'How do I properly type a reusable React component that accepts different prop types? I want to create a generic Table component.', '2025-11-08 11:00:00', '2025-11-08 11:00:00'),
+(10, 'Vue 3 Composition API vs Options API', 'I am learning Vue 3. Should I use the Composition API or stick with Options API? What are the trade-offs?', '2025-11-09 14:30:00', '2025-11-09 14:30:00'),
+(4, 'CSS Grid vs Flexbox: when to use which?', 'I understand both CSS Grid and Flexbox but struggle to decide which one to use for different layouts. Any guidelines?', '2025-11-10 16:00:00', '2025-11-10 16:00:00'),
+(7, 'Optimizing React performance with useMemo and useCallback', 'I heard these hooks can improve performance but I am not sure when to use them. Can overusing them actually hurt performance?', '2025-11-11 10:00:00', '2025-11-11 10:00:00'),
+-- Database Questions (Q15-Q18)
+(6, 'PostgreSQL vs MySQL for a new project', 'Starting a new web app. Should I go with PostgreSQL or MySQL? What are the key differences that would affect my choice?', '2025-11-12 09:00:00', '2025-11-12 09:00:00'),
+(9, 'How to properly index JSON columns in PostgreSQL?', 'I have a JSONB column with nested data. Queries on this column are slow. How do I create efficient indexes for JSON data?', '2025-11-13 11:30:00', '2025-11-13 11:30:00'),
+(6, 'Database transactions in Laravel', 'When should I use database transactions? I have a process that creates multiple related records and I want to ensure data consistency.', '2025-11-14 14:00:00', '2025-11-14 14:00:00'),
+(9, 'Optimizing N+1 queries in Laravel Eloquent', 'My page is making hundreds of database queries. I think I have an N+1 problem. How do I identify and fix these issues?', '2025-11-15 16:30:00', '2025-11-15 16:30:00'),
+-- DevOps Questions (Q19-Q22)
+(8, 'Kubernetes vs Docker Swarm for small team', 'We are a team of 3 developers. Is Kubernetes overkill for us? Would Docker Swarm be a better choice for our microservices?', '2025-11-16 10:00:00', '2025-11-16 10:00:00'),
+(5, 'Setting up GitHub Actions for Laravel CI/CD', 'I want to automate testing and deployment for my Laravel app. How do I set up a GitHub Actions workflow that runs tests and deploys to my server?', '2025-11-17 13:00:00', '2025-11-17 13:00:00'),
+(8, 'Docker multi-stage builds explained', 'I see multi-stage builds mentioned everywhere but I do not understand the benefit. Can someone explain with a practical example?', '2025-11-18 15:00:00', '2025-11-18 15:00:00'),
+(5, 'Environment variables in Docker containers', 'What is the best practice for managing environment variables in Docker? Should I use .env files, docker-compose environment section, or secrets?', '2025-11-19 11:00:00', '2025-11-19 11:00:00'),
+-- General Programming Questions (Q23-Q25)
+(9, 'Understanding async/await vs Promises', 'I come from a PHP background and JavaScript async programming confuses me. When should I use Promises directly vs async/await syntax?', '2025-11-20 09:00:00', '2025-11-20 09:00:00'),
+(10, 'Git rebase vs merge: which workflow is better?', 'Our team is debating whether to use rebase or merge for integrating feature branches. What are the pros and cons of each approach?', '2025-11-21 14:00:00', '2025-11-21 14:00:00'),
+(9, 'How to write clean, maintainable code?', 'I have been coding for a year but my code often becomes messy. What are some practical tips and principles for writing cleaner code?', '2025-11-22 16:00:00', '2025-11-22 16:00:00');
 
 -- R10: question_tag (Linking questions to tags)
 INSERT INTO question_tag (question_id, tag_id) VALUES
-(1, 1), -- Q1 -> laravel
-(1, 5), -- Q1 -> web-security
-(2, 1), -- Q2 -> laravel
-(2, 2), -- Q2 -> postgresql
-(2, 3), -- Q2 -> docker
-(3, 2); -- Q3 -> postgresql
+(1, 1), (1, 5), -- Q1 -> laravel, web-security
+(2, 1), (2, 2), (2, 3), -- Q2 -> laravel, postgresql, docker
+(3, 2), (3, 15), -- Q3 -> postgresql, sql
+(4, 9), (4, 12), (4, 7), -- Q4 (featured) -> react, typescript, javascript
+(5, 1), (5, 25), -- Q5 -> laravel, api
+(6, 1), (6, 4), -- Q6 -> laravel, php
+(7, 1), (7, 6), (7, 25), -- Q7 -> laravel, authentication, api
+(8, 1), (8, 4), -- Q8 -> laravel, php
+(9, 1), (9, 4), -- Q9 -> laravel, php
+(10, 9), (10, 7), -- Q10 -> react, javascript
+(11, 9), (11, 12), -- Q11 -> react, typescript
+(12, 10), (12, 7), -- Q12 -> vue, javascript
+(13, 13), (13, 14), -- Q13 -> css, html
+(14, 9), (14, 7), -- Q14 -> react, javascript
+(15, 2), (15, 33), -- Q15 -> postgresql, mysql
+(16, 2), (16, 15), -- Q16 -> postgresql, sql
+(17, 1), (17, 15), -- Q17 -> laravel, sql
+(18, 1), (18, 15), -- Q18 -> laravel, sql
+(19, 19), (19, 3), -- Q19 -> kubernetes, docker
+(20, 23), (20, 1), -- Q20 -> ci-cd, laravel
+(21, 3), (21, 29), -- Q21 -> docker, devops
+(22, 3), (22, 29), -- Q22 -> docker, devops
+(23, 7), (23, 11), -- Q23 -> javascript, nodejs
+(24, 22), (24, 29), -- Q24 -> git, devops
+(25, 4), (25, 7);
 
--- R07: answer
 INSERT INTO answer (author_id, question_id, body, created_at, edited_at) VALUES
+-- Answers for Q1 (CSRF tokens)
 (5, 1, 'You need to make sure your frontend first makes a request to /sanctum/csrf-cookie. This will set the cookie, and then Axios (or whatever you use) will automatically include it in subsequent requests.', '2025-10-27 11:00:00', '2025-10-27 11:00:00'),
-(3, 2, 'You should use docker-compose.yml. Define two services: `app` (for Laravel) and `db` (for Postgres). Use a volume for the database data and link the app service to the db service. Make sure to set environment variables in the `app` service to point to the `db` service hostname.', '2025-10-28 15:00:00', '2025-10-28 15:00:00'),
-(2, 3, 'You should use `EXPLAIN ANALYZE` before your query. This will show you the query plan. Most likely, you are missing an index on the foreign key column you are using in the `JOIN` or the column in your `WHERE` clause.', '2025-10-28 18:00:00', '2025-10-28 18:00:00');
+(7, 1, 'Make sure you have withCredentials: true set in your Axios config. Without this, cookies will not be sent cross-origin.', '2025-10-27 12:00:00', '2025-10-27 12:00:00'),
+-- Answers for Q2 (Docker deployment)
+(3, 2, 'You should use docker-compose.yml. Define two services: app (for Laravel) and db (for Postgres). Use a volume for the database data and link the app service to the db service.', '2025-10-28 15:00:00', '2025-10-28 15:00:00'),
+(8, 2, 'For production, I recommend using Docker Swarm or Kubernetes. docker-compose is great for development but lacks orchestration features you need in production like health checks and automatic restarts.', '2025-10-28 16:00:00', '2025-10-28 16:00:00'),
+-- Answers for Q3 (Slow Postgres query)
+(2, 3, 'You should use EXPLAIN ANALYZE before your query. This will show you the query plan. Most likely, you are missing an index on the foreign key column.', '2025-10-28 18:00:00', '2025-10-28 18:00:00'),
+(5, 3, 'Also check if your statistics are up to date. Run ANALYZE on your tables. PostgreSQL uses statistics to plan queries and outdated stats can cause poor plans.', '2025-10-28 19:00:00', '2025-10-28 19:00:00'),
+-- Featured Question Q4 Answers (10 answers about React architecture)
+(3, 4, 'For large React apps, I recommend the feature-based folder structure. Instead of grouping by type (components/, hooks/, utils/), group by feature (auth/, products/, checkout/). Each feature folder contains its own components, hooks, and tests. This makes it easy to understand and modify a feature without jumping around the codebase.', '2025-11-01 10:00:00', '2025-11-01 10:00:00'),
+(5, 4, 'Redux is still relevant for complex apps with lots of shared state. However, for simpler cases, React Query + Context API is often enough. React Query handles server state (caching, refetching) while Context handles UI state (theme, user preferences).', '2025-11-01 11:00:00', '2025-11-01 11:00:00'),
+(8, 4, 'I have worked on several large React apps. The most important thing is to establish clear boundaries between layers: UI components should be dumb, business logic should live in custom hooks, and API calls should be abstracted into service files. This separation makes testing much easier.', '2025-11-01 12:00:00', '2025-11-01 12:00:00'),
+(2, 4, 'For code splitting, use React.lazy() with Suspense. Split at the route level first, then identify heavy components that can be loaded on demand. Use bundle analyzers like webpack-bundle-analyzer to find opportunities.', '2025-11-01 13:00:00', '2025-11-01 13:00:00'),
+(10, 4, 'As a junior dev, I found Zustand much simpler to understand than Redux. It has less boilerplate and the learning curve is gentler. Might be worth considering for new projects.', '2025-11-01 14:00:00', '2025-11-01 14:00:00'),
+(9, 4, 'From a Python background, I found the Atomic Design methodology helpful. It organizes components into atoms, molecules, organisms, templates, and pages. Very systematic approach.', '2025-11-01 15:00:00', '2025-11-01 15:00:00'),
+(4, 4, 'Do not forget about TypeScript. In large codebases, strict typing catches so many bugs before they reach production. Define your interfaces/types in a shared types folder and import them everywhere.', '2025-11-01 16:00:00', '2025-11-01 16:00:00'),
+(6, 4, 'Consider using a monorepo with tools like Nx or Turborepo if you have multiple apps or packages. It makes sharing code between projects much easier and enforces consistency.', '2025-11-01 17:00:00', '2025-11-01 17:00:00'),
+(7, 4, 'Here is the structure I use in production apps with 100+ components: src/features/ for feature modules, src/shared/ for reusable components and hooks, src/lib/ for external library wrappers, src/config/ for environment configs. Each feature has index.ts that exports only the public API. For state management, I use Redux Toolkit with RTK Query for API calls. The key is keeping components small and focused on one thing.', '2025-11-01 18:00:00', '2025-11-01 18:00:00'),
+(3, 4, 'One thing people often overlook is error boundaries. Place them strategically around feature boundaries so one broken feature does not crash your entire app.', '2025-11-01 19:00:00', '2025-11-01 19:00:00'),
+-- Answers for Q5 (Rate limiting)
+(5, 5, 'Laravel has built-in rate limiting. Use the throttle middleware in your routes like this: Route::middleware(''throttle:60,1''). This allows 60 requests per minute.', '2025-11-02 12:00:00', '2025-11-02 12:00:00'),
+(2, 5, 'You can customize rate limit responses in RouteServiceProvider. The configureRateLimiting() method lets you define named limiters with custom logic.', '2025-11-02 13:00:00', '2025-11-02 13:00:00'),
+-- Answers for Q6 (Eloquent relationships)
+(3, 6, 'belongsToMany is for many-to-many relationships with a pivot table. hasManyThrough is for accessing distant relations through an intermediate relation. Example: User hasManyThrough Posts via Country.', '2025-11-03 15:00:00', '2025-11-03 15:00:00'),
+(7, 6, 'Use belongsToMany when you have a pivot table like user_roles. Use hasManyThrough when you want to skip an intermediate model, like getting all posts for a country through users.', '2025-11-03 16:00:00', '2025-11-03 16:00:00'),
+-- Answers for Q7 (API authentication)
+(3, 7, 'For SPAs, use Sanctum. For third-party API access, use Passport. Sanctum is lighter and simpler, Passport has full OAuth2 capabilities.', '2025-11-04 17:00:00', '2025-11-04 17:00:00'),
+(8, 7, 'We use Sanctum for our mobile app. It is simple to set up and works great with token-based auth. The ability to use cookie auth for SPAs is a nice bonus.', '2025-11-04 18:00:00', '2025-11-04 18:00:00'),
+(2, 7, 'JWT with tymon/jwt-auth is also an option but requires more setup. Sanctum is the recommended choice for most Laravel projects now.', '2025-11-04 19:00:00', '2025-11-04 19:00:00'),
+-- Answers for Q8 (File uploads)
+(5, 8, 'Use the validate method with image and max rules. Then store with Storage::disk(''public'')->putFile(). Don''t forget to run php artisan storage:link.', '2025-11-05 11:00:00', '2025-11-05 11:00:00'),
+(7, 8, 'For better validation: $request->validate([''file'' => ''required|image|mimes:jpeg,png|max:2048'']). This limits to 2MB JPG/PNG files only.', '2025-11-05 12:00:00', '2025-11-05 12:00:00'),
+-- Answers for Q9 (Service container)
+(2, 9, 'The service container is a dependency injection container. bind() creates a new instance each time, singleton() reuses the same instance. Use singleton for services like DB connections.', '2025-11-06 14:00:00', '2025-11-06 14:00:00'),
+(3, 9, 'Think of it like a recipe book. You tell Laravel how to make a class (bind it), then Laravel can make it for you whenever needed, automatically resolving dependencies.', '2025-11-06 15:00:00', '2025-11-06 15:00:00'),
+-- Answers for Q10 (useEffect cleanup)
+(7, 10, 'Return a cleanup function from useEffect: useEffect(() => { const timer = setInterval(...); return () => clearInterval(timer); }, []). This runs when component unmounts.', '2025-11-07 10:00:00', '2025-11-07 10:00:00'),
+(3, 10, 'For async operations, use an isMounted flag: let isMounted = true; fetchData().then(data => { if (isMounted) setState(data); }); return () => { isMounted = false; };', '2025-11-07 11:00:00', '2025-11-07 11:00:00'),
+-- Answers for Q11 (TypeScript generics)
+(3, 11, 'Use generic components like this: function Table<T>({ data, columns }: TableProps<T>) {...}. Define TableProps<T> with T extending your row type.', '2025-11-08 12:00:00', '2025-11-08 12:00:00'),
+(8, 11, 'You can also use React.FC<Props<T>> but generic arrow components are tricky. I prefer function declarations for generic components.', '2025-11-08 13:00:00', '2025-11-08 13:00:00'),
+-- Answers for Q12 (Vue Composition vs Options)
+(7, 12, 'Composition API is better for complex components with reusable logic. Options API is simpler for small components. You can mix both in the same project.', '2025-11-09 15:00:00', '2025-11-09 15:00:00'),
+(4, 12, 'If you are starting fresh with Vue 3, learn Composition API. The script setup syntax is very clean and makes components more readable.', '2025-11-09 16:00:00', '2025-11-09 16:00:00'),
+-- Answers for Q13 (CSS Grid vs Flexbox)
+(7, 13, 'Rule of thumb: Flexbox for one-dimensional layouts (rows OR columns), Grid for two-dimensional layouts (rows AND columns). Use Flexbox for navbars, Grid for page layouts.', '2025-11-10 17:00:00', '2025-11-10 17:00:00'),
+(9, 13, 'You can also nest them. I often use Grid for the overall page layout and Flexbox within grid cells for component-level alignment.', '2025-11-10 18:00:00', '2025-11-10 18:00:00'),
+-- Answers for Q14 (useMemo useCallback)
+(3, 14, 'Only use them when you have measured a performance problem. Premature memoization adds complexity without benefit. Profile first with React DevTools.', '2025-11-11 11:00:00', '2025-11-11 11:00:00'),
+(5, 14, 'Use useMemo for expensive calculations, useCallback for callbacks passed to child components with React.memo. Both have overhead so use sparingly.', '2025-11-11 12:00:00', '2025-11-11 12:00:00'),
+-- Answers for Q15 (PostgreSQL vs MySQL)
+(5, 15, 'PostgreSQL has better JSON support, full-text search, and advanced data types. MySQL is faster for simple read-heavy workloads. I prefer Postgres for new projects.', '2025-11-12 10:00:00', '2025-11-12 10:00:00'),
+(2, 15, 'PostgreSQL is more standards-compliant and has powerful features like CTEs, window functions, and JSONB. MySQL is improving but Postgres is still ahead.', '2025-11-12 11:00:00', '2025-11-12 11:00:00'),
+-- Answers for Q16 (JSON indexing)
+(3, 16, 'Use GIN indexes for JSONB: CREATE INDEX idx ON table USING GIN (column jsonb_path_ops). For specific keys, index the expression: CREATE INDEX idx ON table ((column->>''key'')).', '2025-11-13 12:00:00', '2025-11-13 12:00:00'),
+(5, 16, 'jsonb_path_ops is smaller and faster but only supports @> operator. Default GIN supports more operators but uses more space.', '2025-11-13 13:00:00', '2025-11-13 13:00:00'),
+-- Answers for Q17 (Transactions)
+(3, 17, 'Use DB::transaction(function() {...}) when you need all-or-nothing behavior. If any query fails, all changes are rolled back automatically.', '2025-11-14 15:00:00', '2025-11-14 15:00:00'),
+(5, 17, 'For manual control use DB::beginTransaction(), DB::commit(), DB::rollBack(). Wrap in try-catch for proper error handling.', '2025-11-14 16:00:00', '2025-11-14 16:00:00'),
+-- Answers for Q18 (N+1 queries)
+(7, 18, 'Use Laravel Debugbar or Telescope to see all queries. Eager load relationships with with(): User::with(''posts.comments'')->get() instead of lazy loading.', '2025-11-15 17:00:00', '2025-11-15 17:00:00'),
+(5, 18, 'Enable strict mode in AppServiceProvider: Model::preventLazyLoading(). This throws an exception when lazy loading happens, helping you catch N+1 issues early.', '2025-11-15 18:00:00', '2025-11-15 18:00:00'),
+-- Answers for Q19 (K8s vs Swarm)
+(5, 19, 'For 3 developers, Docker Swarm is much simpler to manage. Kubernetes has a steep learning curve. Only use K8s if you need its advanced features.', '2025-11-16 11:00:00', '2025-11-16 11:00:00'),
+(3, 19, 'We started with Swarm and moved to K8s after growing to 10+ devs and 20+ services. Start simple and migrate when you hit limitations.', '2025-11-16 12:00:00', '2025-11-16 12:00:00'),
+-- Answers for Q20 (GitHub Actions)
+(8, 20, 'Create .github/workflows/ci.yml. Use actions/checkout, setup-php, and run composer install and php artisan test. For deployment, use ssh-action or rsync.', '2025-11-17 14:00:00', '2025-11-17 14:00:00'),
+(3, 20, 'I use a matrix strategy to test against PHP 8.1 and 8.2. Also cache composer dependencies to speed up workflows significantly.', '2025-11-17 15:00:00', '2025-11-17 15:00:00'),
+-- Answers for Q21 (Multi-stage builds)
+(5, 21, 'Multi-stage builds let you use one image to build and another to run. Build stage has dev dependencies, final stage is slim. Reduces image size dramatically.', '2025-11-18 16:00:00', '2025-11-18 16:00:00'),
+(3, 21, 'Example: FROM node:18 AS builder then COPY --from=builder in a smaller alpine image. Your final image only has production artifacts.', '2025-11-18 17:00:00', '2025-11-18 17:00:00'),
+-- Answers for Q22 (Env vars in Docker)
+(8, 22, 'For development use .env files. For production use Docker secrets or external secret managers like Vault. Never commit secrets to docker-compose.', '2025-11-19 12:00:00', '2025-11-19 12:00:00'),
+(3, 22, 'The environment section in docker-compose is fine for non-secrets. Use docker secret create and reference in services for sensitive data.', '2025-11-19 13:00:00', '2025-11-19 13:00:00'),
+-- Answers for Q23 (async/await)
+(7, 23, 'async/await is syntactic sugar over Promises. Use it for cleaner code. Use raw Promises when you need Promise.all() for parallel execution.', '2025-11-20 10:00:00', '2025-11-20 10:00:00'),
+(3, 23, 'With async/await, use try/catch for errors. With Promises, use .catch(). Both work, async/await just looks more like synchronous code.', '2025-11-20 11:00:00', '2025-11-20 11:00:00'),
+-- Answers for Q24 (Git rebase vs merge)
+(5, 24, 'Merge preserves history as it happened. Rebase creates a linear history. We use rebase for feature branches, merge for release branches.', '2025-11-21 15:00:00', '2025-11-21 15:00:00'),
+(8, 24, 'Golden rule: never rebase public branches that others are working on. Rebase your local feature branches, merge shared branches.', '2025-11-21 16:00:00', '2025-11-21 16:00:00'),
+-- Answers for Q25 (Clean code)
+(2, 25, 'Read Clean Code by Robert Martin. Key principles: meaningful names, small functions, single responsibility. Refactor ruthlessly.', '2025-11-22 17:00:00', '2025-11-22 17:00:00'),
+(7, 25, 'Write code as if the next person to maintain it is a violent psychopath who knows where you live. Keep functions short, add comments for WHY not WHAT.', '2025-11-22 18:00:00', '2025-11-22 18:00:00'),
+(5, 25, 'Follow SOLID principles, use design patterns appropriately, and write tests. Testable code is usually cleaner code.', '2025-11-22 19:00:00', '2025-11-22 19:00:00');
 
 -- R08: comment
 INSERT INTO comment (author_id, question_id, body) VALUES
-(4, 1, 'Are you using Sanctum or standard web routes? The middleware is different.');
+(4, 1, 'Are you using Sanctum or standard web routes? The middleware is different.'),
+(10, 4, 'This is exactly what I was looking for. Great question!'),
+(6, 4, 'Would love to see code examples for the folder structure.');
 
 INSERT INTO comment (author_id, answer_id, body) VALUES
-(3, 3, 'EXPLAIN ANALYZE worked! It was doing a Seq Scan. Adding an index fixed it. Thanks!');
+(3, 5, 'EXPLAIN ANALYZE worked! It was doing a Seq Scan. Adding an index fixed it. Thanks!'),
+(7, 8, 'This is the most comprehensive answer. The feature-based structure scales really well.'),
+(4, 8, 'Second this approach. We migrated from type-based to feature-based and it made a huge difference.'),
+(10, 9, 'React Query is amazing. Wish I knew about it earlier.'),
+(3, 10, 'Good point about layer separation. Makes testing so much easier.'),
+(9, 15, 'The production structure example is gold. Saving this for reference.'),
+(7, 15, 'Agreed. This should be the accepted answer.'),
+(6, 17, 'Zustand is indeed simpler but Redux DevTools is unmatched for debugging.'),
+(4, 19, 'Error boundaries saved our app in production multiple times.');
 
--- R13: question_vote
+
 INSERT INTO question_vote (user_id, question_id, is_positive) VALUES
-(5, 1, TRUE), -- Dinis upvotes Q1
-(2, 1, TRUE), -- Mod upvotes Q1
--- (3, 2, TRUE), -- Simao upvotes Q2 (This will be blocked by trigger BR111)
-(5, 3, FALSE); -- Dinis (rep 200) downvotes Q3 (allowed by BR110)
--- (4, 3, FALSE); -- Alex (rep 40) downvotes Q3 (This will be blocked by trigger BR110)
+-- Q1 votes
+(5, 1, TRUE), (2, 1, TRUE), (7, 1, TRUE), (8, 1, TRUE),
+-- Q2 votes
+(7, 2, TRUE), (8, 2, TRUE), (9, 2, TRUE),
+-- Q3 votes (mixed)
+(5, 3, FALSE), (7, 3, TRUE),
+-- Q4 (Featured) - many upvotes to make it top question
+(2, 4, TRUE), (3, 4, TRUE), (5, 4, TRUE), (8, 4, TRUE), (9, 4, TRUE), (10, 4, TRUE), (6, 4, TRUE),
+-- Q5-Q10 votes
+(5, 5, TRUE), (7, 5, TRUE), (8, 5, TRUE),
+(3, 6, TRUE), (7, 6, TRUE),
+(2, 7, TRUE), (4, 7, TRUE), (9, 7, TRUE),
+(7, 8, TRUE), (9, 8, TRUE),
+(5, 9, TRUE), (7, 9, TRUE),
+(3, 10, TRUE), (9, 10, TRUE),
+-- Q11-Q15 votes
+(5, 11, TRUE), (9, 11, TRUE),
+(3, 12, TRUE), (7, 12, TRUE),
+(2, 13, TRUE), (9, 13, TRUE), (10, 13, TRUE),
+(5, 14, TRUE), (10, 14, TRUE),
+(3, 15, TRUE), (7, 15, TRUE), (8, 15, TRUE),
+-- Q16-Q20 votes
+(2, 16, TRUE), (5, 16, TRUE),
+(5, 17, TRUE), (7, 17, TRUE),
+(2, 18, TRUE), (7, 18, TRUE), (8, 18, TRUE),
+(3, 19, TRUE), (5, 19, TRUE),
+(3, 20, TRUE), (9, 20, TRUE),
+-- Q21-Q25 votes
+(7, 21, TRUE), (9, 21, TRUE),
+(2, 22, TRUE), (7, 22, TRUE),
+(3, 23, TRUE), (5, 23, TRUE), (10, 23, TRUE),
+(3, 24, TRUE), (7, 24, TRUE), (8, 24, TRUE),
+(3, 25, TRUE), (7, 25, TRUE), (10, 25, TRUE);
 
--- R14: answer_vote
 INSERT INTO answer_vote (user_id, answer_id, is_positive) VALUES
-(3, 1, TRUE), -- Simao upvotes A1
-(2, 2, TRUE), -- Mod upvotes A2
-(4, 3, TRUE); -- Alex upvotes A3
+-- A1 by user 5: votes from 3,7,4
+(3, 1, TRUE), (7, 1, TRUE), (4, 1, TRUE),
+-- A2 by user 7: votes from 3,4,5
+(3, 2, TRUE), (4, 2, TRUE), (5, 2, TRUE),
+-- A3 by user 3: votes from 2,7,5
+(2, 3, TRUE), (7, 3, TRUE), (5, 3, TRUE),
+-- A4 by user 8: votes from 2,5,7
+(2, 4, TRUE), (5, 4, TRUE), (7, 4, TRUE),
+-- A5 by user 2: votes from 4,7,10,3
+(4, 5, TRUE), (7, 5, TRUE), (10, 5, TRUE), (3, 5, TRUE),
+-- A6 by user 5: votes from 3,7
+(3, 6, TRUE), (7, 6, TRUE),
+-- Q4 Answers (Featured)
+-- A7 by user 3: votes from 2,5,9
+(2, 7, TRUE), (5, 7, TRUE), (9, 7, TRUE),
+-- A8 by user 5: votes from 3,4,6
+(3, 8, TRUE), (4, 8, TRUE), (6, 8, TRUE),
+-- A9 by user 8: votes from 3,10
+(3, 9, TRUE), (10, 9, TRUE),
+-- A10 by user 2: votes from 5,9
+(5, 10, TRUE), (9, 10, TRUE),
+-- A11 by user 10: votes from 3,7
+(3, 11, TRUE), (7, 11, TRUE),
+-- A12 by user 9: votes from 4,7
+(4, 12, TRUE), (7, 12, TRUE),
+-- A13 by user 4: votes from 3,5
+(3, 13, TRUE), (5, 13, TRUE),
+-- A14 by user 6: votes from 3,10
+(3, 14, TRUE), (10, 14, TRUE),
+-- A15 by user 7 (accepted answer): many votes from 2,3,4,5,6,8,9,10
+(2, 15, TRUE), (3, 15, TRUE), (4, 15, TRUE), (5, 15, TRUE), (6, 15, TRUE), (8, 15, TRUE), (9, 15, TRUE), (10, 15, TRUE),
+-- A16 by user 3: votes from 2,5
+(2, 16, TRUE), (5, 16, TRUE),
+-- Q5 answers: A17 by user 5, A18 by user 2
+(3, 17, TRUE), (7, 17, TRUE),
+(3, 18, TRUE), (9, 18, TRUE),
+-- Q6 answers: A19 by user 3, A20 by user 7
+(2, 19, TRUE), (10, 19, TRUE),
+(3, 20, TRUE), (10, 20, TRUE), (9, 20, TRUE),
+-- Q7 answers: A21 by user 3, A22 by user 8, A23 by user 2
+(5, 21, TRUE), (10, 21, TRUE),
+(3, 22, TRUE), (9, 22, TRUE),
+(5, 23, TRUE), (10, 23, TRUE),
+-- Q8 answers: A24 by user 5, A25 by user 7
+(3, 24, TRUE), (9, 24, TRUE),
+(3, 25, TRUE), (10, 25, TRUE),
+-- Q9 answers: A26 by user 2, A27 by user 3
+(4, 26, TRUE), (9, 26, TRUE),
+(5, 27, TRUE), (7, 27, TRUE),
+-- Q10 answers: A28 by user 7, A29 by user 3
+(2, 28, TRUE), (9, 28, TRUE),
+(5, 29, TRUE), (10, 29, TRUE),
+-- Q11 answers: A30 by user 3, A31 by user 8
+(2, 30, TRUE), (9, 30, TRUE),
+(2, 31, TRUE), (7, 31, TRUE),
+-- Q12 answers: A32 by user 7, A33 by user 4
+(5, 32, TRUE), (9, 32, TRUE),
+(3, 33, TRUE), (10, 33, TRUE),
+-- Q13 answers: A34 by user 7, A35 by user 9
+(2, 34, TRUE), (5, 34, TRUE),
+(3, 35, TRUE), (8, 35, TRUE),
+-- Q14 answers: A36 by user 3, A37 by user 5
+(2, 36, TRUE), (9, 36, TRUE),
+(2, 37, TRUE), (7, 37, TRUE),
+-- Q15 answers: A38 by user 5, A39 by user 2
+(3, 38, TRUE), (7, 38, TRUE),
+(4, 39, TRUE), (10, 39, TRUE),
+-- Q16 answers: A40 by user 3, A41 by user 5
+(2, 40, TRUE), (9, 40, TRUE),
+(2, 41, TRUE), (7, 41, TRUE),
+-- Q17 answers: A42 by user 3, A43 by user 5
+(7, 42, TRUE), (9, 42, TRUE),
+(3, 43, TRUE), (7, 43, TRUE),
+-- Q18 answers: A44 by user 7, A45 by user 5
+(2, 44, TRUE), (8, 44, TRUE),
+(3, 45, TRUE), (10, 45, TRUE),
+-- Q19 answers: A46 by user 5, A47 by user 3
+(3, 46, TRUE), (7, 46, TRUE),
+(2, 47, TRUE), (9, 47, TRUE),
+-- Q20 answers: A48 by user 8, A49 by user 3
+(4, 48, TRUE), (10, 48, TRUE),
+(5, 49, TRUE), (7, 49, TRUE),
+-- Q21 answers: A50 by user 5, A51 by user 3
+(2, 50, TRUE), (7, 50, TRUE),
+(2, 51, TRUE), (9, 51, TRUE),
+-- Q22 answers: A52 by user 8, A53 by user 3
+(3, 52, TRUE), (7, 52, TRUE),
+(4, 53, TRUE), (7, 53, TRUE),
+-- Q23 answers: A54 by user 7, A55 by user 3
+(2, 54, TRUE), (10, 54, TRUE),
+(5, 55, TRUE), (9, 55, TRUE),
+-- Q24 answers: A56 by user 5, A57 by user 8
+(3, 56, TRUE), (7, 56, TRUE),
+(2, 57, TRUE), (5, 57, TRUE),
+-- Q25 answers: A58 by user 2, A59 by user 7, A60 by user 5
+(4, 58, TRUE), (9, 58, TRUE),
+(3, 59, TRUE), (10, 59, TRUE),
+(2, 60, TRUE), (7, 60, TRUE);
 
 -- R09: report
 INSERT INTO report (reporter_id, reported_user_id, answer_id, reason) VALUES
@@ -425,25 +693,37 @@ INSERT INTO report (reporter_id, reported_user_id, answer_id, reason) VALUES
 -- R04: notification
 INSERT INTO notification (user_id, content, type, link) VALUES
 (3, 'Dinis answered to your question "How to handle CSRF tokens..."', 'Answer Posted', '/questions/1'),
-(5, 'Your answer received an upvote.', 'Vote Received', '/questions/1');
+(5, 'Your answer received an upvote.', 'Vote Received', '/questions/1'),
+(7, 'Your question "How to structure a large-scale React application?" received an answer!', 'Answer Posted', '/questions/4'),
+(7, 'Your answer was marked as accepted!', 'Answer Accepted', '/questions/4#answer-15');
 
 -- R03: user_badge
 INSERT INTO user_badge (user_id, badge_id) VALUES
 (3, 1), -- Simao gets 'First Question'
 (5, 2), -- Dinis gets 'First Answer'
 (4, 1), -- Alex gets 'First Question'
-(2, 2); -- Mod gets 'First Answer'
+(2, 2), -- Mod gets 'First Answer'
+(7, 1), -- Maria gets 'First Question'
+(7, 2), -- Maria gets 'First Answer'
+(8, 2); -- Bruno gets 'First Answer'
 
 -- R11: question_follow
 INSERT INTO question_follow (user_id, question_id) VALUES
-(1, 1), -- Admin follows Q1
-(4, 1); -- Alex follows Q1
+(1, 1), (4, 1),
+(1, 4), (3, 4), (5, 4), (8, 4), (9, 4), (10, 4), -- Many people follow the featured question
+(3, 7), (5, 7),
+(4, 10), (9, 10),
+(3, 15), (7, 15),
+(5, 19), (3, 19);
 
 -- R12: tag_follow
 INSERT INTO tag_follow (user_id, tag_id) VALUES
-(3, 1), -- Simao follows 'laravel'
-(3, 2), -- Simao follows 'postgresql'
-(5, 3); -- Dinis follows 'docker'
+(3, 1), (3, 2), (3, 4), -- Simao follows laravel, postgresql, php
+(5, 3), (5, 29), -- Dinis follows docker, devops
+(7, 9), (7, 12), (7, 7), -- Maria follows react, typescript, javascript
+(8, 3), (8, 19), (8, 20), -- Bruno follows docker, kubernetes, aws
+(9, 8), -- Sofia follows python
+(10, 1), (10, 10); -- Tomas follows laravel, vue
 
 -- R15: tag_synonym
 INSERT INTO tag_synonym (tag_id, name) VALUES
@@ -451,6 +731,9 @@ INSERT INTO tag_synonym (tag_id, name) VALUES
 (2, 'postgres'),
 (2, 'pgsql');
 
+-- Set accepted answer for featured question Q4
+-- Answer 15 is Maria's comprehensive answer about production React structure
+UPDATE question SET accepted_answer_id = 15 WHERE id = 4;
 
 -----------------------------------------
 -- end
