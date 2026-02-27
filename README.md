@@ -1,45 +1,41 @@
-# lbaw2522
+# PingPong Q&A
 
-> development instructions and help
+PingPong Q&A helps communities share and build knowledge in a simple, organized way. By making it easy to ask questions, find answers, and recognize contributions, it encourages people to engage and learn together. With smart search, badges, and an interface that works on any device, the platform makes knowledge easier to discover, trust, and keep for the long term.
 
-## setting up
+## Setting up
 
-after [installing every dependency](README_lbaw.md#installing-local-php-dependencies), you should install all local dependencies required for development:
+After [installing every dependency](README_lbaw.md#installing-local-php-dependencies), you should install all local dependencies required for development:
 
 ```bash
 composer install
 npm install
 ```
 
-then, you can seed the database using:
+Then, you can seed the database using:
 
 ```bash
 # required at first run and after database script changes
 php artisan db:seed
 ```
 
-## running the project
+## Running the project
 
-for simpler dev experience, you should use the `./dev.sh` script. make it executable with `chmod +x dev.sh`, and then you can just run `./dev.sh`
+For simpler dev experience, you should use the `./dev.sh` script. make it executable with `chmod +x dev.sh`, and then you can just run `./dev.sh`
 
-if you can't or don't want to, you can just open two terminals and run: 
+If you can't or don't want to, you can just open two terminals and run: 
 
 ```bash
 npm run dev     # starts Vite in watch mode
 php artisan serve   # starts Laravel
 ```
-## testing
+## Testing
 
-you can run the tests using `php artisan test`
+You can run the tests using `php artisan test`
 
-## common issues 
+## Common issues 
 
-if you are facing issues, these commands often help:
+If you are facing issues, these commands often help:
 
 ```bash
 php artisan config:clear && php artisan route:clear && php artisan view:clear && php artisan cache:clear
 ```
-
-### delivery css is broken
-
-if the delivery css is broken, it's because you forgot to run `npm run build` before making the delivery.
