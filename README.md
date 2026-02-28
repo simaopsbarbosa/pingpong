@@ -1,6 +1,21 @@
-# PingPong Q&A
+<div align="center">
+    
+<img width="full" alt="PingPong" src="https://github.com/user-attachments/assets/ceb2b860-4c51-4034-abef-65069589beec" />
+
+### PingPong Q&A
+
+[**Wiki**](https://github.com/simaopsbarbosa/PingPong/wiki) &nbsp;&bull;&nbsp; [**LBAW**](https://sigarra.up.pt/feup/pt/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=560108)
+
+</br>
+
+</div>
+
+
 
 PingPong Q&A helps communities share and build knowledge in a simple, organized way. By making it easy to ask questions, find answers, and recognize contributions, it encourages people to engage and learn together. With smart search, badges, and an interface that works on any device, the platform makes knowledge easier to discover, trust, and keep for the long term.
+
+</br>
+
 
 ## Setting up
 
